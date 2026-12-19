@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pirlruc/skadi-api/protocol/schemas/profile.json",
+  "title": "Profile of an athlete",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "birth_date": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "emergency_contact": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "full_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "gender": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "id_document": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "license_expiry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "license_number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "meal_preference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "medical_expiry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "nationality": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "phone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "shirt_size": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "tax_number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  }
+}

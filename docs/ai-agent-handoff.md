@@ -8,7 +8,8 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | Item | Status |
 |------|--------|
 | `SKA-001` Bootstrap | Done |
-| `SKA-002` to `SKA-010` | Open |
+| `SKA-002` Protocol | Done. [protocol/README.md](../protocol/README.md), schemas, and vectors |
+| `SKA-003` to `SKA-010` | Open |
 
 ## Commands / CI
 
@@ -23,6 +24,9 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
 - Errors are `ApiError(status, code, title)`. Clients use the code, people read the Portuguese title.
 - Logs use an allow list in `skadi/logging.py`. Add a field only when it can never hold personal data.
 - Run `scripts/export_openapi.py` after a route changes.
+
+- Code that decrypts lives only in `api/tests/reference.py`. Never add it to the service.
+- A released vector file never changes. A new format gets a new file.
 
 ## Known pitfalls
 

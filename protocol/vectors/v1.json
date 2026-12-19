@@ -1,0 +1,63 @@
+{
+  "ids": {
+    "athlete": "0b4d6c1e-7a52-4c3f-9a10-000000000001",
+    "admin": "0b4d6c1e-7a52-4c3f-9a10-000000000002",
+    "team": "0b4d6c1e-7a52-4c3f-9a10-000000000003",
+    "race": "0b4d6c1e-7a52-4c3f-9a10-000000000004",
+    "distance": "0b4d6c1e-7a52-4c3f-9a10-000000000005",
+    "envelope": "0b4d6c1e-7a52-4c3f-9a10-000000000006"
+  },
+  "vault": {
+    "passphrase": "Trilho da Serra ﬁnal 2027",
+    "salt": "AQIDBAUGBwgJCgsMDQ4PEA",
+    "wrapping_key": "-1ZTK09MyYCr2JzU0gAq3A2p4i_OrGlTzArpVIJXbLg",
+    "vault_key": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+    "iv": "YGFiY2RlZmdoaWpr",
+    "wrapped_key": "bGTgQfzuKYI_WC_jkG6A_1wQpaA0OOwqpOloKMJSSxAx71bn3Mk8ezcNm260wtvb",
+    "prf_output": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+    "passkey_wrapped_key": "W0s5R9kXMbYcGR-VF69h-FpQi_3Z2QuLZMdO12etwvRwzq_5ck2vjhGAnD2qfYjx",
+    "revision": 7,
+    "content": "{\"profile\":{\"birth_date\":\"1990-02-28\",\"full_name\":\"Inês D'Ávila Gonçalves\",\"shirt_size\":\"S\"}}",
+    "ciphertext": "mbbd2Zy2EjmcZl3HNygaCwZvxGYgeT3rMYWIUbbhng1Shk67Bu_ynSkQCQdcOx9ia_Md4KLNUxCaTpfkn742X4k2VEj32xzyBO5LOKdRGJWVMUK9IqkdjMcawbayorM46CgTwB8r_J3DYW2mOdqHUw"
+  },
+  "team_key": {
+    "version": 2,
+    "admin_private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAGhRANCAAT70Opb2WuFhvCWtDwHU3SOmupJPOdeouGoa1cqFdOqOjyWNxo6P1uR3c-xj_zI6RZSy9-g7ETZZugLrGvKDOjy",
+    "admin_public_key": "BPvQ6lvZa4WG8Ja0PAdTdI6a6kk8516i4ahrVyoV06o6PJY3Gjo_W5Hdz7GP_MjpFlLL36DsRNlm6Ausa8oM6PI",
+    "private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAKhRANCAATwMVB7UjFWH7EF0j8dgW7hkHH9dt1PXfQkU7W7LngIA0B83gtKeSqa8ybRGuRcelNUj25gNKhc2FVfcqufkDvu",
+    "public_key": "BPAxUHtSMVYfsQXSPx2BbuGQcf123U9d9CRTtbsueAgDQHzeC0p5KprzJtEa5Fx6U1SPbmA0qFzYVV9yq5-QO-4",
+    "fingerprint": "KHZY 3C2S N6E3 OYY6",
+    "ephemeral_private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAOhRANCAASmGbf848aymyW_Tz4sksTj6uUoK2YsJlviv2PCuU-_BJ8_GZVjtxEeP7fubvj-NmPrA7K3u3S-LWn7-RVSHt8M",
+    "context": "skadi/team-key/1\n0b4d6c1e-7a52-4c3f-9a10-000000000003\n2\n0b4d6c1e-7a52-4c3f-9a10-000000000002",
+    "sealed": {
+      "version": 1,
+      "ephemeral_key": "BKYZt_zjxrKbJb9PPiySxOPq5SgrZiwmW-K_Y8K5T78Enz8ZlWO3ER4_t-5u-P42Y-sDsre7dL4tafv5FVIe3ww",
+      "iv": "oKGio6Slpqeoqaqr",
+      "ciphertext": "V_zzHzudoVX6LxtNv-XegeAtpjZ71DhZZq0CvrreWrTbTOTUPoENa9FQ6XAsmXB6OP8s70atfvjtZSjlFZte74X4t_vHRlYGzSft5Tzz_y-YSthnG55dQYKYg5Mx9-_iNLcIZdumOIUkMQ08sYEnDDqVwqwo7DRgx-jiTGxobnrPwKrutvbAaMFrBFdqiEE6qOu-xwNoXaKSXA"
+    }
+  },
+  "envelope": {
+    "expires_at": "2027-03-01T22:00:00Z",
+    "context": "skadi/envelope/1\n0b4d6c1e-7a52-4c3f-9a10-000000000003\n2\n0b4d6c1e-7a52-4c3f-9a10-000000000004\n0b4d6c1e-7a52-4c3f-9a10-000000000005\n0b4d6c1e-7a52-4c3f-9a10-000000000001\n0b4d6c1e-7a52-4c3f-9a10-000000000006\nbirth_date,full_name,shirt_size\n2027-03-01T22:00:00Z",
+    "plaintext": "{\"fields\":{\"birth_date\":\"1990-02-28\",\"full_name\":\"Inês D'Ávila Gonçalves\",\"shirt_size\":\"S\"}}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ",
+    "ephemeral_private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAOhRANCAASmGbf848aymyW_Tz4sksTj6uUoK2YsJlviv2PCuU-_BJ8_GZVjtxEeP7fubvj-NmPrA7K3u3S-LWn7-RVSHt8M",
+    "sealed": {
+      "version": 1,
+      "ephemeral_key": "BKYZt_zjxrKbJb9PPiySxOPq5SgrZiwmW-K_Y8K5T78Enz8ZlWO3ER4_t-5u-P42Y-sDsre7dL4tafv5FVIe3ww",
+      "iv": "oKGio6Slpqeoqaqr",
+      "ciphertext": "MVg_0IrIiNrO7yHu7cAEmi9HenPn2zJSJTgKUOrIKDP5SrbTvPzL9hfUtE33VtVuu-f5Y92-7Rboo0Lf951564OotKnE60MEjppBx7RsRES2j3lGxdWNN5iHsP60TKtSllZFsd_9ZBolwAtVX55isx-0l8EYUbGgKOM804djNtJVCF0DWfoSrhWfNGXWuO7rplyVpetylP9VdQ6Qs8dl5PQBOidFFbRlOxxziXSyxxox0JdGjcnaLUHRibSk5TqWQP-yV2L00PN52QjYc8q6BeDtqgi6rDktG9Qr4_6D-q8eZR63M7QqrDyuEbMLDPreo4LedKAZ6y4zM8VLlQxlXIfvaJNinngTsK0T-hPy9FTQAl0iIMg-jcbT6UWaB30nR59fclBwWujHeB2Ng0LC8OsYS3Rc4sVH11zN9m9BCF4hXh0h8iqG9tvMcE2_IDqftjvZiwqRQ3tiRAZ9x8HIXgayfBfsBgsnBy7Ivke41LjhTvUfm3RlJR_x4jV1U5hXG7iK0KZiwO-Pv3kzCyegJl2TqUWl9GX9op9xE0Ati-_pZUKuSr8ICVS2xHpE_e-KQkX24vOIj1S1L0A3TEpsW0QRl-Y1ElS_nBLdKl0rlKGYE6KTTD36gNYRvUv43qSX1lieEwViDXDX4P8ENyaJcJmAu7uoXV8pqW1ye4jh2aPoQjetRdBlgYYrLFev-GXqrjQQKttB56tPFfouXUrvHzKRiKzMTm0rCQOT5Z2bEI4n6d3S-4khJK7C5QhidET-hi17vGDx24dPwk3DVD-VothQadNiEfvZRXfQ8sTMqyuZguOt68RgeJkd4_10ydRuUakhiaRUAnj56Ob-lgqnDmr6ghvpuP0LHPO7Oevx4OHRp2HJtD6DYVOYi_EGRVpYHdiK3jwG2FQk_nG64oI3dq71kJIKFm1fdbiQdAV5Huvvj-PdQKq-qFJ15TDL3WqbuoIqewygdBRea_mvxn8rzIjr1wgLt5HxpUaNd_keJEGbLUMi8kIqSjz8z7i8oKx3LBgMl31wOy-0GYsv9K3SRyWBF1MOnUMREHGsmWbJK4zG4ztWBEHJPYsnx3viOdao0VefQSmtkTQbm_iTO14Y_cclsRlZ_jMs6rNMnGfDGBzitPU9wvp5YZmdARxXD7khCP_EMMRHjwdq9E33U7vZhy2QaC3XTr-QAHU8W6BhBCHJa_2ewNwi8RX6NfbcovR13AHjGCoq22EIVpEglmiCObnpabTpoAh1UQ-ZtNQL_4mlPeH--q8wHDCWRXq3lXIAtkz1FrzsQax9jLI_Du4I06qtBww94uzvocqz9Rn_81lzT5mgNfLyi6QD2aK_7gJNt6f8UgnzQSfHODdlR6ntqOAJAboia3MVdYQUh9usLRI"
+    }
+  },
+  "profile": {
+    "salt": "yMnKy8zNzs_Q0dLT1NXW19jZ2tvc3d7f4OHi4-Tl5uc",
+    "canonical": "{\"birth_date\":\"1990-02-28\",\"full_name\":\"Inês D'Ávila Gonçalves\",\"shirt_size\":\"S\"}",
+    "checksum": "JUPO_24sKY3NVWS3GrYA_j12cJbNzWLSPc3hDEUG-FM"
+  },
+  "audit": {
+    "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry": "{\"action\":\"opened\",\"actor_id\":\"0b4d6c1e-7a52-4c3f-9a10-000000000002\",\"at\":\"2027-02-01T10:00:00Z\",\"athlete_id\":\"0b4d6c1e-7a52-4c3f-9a10-000000000001\",\"envelope_id\":\"0b4d6c1e-7a52-4c3f-9a10-000000000006\",\"fields\":[\"birth_date\",\"full_name\",\"shirt_size\"],\"race_id\":\"0b4d6c1e-7a52-4c3f-9a10-000000000004\",\"sequence\":1,\"team_id\":\"0b4d6c1e-7a52-4c3f-9a10-000000000003\"}",
+    "hash": "05c14c7a014dbc240da5b02fd0ed57340001fbbfafb0999af8aaa982b0b45710",
+    "public_key": "BHjqjawaXM7K5LxcX9V-gD0eLF4AdOLTgHHXJUhMNa3I96r0EiOxKKdB9HgnKi8pyR5JZUuOSNZw0KKXKfc8RFY",
+    "signature": "Xr-5VO1GdtkEMWPf0Gu3e4Tu9UaBKupbmczXfZlmhbnLevQS43uEsfug4c8ExEEBWFWVrn6LjMzxQyLZxyJxoQ"
+  }
+}

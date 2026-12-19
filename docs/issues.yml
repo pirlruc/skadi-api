@@ -28,7 +28,7 @@ milestones:
             verification: [sh scripts/check-ci-local.sh]
 
       - id: SKA-002
-        status: open
+        status: done
         title: Specify the encryption protocol
         overview:
           problem: Web and mobile clients must encrypt and decrypt the same data without sharing code.
@@ -45,6 +45,7 @@ milestones:
           - the reference implementation reproduces every vector
         tasks:
           - id: SKA-002-T1
+            status: done
             title: Write the specification, the schemas, and the vectors
             instructions:
               files: [protocol/]

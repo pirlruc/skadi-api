@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pirlruc/skadi-api/protocol/schemas/sealed.json",
+  "title": "Message sealed to a public key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "ephemeral_key",
+    "iv",
+    "ciphertext"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "ephemeral_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "minLength": 87,
+      "maxLength": 87
+    },
+    "iv": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "minLength": 16,
+      "maxLength": 16
+    },
+    "ciphertext": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "maxLength": 24000
+    }
+  }
+}

@@ -2,3 +2,7 @@ title = "skadi-api"
 
 [extend]
 useDefault = true
+
+[allowlist]
+description = "Published test keys of the encryption protocol. They are fixed numbers, not credentials."
+paths = ['''^protocol/vectors/v\d+\.json$''']
