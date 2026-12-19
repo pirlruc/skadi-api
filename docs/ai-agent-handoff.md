@@ -45,7 +45,10 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
 
 - The hosted typecheck, radon, and pylint runs include the tests, so a long test module can fail the
   maintainability gate. Split tests by subject.
-- `ops` checks need the secret `GUARDRAILS_READ_TOKEN`, because the guardrails repository is private.
+- CI runs Gitleaks from `api/`, and Gitleaks reads its settings only from that folder. So
+  `api/.gitleaks.toml` is a link to the file in the root.
+- `ops` checks need the secret `GUARDRAILS_READ_TOKEN`, because the guardrails repository is private,
+  and the repository needs access to the private CI images. Both are set.
 - Mutation tests have no hosted workflow here yet.
 
 ## Recent history

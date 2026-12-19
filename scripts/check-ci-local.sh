@@ -34,6 +34,13 @@ python3 scripts/lint-doc-links.py
 echo "==> suppressions"
 python3 scripts/check_suppressions.py --base origin/main
 
+echo "==> secrets"
+# The same version, folder, and range as in CI: from api/, over the history of every branch.
+GIT_COMMON="$(git rev-parse --path-format=absolute --git-common-dir)"
+docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT:$ROOT:ro" -v "$GIT_COMMON:$GIT_COMMON:ro" -w "$ROOT/api" \
+	ghcr.io/gitleaks/gitleaks@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
+	detect --source . --no-banner --redact
+
 echo "==> scaffold"
 sh scripts/check-scaffold-local.sh
 
