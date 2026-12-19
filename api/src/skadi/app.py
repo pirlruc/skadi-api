@@ -9,9 +9,11 @@ from skadi.auth import routes as auth
 from skadi.catalog import routes as races
 from skadi.deps import Context, get_context, make_context
 from skadi.errors import ApiError, SecurityHeaders, on_api_error, on_invalid_body
+from skadi.history import routes as history
 from skadi.notices import routes as notices
 from skadi.season import budget_routes, enrollment_routes, race_routes, signup_routes
 from skadi.settings import Settings
+from skadi.social import rating_routes, trip_routes, vote_routes
 from skadi.teams import invitation_routes, member_routes
 from skadi.teams import routes as teams
 from skadi.vault import (
@@ -37,6 +39,10 @@ _ROUTERS = (
     signup_routes.router,
     enrollment_routes.router,
     budget_routes.router,
+    vote_routes.router,
+    rating_routes.router,
+    trip_routes.router,
+    history.router,
     own_routes.router,
     key_routes.router,
     envelope_routes.router,

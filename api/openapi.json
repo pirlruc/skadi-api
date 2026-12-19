@@ -2074,6 +2074,778 @@
         }
       }
     },
+    "/api/v1/teams/{team_id}/votes": {
+      "get": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Votes",
+        "description": "List the races with votes.",
+        "operationId": "votes_api_v1_teams__team_id__votes_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Votes"
+                  },
+                  "title": "Response Votes Api V1 Teams  Team Id  Votes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}/vote": {
+      "put": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Vote",
+        "description": "Vote, change the vote, or take it back.",
+        "operationId": "vote_api_v1_teams__team_id__races__race_id__vote_put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}/ratings": {
+      "get": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Ratings",
+        "description": "List the opinions of the team about every edition.",
+        "operationId": "ratings_api_v1_teams__team_id__races__race_id__ratings_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ratings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}/ratings/me": {
+      "put": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Rate",
+        "description": "Rate a race that is over.",
+        "operationId": "rate_api_v1_teams__team_id__races__race_id__ratings_me_put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Unrate",
+        "description": "Delete the own rating.",
+        "operationId": "unrate_api_v1_teams__team_id__races__race_id__ratings_me_delete",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/season/{race_id}/trips": {
+      "get": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Trips",
+        "description": "List the offers for a race.",
+        "operationId": "trips_api_v1_teams__team_id__season__race_id__trips_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TripView"
+                  },
+                  "title": "Response Trips Api V1 Teams  Team Id  Season  Race Id  Trips Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Offer Trip",
+        "description": "Offer places.",
+        "operationId": "offer_trip_api_v1_teams__team_id__season__race_id__trips_post",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/trips/{trip_id}": {
+      "delete": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Withdraw Trip",
+        "description": "Withdraw an offer. Admins can withdraw any of them.",
+        "operationId": "withdraw_trip_api_v1_teams__team_id__trips__trip_id__delete",
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trip Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/trips/{trip_id}/place": {
+      "put": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Take Place",
+        "description": "Take one place.",
+        "operationId": "take_place_api_v1_teams__team_id__trips__trip_id__place_put",
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trip Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "social"
+        ],
+        "summary": "Leave Place",
+        "description": "Give the place back.",
+        "operationId": "leave_place_api_v1_teams__team_id__trips__trip_id__place_delete",
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trip Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/history": {
+      "get": {
+        "tags": [
+          "history"
+        ],
+        "summary": "History",
+        "description": "List the past races, latest first.",
+        "operationId": "history_api_v1_teams__team_id__history_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PastRaceView"
+                  },
+                  "title": "Response History Api V1 Teams  Team Id  History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "history"
+        ],
+        "summary": "Import Rows",
+        "description": "Import past races.",
+        "operationId": "import_rows_api_v1_teams__team_id__history_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Import"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/history/{past_id}": {
+      "put": {
+        "tags": [
+          "history"
+        ],
+        "summary": "Change",
+        "description": "Correct a line of the table.",
+        "operationId": "change_api_v1_teams__team_id__history__past_id__put",
+        "parameters": [
+          {
+            "name": "past_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Past Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PastRaceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PastRaceView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "history"
+        ],
+        "summary": "Delete Row",
+        "description": "Delete a line.",
+        "operationId": "delete_row_api_v1_teams__team_id__history__past_id__delete",
+        "parameters": [
+          {
+            "name": "past_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Past Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/history/{past_id}/series": {
+      "put": {
+        "tags": [
+          "history"
+        ],
+        "summary": "Choose Series",
+        "description": "Answer which series a line means.",
+        "operationId": "choose_series_api_v1_teams__team_id__history__past_id__series_put",
+        "parameters": [
+          {
+            "name": "past_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Past Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Choice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/vault": {
       "get": {
         "tags": [
@@ -2898,6 +3670,30 @@
         ],
         "title": "ChangeView",
         "description": "Something that changed in a race."
+      },
+      "Choice": {
+        "properties": {
+          "series_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "series_key"
+        ],
+        "title": "Choice",
+        "description": "The right series, or none when the catalog does not have it."
       },
       "Chosen": {
         "properties": {
@@ -4087,6 +4883,26 @@
         "title": "Health",
         "description": "State of the service."
       },
+      "Import": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PastRaceBody"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows"
+        ],
+        "title": "Import",
+        "description": "Many races at once. A race with the same year and name is replaced."
+      },
       "InvitationBody": {
         "properties": {
           "email": {
@@ -4620,6 +5436,149 @@
         "title": "PasswordOnly",
         "description": "The current password, as a confirmation."
       },
+      "PastRaceBody": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 2000.0,
+            "title": "Year"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Name"
+          },
+          "athletes": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Athletes"
+          },
+          "distances": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Distances",
+            "default": ""
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "name",
+          "athletes"
+        ],
+        "title": "PastRaceBody",
+        "description": "A race that the team ran."
+      },
+      "PastRaceView": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 2000.0,
+            "title": "Year"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Name"
+          },
+          "athletes": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Athletes"
+          },
+          "distances": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Distances",
+            "default": ""
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Notes",
+            "default": ""
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "series_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Key"
+          },
+          "settled": {
+            "type": "boolean",
+            "title": "Settled"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "year",
+          "name",
+          "athletes",
+          "id",
+          "series_key",
+          "settled",
+          "suggestions"
+        ],
+        "title": "PastRaceView",
+        "description": "A past race, and the series that it belongs to."
+      },
       "Payment": {
         "type": "string",
         "enum": [
@@ -4628,6 +5587,26 @@
           "reimbursed",
           "paid_by_athlete"
         ]
+      },
+      "Person": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias"
+        ],
+        "title": "Person",
+        "description": "A member by alias."
       },
       "Progress": {
         "properties": {
@@ -4979,6 +5958,201 @@
         ],
         "title": "RaceView",
         "description": "A race with everything that is known about it."
+      },
+      "RatingBody": {
+        "properties": {
+          "overall": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Overall"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course"
+          },
+          "aid_stations": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aid Stations"
+          },
+          "organization": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization"
+          },
+          "value_for_money": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value For Money"
+          },
+          "tips": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Tips",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "overall"
+        ],
+        "title": "RatingBody",
+        "description": "An opinion about one edition."
+      },
+      "RatingView": {
+        "properties": {
+          "overall": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Overall"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course"
+          },
+          "aid_stations": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aid Stations"
+          },
+          "organization": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization"
+          },
+          "value_for_money": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value For Money"
+          },
+          "tips": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Tips",
+            "default": ""
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "overall",
+          "user_id",
+          "alias",
+          "year"
+        ],
+        "title": "RatingView",
+        "description": "An opinion with its author."
+      },
+      "Ratings": {
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RatingView"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "average",
+          "items"
+        ],
+        "title": "Ratings",
+        "description": "Every edition of the race together."
       },
       "ReadUntil": {
         "properties": {
@@ -5397,6 +6571,35 @@
           "cap"
         ]
       },
+      "Suggestion": {
+        "properties": {
+          "series_key": {
+            "type": "string",
+            "title": "Series Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "municipality": {
+            "type": "string",
+            "title": "Municipality"
+          },
+          "likeness": {
+            "type": "number",
+            "title": "Likeness"
+          }
+        },
+        "type": "object",
+        "required": [
+          "series_key",
+          "name",
+          "municipality",
+          "likeness"
+        ],
+        "title": "Suggestion",
+        "description": "A series that may be the right one, from 0 to 1."
+      },
       "TeamBody": {
         "properties": {
           "name": {
@@ -5695,6 +6898,117 @@
         "title": "Total",
         "description": "Sums in cents of a race or an athlete."
       },
+      "TripBody": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "car",
+              "lodging"
+            ],
+            "title": "Kind"
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Place"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "places": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Places"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "place",
+          "places"
+        ],
+        "title": "TripBody",
+        "description": "An offer to teammates."
+      },
+      "TripView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "place": {
+            "type": "string",
+            "title": "Place"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "places": {
+            "type": "integer",
+            "title": "Places"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "host": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "guests": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array",
+            "title": "Guests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "place",
+          "starts_at",
+          "places",
+          "notes",
+          "host",
+          "guests"
+        ],
+        "title": "TripView",
+        "description": "An offer, and who takes part."
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -5903,6 +7217,72 @@
         ],
         "title": "VaultView",
         "description": "What the server holds of the vault."
+      },
+      "VoteBody": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "VoteBody",
+        "description": "0 no, 1 maybe, 2 yes. Empty takes the vote back."
+      },
+      "Votes": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "yes": {
+            "type": "integer",
+            "title": "Yes"
+          },
+          "maybe": {
+            "type": "integer",
+            "title": "Maybe"
+          },
+          "no": {
+            "type": "integer",
+            "title": "No"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "yes",
+          "maybe",
+          "no",
+          "mine"
+        ],
+        "title": "Votes",
+        "description": "The votes about one race."
       },
       "Window": {
         "properties": {

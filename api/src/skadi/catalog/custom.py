@@ -48,14 +48,17 @@ def _window(phase: CustomPhase) -> Window:
     )
 
 
-def to_facts(body: CustomRace, before: Facts | None = None) -> Facts:
-    """Build the facts. Distances that were removed stay as withdrawn."""
-    old = before.distances if before else []
-    current = [
-        _distance(item, {item.id for item in old}, body.event_type) for item in body.distances
-    ]
+def _distances(body: CustomRace, old: list[Distance]) -> list[Distance]:
+    """Build the distances. The ones that were removed stay as withdrawn."""
+    known = {item.id for item in old}
+    current = [_distance(item, known, body.event_type) for item in body.distances]
     kept = {item.id for item in current}
     gone = [item.model_copy(update={"is_active": False}) for item in old if item.id not in kept]
+    return current + gone
+
+
+def to_facts(body: CustomRace, before: Facts | None = None) -> Facts:
+    """Build the facts, as a new version of the ones from before."""
     return Facts(
         name=body.name,
         event_type=body.event_type,
@@ -74,6 +77,6 @@ def to_facts(body: CustomRace, before: Facts | None = None) -> Facts:
         results_url=body.results_url,
         regulamento_url=body.regulamento_url,
         guia_do_atleta_url=body.guia_do_atleta_url,
-        distances=current + gone,
+        distances=_distances(body, before.distances if before else []),
         enrollment_windows=[_window(phase) for phase in body.phases],
     )

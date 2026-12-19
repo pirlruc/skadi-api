@@ -5,14 +5,10 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from pydantic import TypeAdapter
-
 from skadi.catalog.client import SourceDown, SourceMissing
 from skadi.catalog.distances import Distance, Window
 from skadi.catalog.facts import Facts
-from skadi.catalog.source import Change, Elevation, Series
-
-_SERIES = TypeAdapter(list[Series])
+from skadi.catalog.source import Change, Elevation
 
 
 def make_distance(km: float = 25.0, name: str = "Trail Longo", gain: int | None = 900) -> Distance:
@@ -52,7 +48,6 @@ class Calendar:
     races: dict[UUID, Facts] = field(default_factory=dict)
     changed_at: dict[UUID, datetime] = field(default_factory=dict)
     news: list[Change] = field(default_factory=list)
-    series: list[Series] = field(default_factory=list)
     asked: list[str] = field(default_factory=list)
     works: bool = True
 
@@ -79,17 +74,18 @@ class Calendar:
         self.asked.append(path)
         if not self.works:
             raise SourceDown("ConnectError")
-        if path == "/events":
-            since = datetime.fromisoformat(params.get("updated_since", "2000-01-01T00:00:00+00:00"))
-            known = [f'{{"id": "{k}"}}' for k, at in self.changed_at.items() if at >= since]
-            return _page(known, params)
-        if path == "/events/changes":
-            since = datetime.fromisoformat(params["since"])
-            news = [item.model_dump_json() for item in self.news if item.detected_at >= since]
-            return _page(news, params)
-        if path == "/series":
-            return b'{"items": ' + _SERIES.dump_json(self.series) + b"}"
-        return self._one(path)
+        lists = {"/events": self._known, "/events/changes": self._recent}
+        return _page(lists[path](params), params) if path in lists else self._one(path)
+
+    def _known(self, params: dict[str, str]) -> list[str]:
+        """List the races that changed since a moment."""
+        since = datetime.fromisoformat(params.get("updated_since", "2000-01-01T00:00:00+00:00"))
+        return [f'{{"id": "{key}"}}' for key, at in self.changed_at.items() if at >= since]
+
+    def _recent(self, params: dict[str, str]) -> list[str]:
+        """List the news since a moment."""
+        since = datetime.fromisoformat(params["since"])
+        return [item.model_dump_json() for item in self.news if item.detected_at >= since]
 
     def _one(self, path: str) -> bytes:
         """Return one race or one height profile."""

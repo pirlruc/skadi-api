@@ -43,23 +43,6 @@ class _ChangePage(BaseModel):
     next_cursor: str | None = None
 
 
-class Series(BaseModel):
-    """A race over the years."""
-
-    series_key: str
-    name: str
-    editions: int
-    first_year: int
-    last_year: int
-    municipalities: list[str]
-
-
-class _SeriesPage(BaseModel):
-    """One page of series."""
-
-    items: list[Series]
-
-
 class Elevation(BaseModel):
     """Distance in kilometres and height in metres, point by point."""
 
@@ -100,8 +83,3 @@ def read_facts(fetch: Fetch, event_id: UUID) -> Facts:
 def read_elevation(fetch: Fetch, distance_id: UUID) -> Elevation:
     """Read the height profile of a distance."""
     return Elevation.model_validate_json(fetch(f"/distances/{distance_id}/elevation", {}))
-
-
-def find_series(fetch: Fetch, name: str) -> list[Series]:
-    """Search race series by name."""
-    return _SeriesPage.model_validate_json(fetch("/series", {"q": name, "limit": "10"})).items

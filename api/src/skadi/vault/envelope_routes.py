@@ -62,11 +62,8 @@ def _target(db: Db, caller: Caller, body: EnvelopeBody) -> tuple[Enrollment, Tea
     return found[0], found[1]
 
 
-@router.post("/envelopes", status_code=201)
-def share(body: EnvelopeBody, caller: Caller, app: App, db: Db) -> SharedView:
-    """Store an envelope. It replaces the one for the same race and answers a question."""
-    lock_team(db, body.team_id)
-    row, entry = _target(db, caller, body)
+def _check(app: App, db: Db, body: EnvelopeBody, row: Enrollment, entry: TeamRace) -> None:
+    """Refuse an envelope that the team could not open or does not need."""
     if row.status not in ("interested", "approved"):
         raise ApiError(409, "not_needed", "Esta inscrição já não precisa dos teus dados.")
     # Without a distance, the race stands in its place.
@@ -77,6 +74,14 @@ def share(body: EnvelopeBody, caller: Caller, app: App, db: Db) -> SharedView:
         raise ApiError(409, "key_changed", "A chave da equipa mudou. Volta a partilhar.")
     if not app.now() < body.expires_at <= _latest_expiry(entry, app.now()):
         raise ApiError(422, "invalid_expiry", "A validade desta partilha não é permitida.")
+
+
+@router.post("/envelopes", status_code=201)
+def share(body: EnvelopeBody, caller: Caller, app: App, db: Db) -> SharedView:
+    """Store an envelope. It replaces the one for the same race and answers a question."""
+    lock_team(db, body.team_id)
+    row, entry = _target(db, caller, body)
+    _check(app, db, body, row, entry)
     if db.get(Envelope, body.id) is not None:
         raise ApiError(409, "already_shared", "Esta partilha já existe.")
     close(app, db, row.id, "revoked", caller.user.id)
