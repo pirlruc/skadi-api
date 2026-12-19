@@ -14,10 +14,8 @@ RUN apk upgrade --no-cache \
     && apk add --no-cache tzdata=2026f-r0 \
     && rm -rf /usr/local/lib/python3.13/ensurepip /usr/local/lib/python3.13/site-packages/pip* \
     && adduser -D -u 10001 app \
-    && mkdir -p /empty-tmp \
-    && touch /empty-tmp/.keep \
-    && chown 10001:10001 /empty-tmp \
-    && chmod 1777 /empty-tmp
+    && mkdir -p /empty/tmp \
+    && chmod 1777 /empty/tmp
 COPY --from=build /src/.venv /opt/skadi/.venv
 COPY --from=build /src/src /opt/skadi/src
 COPY --from=build /src/alembic /opt/skadi/alembic
@@ -35,7 +33,8 @@ COPY --from=runtime /etc/ssl /etc/ssl
 COPY --from=runtime /etc/passwd /etc/passwd
 COPY --from=runtime /etc/group /etc/group
 COPY --from=runtime /opt/skadi /opt/skadi
-COPY --from=runtime --chown=10001:10001 --chmod=1777 /empty-tmp /tmp
+# The folder above /tmp is copied, because older builders ignore --chmod for the target itself.
+COPY --from=runtime /empty/ /
 ENV PATH=/opt/skadi/.venv/bin:/usr/local/bin:/usr/bin:/bin \
     PYTHONPATH=/opt/skadi/src \
     PYTHONDONTWRITEBYTECODE=1

@@ -49,6 +49,8 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
   `api/.gitleaks.toml` is a link to the file in the root.
 - Every service in Compose needs a health check. The hosted Compose version refuses to wait for one
   without it, while 5.8 accepts it.
+- BuildKit of Docker 28, which CI uses, gives a folder made by `COPY --chmod` the mode 0755. So the
+  Dockerfile copies the folder above `/tmp`. Newer versions hide the mistake.
 - `ops` checks need the secret `GUARDRAILS_READ_TOKEN`, because the guardrails repository is private,
   and the repository needs access to the private CI images. Both are set.
 - Mutation tests have no hosted workflow here yet.
