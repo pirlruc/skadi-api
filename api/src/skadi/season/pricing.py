@@ -20,6 +20,10 @@ class Quote(BaseModel):
     # Price of the next phase, if there is one.
     next_price_cents: int | None
 
+    def rises(self) -> bool:
+        """Tell whether the next phase costs more."""
+        return self.next_price_cents is not None and self.next_price_cents > self.price_cents
+
 
 def _cents(window: Window, federated: bool) -> int:
     """Return the price of one phase, with insurance for athletes without a license."""

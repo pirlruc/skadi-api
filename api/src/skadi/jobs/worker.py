@@ -14,6 +14,8 @@ from skadi.deps import Context, make_context
 from skadi.jobs.models import Job
 from skadi.jobs.queue import claim, enqueue, fail, finish, prune
 from skadi.logging import configure_logging, log
+from skadi.notices import news
+from skadi.notices.notify import deliver_push
 from skadi.settings import load_settings, validate_settings
 from skadi.vault import drops
 
@@ -35,10 +37,13 @@ HANDLERS: Mapping[str, Handler] = {
     "catalog": sync.refresh,
     "catalog_review": sync.review,
     "expire": drops.expire,
+    "remind": news.remind,
+    "push": deliver_push,
 }
 PERIODS: Mapping[str, timedelta] = {
     "clean": timedelta(hours=1),
     "expire": timedelta(minutes=1),
+    "remind": timedelta(hours=1),
     "catalog": timedelta(minutes=15),
     "catalog_review": timedelta(days=1),
 }

@@ -27,11 +27,18 @@ class World:
     now: datetime = START
     mails: list[Mail] = field(default_factory=list)
     mail_works: bool = True
+    pushes: list[tuple[str, str]] = field(default_factory=list)
+    push_status: int = 201
     calendar: Calendar = field(default_factory=Calendar)
 
     def clock(self) -> datetime:
         """Return the time of the test."""
         return self.now
+
+    def push(self, address: str, header: str) -> int:
+        """Keep a push and answer like a push service."""
+        self.pushes.append((address, header))
+        return self.push_status
 
     def send(self, mail: Mail) -> None:
         """Keep a mail, or fail like a server that is down."""

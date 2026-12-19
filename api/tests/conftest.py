@@ -20,6 +20,7 @@ from skadi.deps import Context
 from skadi.settings import Settings
 from tests.kit import Town, World
 from tests.scene import Scene, make_scene
+from tests.server import serve
 
 
 def _database_url() -> str:
@@ -94,7 +95,9 @@ def clean(engine: Engine) -> Engine:
 def town(clean: Engine, settings: Settings) -> Town:
     """Application with an empty database, a test clock, and a mailbox."""
     world = World()
-    app = Context(settings, make_sessions(clean), world.send, world.calendar.fetch, world.clock)
+    app = Context(
+        settings, make_sessions(clean), world.send, world.calendar.fetch, world.push, world.clock
+    )
     return Town(create_app(settings, app), app, world)
 
 
@@ -102,3 +105,9 @@ def town(clean: Engine, settings: Settings) -> Town:
 def scene(town: Town) -> Scene:
     """Everything up to the decision to share."""
     return make_scene(town)
+
+
+@pytest.fixture
+def address() -> Iterator[str]:
+    """Address of a server on this machine."""
+    yield from serve()

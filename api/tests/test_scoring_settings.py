@@ -14,7 +14,7 @@ from skadi.scoring.totals import total
 from tests.calendar import make_facts
 from tests.custom import cards
 from tests.kit import START, Town
-from tests.people import Json
+from tests.people import Json, plain
 
 PRESETS = TypeAdapter(list[Scoring])
 
@@ -24,15 +24,15 @@ def test_a_team_changes_its_settings(town: Town) -> None:
     ana, rui = town.person("Ana"), town.person("Rui")
     team = town.team(ana, rui)
     road = PRESETS.validate_json(ana.call("GET", "/scoring/presets").content)[1]
-    body = road.model_dump(mode="json")
+    body = plain(road)
     trial = ana.post_json(f"{team}/ranking/preview", body, 200)
     assert Ranking.model_validate_json(trial).scoring.preset == "road"
     assert rui.get(f"{team}/scoring", Scoring).preset == "trail"
     assert b"admin_only" in rui.put_json(f"{team}/scoring", body, 403)
     ana.put_json(f"{team}/scoring", body, 200)
     assert rui.get(f"{team}/scoring", Scoring) == road
-    body["criteria"].append(body["criteria"][0])
-    assert b"repeated_criterion" in ana.put_json(f"{team}/scoring", body, 422)
+    road.criteria.append(road.criteria[0])
+    assert b"repeated_criterion" in ana.put_json(f"{team}/scoring", plain(road), 422)
 
 
 @given(st.lists(st.floats(0, 1), min_size=6, max_size=6), st.floats(0.1, 50), st.booleans())

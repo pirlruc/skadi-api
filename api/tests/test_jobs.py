@@ -7,6 +7,7 @@ from sqlalchemy import select
 from skadi.deps import Context
 from skadi.jobs.models import Job
 from skadi.jobs.queue import claim, enqueue
+from skadi.jobs.worker import PERIODS
 from tests.kit import Town
 from tests.people import Json
 
@@ -64,4 +65,4 @@ def test_old_rows_are_deleted(town: Town) -> None:
     town.work()
     with town.app.sessions() as db:
         kinds = db.scalars(select(Job.kind).where(Job.status == "done")).all()
-    assert sorted(kinds) == ["catalog", "catalog_review", "clean", "expire"]
+    assert sorted(kinds) == sorted(PERIODS)

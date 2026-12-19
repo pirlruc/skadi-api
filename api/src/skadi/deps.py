@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from skadi.catalog.client import Fetch, http_fetch
 from skadi.db import Sessions, make_engine, make_sessions
 from skadi.mail import Sender, smtp_sender
+from skadi.notices.push import Push, http_push
 from skadi.settings import Settings
 
 
@@ -27,13 +28,14 @@ class Context:
     sessions: Sessions
     send_mail: Sender
     fetch: Fetch
+    push: Push
     now: Callable[[], datetime] = utc_now
 
 
 def make_context(settings: Settings) -> Context:
     """Connect a process to the database and the mail server."""
     sessions = make_sessions(make_engine(settings))
-    return Context(settings, sessions, smtp_sender(settings), http_fetch(settings))
+    return Context(settings, sessions, smtp_sender(settings), http_fetch(settings), http_push())
 
 
 def get_context() -> Context:

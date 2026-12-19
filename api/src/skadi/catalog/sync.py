@@ -12,6 +12,7 @@ from skadi.catalog.client import SourceMissing
 from skadi.catalog.models import Race, RaceChange, Watermark
 from skadi.deps import Context
 from skadi.logging import log
+from skadi.notices.news import tell_change
 
 # The calendar can publish a change with a time that is already in the past.
 _OVERLAP = timedelta(hours=1)
@@ -75,11 +76,11 @@ def _mark(db: Session, name: str, until: datetime) -> None:
 
 def _read_changes(app: Context, db: Session, since: datetime) -> int:
     """Keep the news about known races and return how many were new."""
-    return sum(_keep(db, change) for change in source.changes(app.fetch, since))
+    return sum(_keep(app, db, change) for change in source.changes(app.fetch, since))
 
 
-def _keep(db: Session, change: source.Change) -> bool:
-    """Keep one entry of the feed unless it is known."""
+def _keep(app: Context, db: Session, change: source.Change) -> bool:
+    """Keep one entry of the feed unless it is known, and tell the athletes."""
     race_id = db.scalar(select(Race.id).where(Race.source_id == change.event_id))
     if race_id is None:
         return False
@@ -92,4 +93,7 @@ def _keep(db: Session, change: source.Change) -> bool:
         detected_at=change.detected_at,
     )
     added = db.scalar(row.on_conflict_do_nothing().returning(RaceChange.id))
-    return added is not None
+    if added is None:
+        return False
+    tell_change(app, db, race_id, change.change_type, change.id)
+    return True

@@ -1521,6 +1521,209 @@
         }
       }
     },
+    "/api/v1/me/notices/settings": {
+      "get": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "Get Settings",
+        "description": "Return the settings.",
+        "operationId": "get_settings_api_v1_me_notices_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "Put Settings",
+        "description": "Switch channels on or off.",
+        "operationId": "put_settings_api_v1_me_notices_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Channels"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/notices/browsers": {
+      "post": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "Add Browser",
+        "description": "Wake this browser when there is a notice. It may have belonged to another account.",
+        "operationId": "add_browser_api_v1_me_notices_browsers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Browser"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/notices/browsers/forget": {
+      "post": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "Forget Browser",
+        "description": "Stop waking this browser.",
+        "operationId": "forget_browser_api_v1_me_notices_browsers_forget_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Browser"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/notices/calendar": {
+      "post": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "New Calendar",
+        "description": "Create the calendar address. An older address stops working.",
+        "operationId": "new_calendar_api_v1_me_notices_calendar_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "Drop Calendar",
+        "description": "Stop the calendar address.",
+        "operationId": "drop_calendar_api_v1_me_notices_calendar_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/v1/calendar/{token}.ics": {
+      "get": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "Feed",
+        "description": "Return the calendar. The address is the only key, so it holds no personal data.",
+        "operationId": "feed_api_v1_calendar__token__ics_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/teams/{team_id}/season": {
       "get": {
         "tags": [
@@ -3918,6 +4121,22 @@
         "title": "Bracket",
         "description": "A score for races up to a distance."
       },
+      "Browser": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Address"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "address"
+        ],
+        "title": "Browser",
+        "description": "The address that the push service of a browser gave."
+      },
       "Budget": {
         "properties": {
           "races": {
@@ -4019,6 +4238,57 @@
         ],
         "title": "ChangeView",
         "description": "Something that changed in a race."
+      },
+      "Channels": {
+        "properties": {
+          "mail": {
+            "type": "boolean",
+            "title": "Mail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mail"
+        ],
+        "title": "Channels",
+        "description": "Which channels are on. The app always shows every notice."
+      },
+      "ChannelsView": {
+        "properties": {
+          "mail": {
+            "type": "boolean",
+            "title": "Mail"
+          },
+          "push_key": {
+            "type": "string",
+            "title": "Push Key"
+          },
+          "browsers": {
+            "type": "integer",
+            "title": "Browsers"
+          },
+          "calendar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mail",
+          "push_key",
+          "browsers",
+          "calendar_url"
+        ],
+        "title": "ChannelsView",
+        "description": "The settings, the key for push, and the address of the calendar."
       },
       "Choice": {
         "properties": {

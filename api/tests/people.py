@@ -17,6 +17,11 @@ type Value = str | int | float | bool | None | list[str] | dict[str, str]
 type Json = dict[str, Value | list[dict[str, str]]]
 
 
+def plain(model: BaseModel) -> object:
+    """Turn a model into values that a request can send."""
+    return model.model_dump(mode="json")
+
+
 @dataclass
 class Person:
     """Somebody with a client of their own."""

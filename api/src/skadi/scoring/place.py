@@ -3,6 +3,8 @@
 Every function returns nothing when the facts are missing.
 """
 
+from math import exp2
+
 from skadi.catalog.names import fold
 from skadi.scoring.geo import km_between
 from skadi.scoring.groups import group_of, marks_of
@@ -24,7 +26,7 @@ def _proximity(rule: Proximity, subject: Subject) -> float | None:
     if km is None:
         return None
     if rule.mode == "decay":
-        return float(0.5 ** (km / rule.half_km))
+        return exp2(-km / rule.half_km)
     steps = sorted(rule.brackets, key=lambda item: item.km)
     return next((item.score for item in steps if km <= item.km), rule.beyond)
 

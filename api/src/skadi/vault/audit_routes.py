@@ -8,8 +8,9 @@ from sqlalchemy import select
 
 from skadi.auth.caller import Caller
 from skadi.deps import App, Db
+from skadi.signing import b64, derive, point
+from skadi.vault.audit import SIGNING_LABEL
 from skadi.vault.models import AuditEntry
-from skadi.vault.signing import public_key
 
 router = APIRouter(prefix="/api/v1/me/audit", tags=["vault"])
 
@@ -45,7 +46,7 @@ def audit_log(
         .limit(_PAGE + 1)
     ).all()
     return AuditPage(
-        public_key=public_key(app.settings),
+        public_key=b64(point(derive(app.settings, SIGNING_LABEL))),
         items=[
             AuditLine(entry=row.entry, hash=row.hash, signature=row.signature)
             for row in rows[:_PAGE]

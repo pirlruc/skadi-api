@@ -12,8 +12,8 @@ from sqlalchemy.orm import Session
 
 from skadi.auth.models import User
 from skadi.deps import Context
+from skadi.signing import b64, derive, sign
 from skadi.vault.models import AuditEntry
-from skadi.vault.signing import sign
 
 type Action = Literal[
     "requested",
@@ -28,6 +28,7 @@ type Action = Literal[
 ]
 
 _FIRST = "0" * 64
+SIGNING_LABEL = "skadi/audit-key/1"
 
 
 @dataclass(frozen=True)
@@ -63,7 +64,7 @@ def record(app: Context, db: Session, event: Event) -> None:
             sequence=sequence,
             entry=entry,
             hash=digest.hex(),
-            signature=sign(app.settings, digest),
+            signature=b64(sign(derive(app.settings, SIGNING_LABEL), digest)),
         )
     )
     db.flush()
