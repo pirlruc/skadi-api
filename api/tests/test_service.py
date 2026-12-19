@@ -1,13 +1,11 @@
 """Startup checks, health, errors, and logs."""
 
 import pytest
-import structlog
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import Engine
-from structlog.testing import CapturingLogger
 
 from skadi import __version__, main
 from skadi.app import create_app
@@ -64,13 +62,11 @@ def test_log_hides_every_field_that_is_not_listed() -> None:
     assert event == {"event": "x", "status": "done", "email": REDACTED}
 
 
-def test_logger_writes_json() -> None:
+def test_logger_writes_json(capsys: pytest.CaptureFixture[str]) -> None:
     """A line is JSON, and a name is not in it."""
     configure_logging()
-    sink = CapturingLogger()
-    structlog.configure(logger_factory=lambda: sink)
     get_logger().info("job", kind="sync", name="Ana")
-    line = str(sink.calls)
+    line = capsys.readouterr().out
     assert '"kind": "sync"' in line
     assert "Ana" not in line
 
