@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Accounts with e-mail verification, password reset, and throttling. Browsers use a cookie and
   mobile clients use rotating tokens.
 - Teams, invitations, and roles.
-- A worker with a job queue that sends mail and deletes stale rows.
+- A worker with a job queue that sends mail and deletes stale rows, and its health check.
 - A copy of the race calendar that reads only what changed, the news of each race, height profiles,
   and races that a team adds itself.
 - A season per team: chosen races with deadlines and subsidies, sign-up, kept prices, shared costs,

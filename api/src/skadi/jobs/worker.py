@@ -11,6 +11,7 @@ from skadi import mailing
 from skadi.auth import sessions, throttle
 from skadi.catalog import sync
 from skadi.deps import Context, make_context
+from skadi.jobs.alive import beat
 from skadi.jobs.models import Job
 from skadi.jobs.queue import claim, enqueue, fail, finish, prune
 from skadi.logging import configure_logging, log
@@ -88,6 +89,7 @@ def loop(app: Context, stop: threading.Event) -> None:
     while not stop.is_set():
         try:
             busy = run_one(app)
+            beat()
         except Exception as error:
             log("worker cannot reach the queue", error=type(error).__name__)
             busy = False

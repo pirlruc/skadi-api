@@ -69,7 +69,10 @@ services:
       migrate:
         condition: service_completed_successfully
     healthcheck:
-      disable: true
+      test: ["CMD", "python", "-m", "skadi.jobs.alive"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
     restart: unless-stopped
 
   # Catches every mail of a local stack: http://127.0.0.1:8025. Not for real use.
