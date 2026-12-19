@@ -18,6 +18,8 @@ docker compose up --wait --build
 curl http://127.0.0.1:8010/api/v1/ready
 ```
 
+The example file starts a test mail server. Read its mail at <http://127.0.0.1:8025>.
+
 Behind a real address, serve it over HTTPS, set `PUBLIC_URL`, and remove `COOKIE_SECURE=false`.
 
 | Variable | Meaning | Default |
@@ -28,7 +30,11 @@ Behind a real address, serve it over HTTPS, set `PUBLIC_URL`, and remove `COOKIE
 | `PUBLIC_URL` | Address people open. Links in mail use it | `http://127.0.0.1:5183` |
 | `COOKIE_SECURE` | Send cookies only over HTTPS | `true` |
 | `TRUSTED_PROXIES` | Proxies that append to `X-Forwarded-For` | `0` |
-| `API_PORT` | Local port of the API | `8010` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Mail server | host required, port `587` |
+| `SMTP_TLS` | Use STARTTLS | `true` |
+| `MAIL_FROM` | Sender of every mail | `Skadi <skadi@localhost>` |
+| `REGISTRATION_OPEN` | With `false`, only an invited address can create an account | `true` |
+| `API_PORT`, `MAILPIT_PORT` | Local ports of the API and the test mail server | `8010`, `8025` |
 
 ## Work on it
 

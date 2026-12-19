@@ -9,6 +9,13 @@ x-api: &api
     COOKIE_SECURE: ${COOKIE_SECURE:-true}
     SCRAPER_API_BASE_URL: ${SCRAPER_API_BASE_URL:?set SCRAPER_API_BASE_URL}
     TRUSTED_PROXIES: ${TRUSTED_PROXIES:-0}
+    REGISTRATION_OPEN: ${REGISTRATION_OPEN:-true}
+    SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_TLS: ${SMTP_TLS:-true}
+    MAIL_FROM: ${MAIL_FROM:-Skadi <skadi@localhost>}
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
@@ -52,6 +59,30 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    restart: unless-stopped
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "skadi.jobs.worker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  # Catches every mail of a local stack: http://127.0.0.1:8025. Not for real use.
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    profiles: [test-mail]
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    user: "65534:65534"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
     restart: unless-stopped
 
 volumes:

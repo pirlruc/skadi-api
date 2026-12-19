@@ -1,6 +1,9 @@
-# Checks only. `.env.example` has a placeholder secret, which the API refuses.
+# Checks only. `.env.example` has a placeholder secret, which the service refuses.
+x-checks: &checks
+  environment:
+    SESSION_SECRET: smoke-only-0123456789-0123456789-0123
+    COOKIE_SECURE: "false"
+
 services:
-  api:
-    environment:
-      SESSION_SECRET: smoke-only-0123456789-0123456789-0123
-      COOKIE_SECURE: "false"
+  api: *checks
+  worker: *checks

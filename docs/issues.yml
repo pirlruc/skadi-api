@@ -52,7 +52,7 @@ milestones:
             verification: [uv run pytest tests/test_protocol.py]
 
       - id: SKA-003
-        status: open
+        status: done
         title: Sign in and manage teams
         overview:
           problem: Every later feature depends on who is asking and for which team.
@@ -69,10 +69,12 @@ milestones:
           - a password reset never unlocks or changes the vault
         tasks:
           - id: SKA-003-T1
+            status: done
             title: Add accounts, sessions, mail tokens, and throttling
             instructions:
               files: [api/src/skadi/auth/]
           - id: SKA-003-T2
+            status: done
             title: Add teams, invitations, and roles
             instructions:
               files: [api/src/skadi/teams/]
@@ -93,6 +95,7 @@ milestones:
           - an admin can add a race that the calendar does not have
         tasks:
           - id: SKA-004-T1
+            status: done
             title: Add the job queue and its schedule
             instructions:
               files: [api/src/skadi/jobs/]

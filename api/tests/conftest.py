@@ -10,13 +10,14 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
-from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import Engine, text
 
 from skadi.app import create_app
-from skadi.db import make_engine
+from skadi.db import make_engine, make_sessions
+from skadi.deps import Context
 from skadi.settings import Settings
+from tests.kit import Town, World
 
 
 def _database_url() -> str:
@@ -70,7 +71,8 @@ def clean(engine: Engine) -> Engine:
 
 
 @pytest.fixture
-def client(clean: Engine, settings: Settings) -> Iterator[TestClient]:  # pylint: disable=unused-argument
-    """Client of a fresh application."""
-    with TestClient(create_app(settings), base_url="https://testserver") as session:
-        yield session
+def town(clean: Engine, settings: Settings) -> Town:
+    """Application with an empty database, a test clock, and a mailbox."""
+    world = World()
+    app = Context(settings, make_sessions(clean), world.send, world.clock)
+    return Town(create_app(settings, app), app, world)

@@ -13,15 +13,17 @@ from skadi.errors import Problem
 from skadi.health import Health
 from skadi.logging import REDACTED, configure_logging, log
 from skadi.settings import Settings, validate_settings
+from tests.kit import Town
 
 
-def test_health_and_headers(client: TestClient) -> None:
+def test_health_and_headers(town: Town) -> None:
     """Both checks answer, with the security headers."""
-    reply = client.get("/api/v1/health")
+    visitor = town.visitor()
+    reply = visitor.call("GET", "/health")
     assert Health.model_validate_json(reply.content) == Health(status="ok", version=__version__)
     assert reply.headers["cache-control"] == "no-store"
     assert reply.headers["x-content-type-options"] == "nosniff"
-    assert Health.model_validate_json(client.get("/api/v1/ready").content).status == "ready"
+    assert visitor.get("/ready", Health).status == "ready"
 
 
 def test_ready_reports_a_missing_database() -> None:

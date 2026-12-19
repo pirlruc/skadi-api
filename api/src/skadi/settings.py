@@ -22,6 +22,15 @@ class Settings(BaseSettings):
     # Off only for a local stack without HTTPS.
     cookie_secure: bool = True
     scraper_api_base_url: str = "http://127.0.0.1:8000"
+    smtp_host: str = "127.0.0.1"
+    smtp_port: int = 1025
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    # STARTTLS. Off only for a local test server.
+    smtp_tls: bool = True
+    mail_from: str = "Skadi <skadi@localhost>"
+    # With false, only an invited address can create an account.
+    registration_open: bool = True
     # Number of proxies in front of the API that append to X-Forwarded-For.
     trusted_proxies: Annotated[int, Field(ge=0, le=5)] = 0
 

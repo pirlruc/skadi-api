@@ -4,15 +4,26 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
 from skadi import __version__, health
-from skadi.db import make_engine, make_sessions
-from skadi.deps import Context, get_context
+from skadi.auth import me_routes, password_routes
+from skadi.auth import routes as auth
+from skadi.deps import Context, get_context, make_context
 from skadi.errors import ApiError, SecurityHeaders, on_api_error, on_invalid_body
 from skadi.settings import Settings
+from skadi.teams import invitation_routes, member_routes
+from skadi.teams import routes as teams
 
-_ROUTERS = (health.router,)
+_ROUTERS = (
+    health.router,
+    auth.router,
+    password_routes.router,
+    me_routes.router,
+    teams.router,
+    member_routes.router,
+    invitation_routes.router,
+)
 
 
-def create_app(settings: Settings) -> FastAPI:
+def create_app(settings: Settings, context: Context | None = None) -> FastAPI:
     """Build the API."""
     app = FastAPI(
         title="skadi-api",
@@ -21,8 +32,8 @@ def create_app(settings: Settings) -> FastAPI:
         docs_url=None,
         redoc_url=None,
     )
-    context = Context(settings, make_sessions(make_engine(settings)))
-    app.dependency_overrides[get_context] = lambda: context
+    shared = context or make_context(settings)
+    app.dependency_overrides[get_context] = lambda: shared
     app.add_middleware(SecurityHeaders)
     app.exception_handler(ApiError)(on_api_error)
     app.exception_handler(RequestValidationError)(on_invalid_body)

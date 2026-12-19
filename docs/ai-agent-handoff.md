@@ -9,7 +9,9 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 |------|--------|
 | `SKA-001` Bootstrap | Done |
 | `SKA-002` Protocol | Done. [protocol/README.md](../protocol/README.md), schemas, and vectors |
-| `SKA-003` to `SKA-010` | Open |
+| `SKA-003` Accounts and teams | Done. `api/src/skadi/auth/`, `api/src/skadi/teams/` |
+| `SKA-004` Catalog | Queue and worker done (`jobs/`). Catalog sync open |
+| `SKA-005` to `SKA-010` | Open |
 
 ## Commands / CI
 
@@ -23,8 +25,10 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
 - One-line docstrings. Routes receive `Db` and `App` from `skadi/deps.py`.
 - Errors are `ApiError(status, code, title)`. Clients use the code, people read the Portuguese title.
 - Logs use an allow list in `skadi/logging.py`. Add a field only when it can never hold personal data.
+- A team route takes `Member` or `Admin` from `skadi/teams/access.py`. Outsiders get 404.
+  `tests/test_isolation.py` reads the OpenAPI file and calls every team route as an outsider.
+- Work that can fail or wait is a job: add it to `HANDLERS` in `jobs/worker.py`.
 - Run `scripts/export_openapi.py` after a route changes.
-
 - Code that decrypts lives only in `api/tests/reference.py`. Never add it to the service.
 - A released vector file never changes. A new format gets a new file.
 

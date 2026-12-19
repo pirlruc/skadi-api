@@ -1,22 +1,36 @@
 """Values that routes receive from the application."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-from skadi.db import Sessions
+from skadi.db import Sessions, make_engine, make_sessions
+from skadi.mail import Sender, smtp_sender
 from skadi.settings import Settings
+
+
+def utc_now() -> datetime:
+    """Return the current time."""
+    return datetime.now(UTC)
 
 
 @dataclass(frozen=True)
 class Context:
-    """What one application instance shares between requests."""
+    """What the API and the worker share. Tests replace the clock."""
 
     settings: Settings
     sessions: Sessions
+    send_mail: Sender
+    now: Callable[[], datetime] = utc_now
+
+
+def make_context(settings: Settings) -> Context:
+    """Connect a process to the database and the mail server."""
+    return Context(settings, make_sessions(make_engine(settings)), smtp_sender(settings))
 
 
 def get_context() -> Context:
