@@ -1,0 +1,9 @@
+# Peeled commits for the annotated tags this repo vendors (SC-DEP-004).
+guardrails:
+  path: docs/guardrails
+  tag: "1.21.0"
+  sha: 8dc0fe022d8a87232ed30ecd394295bd99d2864b
+scaffold:
+  path: .github/scaffold
+  tag: "1.20.0"
+  sha: 34a6801ce1fb5a65c2ee8b1ed45fb0bdb61a89a8

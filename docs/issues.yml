@@ -1,0 +1,216 @@
+# Authored backlog. Schema: https://github.com/pirlruc/github-scaffold/blob/main/docs/issues-schema.md
+
+milestones:
+  - name: Wave 1
+    epics:
+      - id: SKA-001
+        status: done
+        title: Bootstrap the team service
+        overview:
+          problem: Running teams need a service of their own, separate from the public race calendar.
+          goal: A typed API, its image, a Compose stack, and the org gates exist before any feature.
+        decision: >-
+          In the context of a team race planner that will have web and mobile clients, facing
+          personal data that a public calendar must never hold, we decided a separate API
+          repository with its own database, to achieve one contract for every client, accepting
+          that the web client pins this contract by version.
+        acceptance_criteria:
+          - scripts/check-ci-local.sh runs the same gates as the hosted workflows
+          - the image is at or under the size limit, runs without root, and has a read-only root
+          - logs replace every field that is not on an allow list
+        guardrail_refs: [CI-008, CI-018, CI-034, DOCKER-PERF-001]
+        tasks:
+          - id: SKA-001-T1
+            status: done
+            title: Add the service skeleton, Compose, callers, and the local gate
+            instructions:
+              files: [api/, docker-compose.yml, .github/workflows/, scripts/]
+            verification: [sh scripts/check-ci-local.sh]
+
+      - id: SKA-002
+        status: open
+        title: Specify the encryption protocol
+        overview:
+          problem: Web and mobile clients must encrypt and decrypt the same data without sharing code.
+          goal: One versioned specification with JSON schemas and known-answer vectors.
+        decision: >-
+          In the context of enrollment data that only an athlete and the admins of a team may
+          read, facing a server that must not be able to read it, we decided client-side
+          Argon2id, AES-256-GCM, and ECDH P-256 envelopes with an authenticated context, to
+          achieve a server that stores only ciphertext, accepting that a web server could still
+          ship altered client code.
+        acceptance_criteria:
+          - every format carries a version
+          - an envelope moved to another race, team, or athlete does not open
+          - the reference implementation reproduces every vector
+        tasks:
+          - id: SKA-002-T1
+            title: Write the specification, the schemas, and the vectors
+            instructions:
+              files: [protocol/]
+            verification: [uv run pytest tests/test_protocol.py]
+
+      - id: SKA-003
+        status: open
+        title: Sign in and manage teams
+        overview:
+          problem: Every later feature depends on who is asking and for which team.
+          goal: E-mail sign-in, invitations, and roles that work for a browser and a mobile app.
+        decision: >-
+          In the context of web and mobile clients, facing a choice between an external identity
+          provider and built-in accounts, we decided built-in e-mail accounts with a table for
+          external identities, to achieve sign-in without another service, accepting that this
+          service handles password hashes and mail.
+        acceptance_criteria:
+          - replies do not reveal whether an e-mail has an account
+          - a used refresh token revokes its whole session
+          - a member of another team is refused on every team route
+          - a password reset never unlocks or changes the vault
+        tasks:
+          - id: SKA-003-T1
+            title: Add accounts, sessions, mail tokens, and throttling
+            instructions:
+              files: [api/src/skadi/auth/]
+          - id: SKA-003-T2
+            title: Add teams, invitations, and roles
+            instructions:
+              files: [api/src/skadi/teams/]
+
+      - id: SKA-004
+        status: open
+        title: Keep a local copy of the race catalog
+        overview:
+          problem: Scores, calendars, and notifications need race facts even when the calendar is offline.
+          goal: A worker that copies only what changed and turns the change feed into events.
+        decision: >-
+          In the context of a public calendar with a change feed, facing long transactions that
+          can publish a change late, we decided to overlap each poll and skip known change ids,
+          to achieve a copy without gaps, accepting a few repeated reads.
+        acceptance_criteria:
+          - a second sync without changes writes nothing
+          - a change is handled once even when two polls return it
+          - an admin can add a race that the calendar does not have
+        tasks:
+          - id: SKA-004-T1
+            title: Add the job queue and its schedule
+            instructions:
+              files: [api/src/skadi/jobs/]
+          - id: SKA-004-T2
+            title: Add the catalog sync, custom races, and the elevation proxy
+            instructions:
+              files: [api/src/skadi/catalog/]
+
+      - id: SKA-005
+        status: open
+        title: Store envelopes the server cannot read
+        overview:
+          problem: Admins need enrollment data for a short time, and athletes must stay in control.
+          goal: Requests, two consent modes, revocation, purge, and an audit log each athlete can verify.
+        decision: >-
+          In the context of athletes who may be offline on the day of enrollment, facing the risk
+          of data that outlives its purpose, we decided envelopes that expire at the team deadline
+          plus 72 hours and at most 30 days, or after 24 to 72 hours when asked for each time, to
+          achieve bulk enrollment with consent, accepting that a late admin has to ask again.
+        acceptance_criteria:
+          - an enrolled, expired, revoked, or re-keyed envelope is deleted, not hidden
+          - a removed admin causes a new team key and deletes open envelopes
+          - marked personal data never appears in the database, the logs, or the mail
+        tasks:
+          - id: SKA-005-T1
+            title: Add keys, backup, requests, envelopes, purge, and the audit log
+            instructions:
+              files: [api/src/skadi/vault/]
+
+      - id: SKA-006
+        status: open
+        title: Score races for each team
+        overview:
+          problem: A team picks a season out of hundreds of races by distance, level, and habit.
+          goal: A score that a team can configure and that explains itself.
+        decision: >-
+          In the context of sliders that re-rank the catalog live, facing the risk of two engines
+          that drift, we decided to compute sub-scores on the server and only multiply by weights
+          in the client, to achieve one engine with instant feedback, accepting a reply with every
+          sub-score.
+        acceptance_criteria:
+          - each preset adds up to 100 points
+          - every score comes with its breakdown
+          - history since 2022 can be imported and matched to race series
+        tasks:
+          - id: SKA-006-T1
+            title: Add the criteria, the presets, and the ranked catalog
+            instructions:
+              files: [api/src/skadi/scoring/]
+          - id: SKA-006-T2
+            title: Add the history import and its confirmation queue
+            instructions:
+              files: [api/src/skadi/history/]
+
+      - id: SKA-007
+        status: open
+        title: Run a season from calendar to payment
+        overview:
+          problem: Deadlines, prices, and who pays what live in spreadsheets today.
+          goal: A calendar with deadlines and subsidies, an enrollment workflow, and a ledger.
+        decision: >-
+          In the context of prices that change by date and license, facing later price changes, we
+          decided to store the quoted price and shares in cents on each entry, to achieve a ledger
+          that does not move by itself, accepting that an admin corrects a quote by hand.
+        acceptance_criteria:
+          - the quote uses the price phase of the enrollment day
+          - the team and athlete shares always add up to the price
+          - marking an entry as enrolled deletes its envelope
+        tasks:
+          - id: SKA-007-T1
+            title: Add the calendar, subsidies, entries, and the ledger
+            instructions:
+              files: [api/src/skadi/season/]
+
+      - id: SKA-008
+        status: open
+        title: Coordinate and rate races
+        overview:
+          problem: Athletes decide together where to go and how to travel.
+          goal: Votes, a roster, shared trips, and ratings that feed the score.
+        decision: >-
+          In the context of small teams, facing free text that can hold personal data, we decided
+          short plain-text notes visible only to the team, to achieve coordination without a chat,
+          accepting that members choose what they write.
+        tasks:
+          - id: SKA-008-T1
+            title: Add votes, the roster, carpooling, lodging, and ratings
+            instructions:
+              files: [api/src/skadi/social/]
+
+      - id: SKA-009
+        status: open
+        title: Tell members what changed
+        overview:
+          problem: A deadline or a new regulation is useless when nobody sees it.
+          goal: In-app, mail, and push messages plus a personal calendar feed.
+        decision: >-
+          In the context of mail and push services outside this system, facing messages that leave
+          our control, we decided messages that hold only the race and the action, to achieve
+          alerts without personal data, accepting that details need a sign-in.
+        tasks:
+          - id: SKA-009-T1
+            title: Add the notification center, mail, push, and the calendar feed
+            instructions:
+              files: [api/src/skadi/notify/]
+
+      - id: SKA-010
+        status: open
+        title: Keep results and statistics
+        overview:
+          problem: Results sit on many timing sites and belong to many people outside the team.
+          goal: Only the rows of team athletes are stored, and statistics come from them.
+        decision: >-
+          In the context of result lists with names of strangers, facing a server that must not
+          collect them, we decided that the client reads the file and sends only matched rows, to
+          achieve statistics without other people's data, accepting that automatic parsers wait
+          for the permission of each site.
+        tasks:
+          - id: SKA-010-T1
+            title: Add results, the confirmation queue, and statistics
+            instructions:
+              files: [api/src/skadi/results/]

@@ -1,0 +1,38 @@
+# AI Agent Handoff
+
+Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Guardrails are the
+`docs/guardrails` submodule.
+
+## Delivery status
+
+| Item | Status |
+|------|--------|
+| `SKA-001` Bootstrap | Done |
+| `SKA-002` to `SKA-010` | Open |
+
+## Commands / CI
+
+`sh scripts/check-ci-local.sh` runs every gate. Only its last line, `check-ci-local passed`, means
+success. The test database is on port 54331 (`api/docker-compose.test.yml`).
+
+Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `pydevops` 3.11.4.
+
+## Conventions
+
+- One-line docstrings. Routes receive `Db` and `App` from `skadi/deps.py`.
+- Errors are `ApiError(status, code, title)`. Clients use the code, people read the Portuguese title.
+- Logs use an allow list in `skadi/logging.py`. Add a field only when it can never hold personal data.
+- Run `scripts/export_openapi.py` after a route changes.
+
+## Known pitfalls
+
+- The hosted typecheck, radon, and pylint runs include the tests, so a long test module can fail the
+  maintainability gate. Split tests by subject.
+- `ops` checks need the secret `GUARDRAILS_READ_TOKEN`, because the guardrails repository is private.
+- Mutation tests have no hosted workflow here yet.
+
+## Recent history
+
+- Wave 1 started on 2026-12-19.
+
+*Last updated: 2026-12-19.*

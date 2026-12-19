@@ -1,0 +1,40 @@
+# pydevops python-quality. Pin is the peeled commit of annotated tag 3.11.4
+# (CI-018 / CI-034): uses: and devops_ref are the same SHA.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  python-quality:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      actions: write
+      packages: read
+      pull-requests: write
+    uses: pirlruc/pydevops/.github/workflows/python-quality.yml@7fa606a1fea58cd82dd221a0befe37925bac22a5 # 3.11.4
+    with:
+      strictness_level: High
+      docstring_format: Google
+      enable_dast: false
+      typecheck_strict: true
+      uv_workspace: false
+      installable_app: true
+      working_directory: api
+      python_version: "3.13"
+      devops_repository: pirlruc/pydevops
+      devops_ref: 7fa606a1fea58cd82dd221a0befe37925bac22a5 # 3.11.4
+      license_deny_list: '["AGPL-3.0", "SSPL-1.0", "BUSL-1.1", "Commons-Clause", "CC-BY-NC"]'
+      test_compose_file: docker-compose.test.yml
+      test_compose_services: postgres

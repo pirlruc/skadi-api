@@ -1,0 +1,47 @@
+# skadi-api
+
+API for running and trail running teams in Portugal. A team ranks races, plans a season, and enrolls
+its athletes. The public race facts come from
+[sports-scraper](https://github.com/pirlruc/sports-scraper).
+[skadi-web](https://github.com/pirlruc/skadi-web) is the web client.
+
+**Personal data:** names, identity numbers, and medical dates are encrypted on the athlete's device.
+This service stores only ciphertext that it cannot open.
+
+## Run it
+
+You need Docker and the address of a sports-scraper API.
+
+```sh
+cp .env.example .env   # then set the secrets and SCRAPER_API_BASE_URL
+docker compose up --wait --build
+curl http://127.0.0.1:8010/api/v1/ready
+```
+
+Behind a real address, serve it over HTTPS, set `PUBLIC_URL`, and remove `COOKIE_SECURE=false`.
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `POSTGRES_PASSWORD` | Database password | required |
+| `SESSION_SECRET` | Keys the token digests. A new value signs everybody out | required |
+| `SCRAPER_API_BASE_URL` | Address of sports-scraper, without `/api/v1` | required |
+| `PUBLIC_URL` | Address people open. Links in mail use it | `http://127.0.0.1:5183` |
+| `COOKIE_SECURE` | Send cookies only over HTTPS | `true` |
+| `TRUSTED_PROXIES` | Proxies that append to `X-Forwarded-For` | `0` |
+| `API_PORT` | Local port of the API | `8010` |
+
+## Work on it
+
+```sh
+docker compose -f api/docker-compose.test.yml up --wait
+cd api && uv sync && uv run pytest
+uv run python scripts/export_openapi.py   # after a change to a route
+cd .. && sh scripts/check-ci-local.sh     # every gate, before a push
+```
+
+The backlog is [docs/issues.yml](docs/issues.yml), and the notes for the next contributor are in
+[docs/ai-agent-handoff.md](docs/ai-agent-handoff.md).
+
+## License
+
+GPL-3.0-only. See [LICENSE](LICENSE).

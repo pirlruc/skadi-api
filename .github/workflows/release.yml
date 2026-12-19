@@ -1,0 +1,38 @@
+# Tag push creates the GitHub release. sign stays false: keyless signing is
+# common-release-sign, and the image publish path signs the containers.
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  supply-chain:
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+    uses: pirlruc/commondevops/.github/workflows/common-supply-chain.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    with:
+      blocking: true
+      scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
+      license_engine: spdx-deny
+      license_deny_list: '["AGPL-3.0-only","AGPL-3.0-or-later","SSPL-1.0","BUSL-1.1","CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-NC-ND-4.0","Commons-Clause"]'
+
+  release:
+    needs: supply-chain
+    permissions:
+      contents: write
+    uses: pirlruc/commondevops/.github/workflows/common-release.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    with:
+      tag: ${{ github.ref_name }}
+      attach_sbom: true
+      sign: false

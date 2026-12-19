@@ -1,0 +1,48 @@
+# commondevops v6.20.1. uses: pins equal scripts_ref where that input exists (CI-034).
+
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  dependency-review:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: pirlruc/commondevops/.github/workflows/common-dependency-review.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    with:
+      # The action accepts SPDX ids only. Commons-Clause stays on python-quality.
+      fail_on_severity: high
+      deny_licenses: AGPL-3.0-only,AGPL-3.0-or-later,SSPL-1.0,BUSL-1.1,CC-BY-NC-4.0,CC-BY-NC-SA-4.0,CC-BY-NC-ND-4.0
+
+  codeql:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: pirlruc/commondevops/.github/workflows/common-codeql.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    with:
+      languages: python,actions
+
+  scorecard:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      security-events: write
+    uses: pirlruc/commondevops/.github/workflows/common-scorecard.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    with:
+      publish_results: true

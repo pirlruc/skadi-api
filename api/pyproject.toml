@@ -1,0 +1,130 @@
+[project]
+name = "skadi-api"
+version = "0.1.0"
+description = "Race planning and enrollment API for running teams."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "GPL-3.0-only"
+authors = [{ name = "pirlruc" }]
+dependencies = [
+  "alembic>=1.16",
+  "argon2-cffi>=25.1",
+  "cryptography>=46.0",
+  "fastapi>=0.115",
+  "httpx>=0.28",
+  "psycopg[binary]>=3.2",
+  "pydantic-settings>=2.7",
+  "sqlalchemy>=2.0.40",
+  "structlog>=25.1",
+  "uvicorn>=0.34",
+]
+
+[dependency-groups]
+dev = [
+  "bandit[toml]>=1.8",
+  "hypothesis>=6.140",
+  "interrogate>=1.7",
+  "mypy>=1.17",
+  "pydoclint>=0.6",
+  "pylint>=3.3",
+  "pytest>=8.4",
+  "pytest-cov>=6.2",
+  "radon>=6.0",
+  "ruff>=0.12",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/skadi"]
+
+[tool.interrogate]
+fail-under = 95
+ignore-init-method = true
+ignore-nested-functions = true
+ignore-private = true
+ignore-semiprivate = true
+paths = ["src"]
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests", "alembic"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+python_version = "3.13"
+packages = ["skadi"]
+mypy_path = ["src"]
+
+[tool.pytest.ini_options]
+addopts = ["--cov=skadi", "--cov-branch", "--cov-fail-under=95", "--cov-report=term-missing"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["skadi"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+
+[tool.pylint.main]
+py-version = "3.13"
+source-roots = ["src", "tests"]
+ignore-paths = ["(^|.*/)alembic/.*$", "(^|.*/)tests/.*$"]
+
+[tool.pylint.format]
+max-line-length = 100
+
+# The local alembic/ directory would otherwise make the installed package look first-party.
+[tool.pylint.imports]
+known-third-party = ["alembic"]
+
+[tool.pylint.messages_control]
+disable = [
+  "too-few-public-methods",
+  "too-many-instance-attributes",
+  "too-many-locals",
+  "too-many-arguments",
+  "too-many-positional-arguments",
+  "broad-exception-caught",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["B", "C4", "C90", "D", "E", "F", "I", "S", "SIM", "UP", "W"]
+ignore = ["D107"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+  "fastapi.Depends",
+  "fastapi.Query",
+  "fastapi.Header",
+  "fastapi.Path",
+  "fastapi.Body",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "S101", "S104", "E501", "B017"]
+"alembic/**" = ["D", "E501"]
+
+[tool.pydoclint]
+style = "google"
+exclude = '\.venv|tests|alembic'
+arg-type-hints-in-docstring = false
+check-return-types = false
+allow-init-docstring = true
+skip-checking-raises = true
+check-yield-types = false

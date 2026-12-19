@@ -1,0 +1,15 @@
+version = 1
+
+[[package]]
+name = "skadi-api"
+SPDX-PackageName = "skadi-api"
+license = "GPL-3.0-only"
+copyright = "Copyright (C) 2026 pirlruc"
+path = "**"
+
+[[package]]
+name = "gpl-3.0"
+SPDX-PackageName = "GPL-3.0-only"
+license = "GPL-3.0-only"
+copyright = "Copyright (C) 2007 Free Software Foundation, Inc."
+path = "LICENSE"

@@ -1,0 +1,4 @@
+title = "skadi-api"
+
+[extend]
+useDefault = true

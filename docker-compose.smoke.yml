@@ -1,0 +1,6 @@
+# Checks only. `.env.example` has a placeholder secret, which the API refuses.
+services:
+  api:
+    environment:
+      SESSION_SECRET: smoke-only-0123456789-0123456789-0123
+      COOKIE_SECURE: "false"

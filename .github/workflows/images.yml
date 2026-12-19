@@ -1,0 +1,104 @@
+# containerdevops 6.17.1. uses: and scripts_ref are that tag's commit (CI-034).
+# Lint, build, scan, and Compose smoke run on pull requests; publish runs on
+# release or manual workflow_dispatch.
+
+name: images
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push signed images to GHCR
+        type: boolean
+        default: false
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  api-lint:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    uses: pirlruc/containerdevops/.github/workflows/container-lint.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    with:
+      working_directory: api
+      dockerfile: Dockerfile
+      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      blocking: true
+      run_infra_lint: false
+      run_secrets_scan: false
+
+  api-build:
+    needs: api-lint
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      packages: write
+    uses: pirlruc/containerdevops/.github/workflows/container-build.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    with:
+      context: api
+      dockerfile: api/Dockerfile
+      image_name: skadi-api:ci
+      artifact_name: api-image
+      structure_test_config: ""
+      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      blocking: true
+
+  api-scan:
+    needs: api-build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      security-events: write
+    uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    with:
+      image: ${{ format('ghcr.io/{0}/{1}@{2}', github.repository_owner, needs.api-build.outputs.handoff_package, needs.api-build.outputs.digest) }}
+      results_artifact: api-scan
+      sarif_category: trivy-api
+      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      blocking: true
+
+  api-publish:
+    if: github.event_name == 'release' || github.event.inputs.publish == 'true'
+    needs: api-scan
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+    uses: pirlruc/containerdevops/.github/workflows/container-publish.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    with:
+      context: api
+      dockerfile: api/Dockerfile
+      image_name: skadi-api
+      sign: true
+      tag_latest: true
+      verify_command: /usr/local/bin/python --version
+      structure_test_config: ""
+      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      blocking: true
+
+  compose-smoke:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+    uses: pirlruc/containerdevops/.github/workflows/container-compose-smoke.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    with:
+      compose_files: docker-compose.yml docker-compose.smoke.yml
+      env_files: .env.example
+      project_name: skadi-smoke
+      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      blocking: true
