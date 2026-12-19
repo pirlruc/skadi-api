@@ -11,7 +11,7 @@ from skadi import __version__, main
 from skadi.app import create_app
 from skadi.errors import Problem
 from skadi.health import Health
-from skadi.logging import REDACTED, configure_logging, get_logger, redact
+from skadi.logging import REDACTED, configure_logging, log
 from skadi.settings import Settings, validate_settings
 
 
@@ -56,18 +56,13 @@ def test_build_uses_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     assert main.build().title == "skadi-api"
 
 
-def test_log_hides_every_field_that_is_not_listed() -> None:
-    """An unknown field never shows its value."""
-    event = redact(None, "info", {"event": "x", "status": "done", "email": "a@example.org"})
-    assert event == {"event": "x", "status": "done", "email": REDACTED}
-
-
-def test_logger_writes_json(capsys: pytest.CaptureFixture[str]) -> None:
-    """A line is JSON, and a name is not in it."""
+def test_log_hides_every_field_that_is_not_listed(caplog: pytest.LogCaptureFixture) -> None:
+    """A line is JSON, and an unknown field never shows its value."""
     configure_logging()
-    get_logger().info("job", kind="sync", name="Ana")
-    line = capsys.readouterr().out
+    log("job", kind="sync", name="Ana")
+    (line,) = caplog.messages
     assert '"kind": "sync"' in line
+    assert f'"name": "{REDACTED}"' in line
     assert "Ana" not in line
 
 
