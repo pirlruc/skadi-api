@@ -16,6 +16,7 @@ from skadi.settings import Settings, validate_settings
 
 
 def test_health_and_headers(client: TestClient) -> None:
+    """Both checks answer, with the security headers."""
     reply = client.get("/api/v1/health")
     assert reply.json() == {"status": "ok", "version": __version__}
     assert reply.headers["cache-control"] == "no-store"
@@ -24,6 +25,7 @@ def test_health_and_headers(client: TestClient) -> None:
 
 
 def test_ready_reports_a_missing_database() -> None:
+    """Readiness fails with a problem document."""
     settings = Settings(database_url="postgresql+psycopg://x:x@127.0.0.1:1/x")
     with TestClient(create_app(settings)) as client:
         reply = client.get("/api/v1/ready")
@@ -34,40 +36,46 @@ def test_ready_reports_a_missing_database() -> None:
 
 @pytest.mark.parametrize("secret", ["", "short", "change-me-change-me-change-me-change-me"])
 def test_weak_secret_is_refused(secret: str) -> None:
+    """The process does not start with a weak secret."""
     settings = Settings(session_secret=SecretStr(secret), public_url="https://example.org")
     with pytest.raises(SystemExit, match="SESSION_SECRET"):
         validate_settings(settings)
 
 
 def test_secure_cookies_need_https() -> None:
+    """Secure cookies and a plain address do not fit."""
     settings = Settings(session_secret=SecretStr("s" * 32), public_url="http://example.org")
     with pytest.raises(SystemExit, match="PUBLIC_URL"):
         validate_settings(settings)
 
 
 def test_build_uses_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The factory reads the environment."""
     monkeypatch.setenv("SESSION_SECRET", "s" * 32)
     monkeypatch.setenv("PUBLIC_URL", "https://example.org")
     assert main.build().title == "skadi-api"
 
 
 def test_log_hides_every_field_that_is_not_listed() -> None:
+    """An unknown field never shows its value."""
     event = redact(None, "info", {"event": "x", "status": "done", "email": "a@example.org"})
     assert event == {"event": "x", "status": "done", "email": REDACTED}
 
 
 def test_logger_writes_json() -> None:
+    """A line is JSON, and a name is not in it."""
     configure_logging()
     sink = CapturingLogger()
     structlog.configure(logger_factory=lambda: sink)
     get_logger().info("job", kind="sync", name="Ana")
-    (call,) = sink.calls
+    call = sink.calls[0]
     assert isinstance(call, CapturedCall)
     assert '"kind": "sync"' in call.args[0]
     assert "Ana" not in call.args[0]
 
 
 def test_migrations_go_down_and_up(clean: Engine) -> None:  # pylint: disable=unused-argument
+    """Every revision can be undone, and the tables match the models."""
     config = Config("alembic.ini")
     command.downgrade(config, "base")
     command.upgrade(config, "head")

@@ -1,8 +1,5 @@
 """Alembic environment. The database URL comes from the process environment."""
 
-# alembic.context is populated when the migration runner loads this module.
-# pylint: disable=no-member
-
 import os
 from logging.config import fileConfig
 

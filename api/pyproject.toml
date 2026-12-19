@@ -75,6 +75,13 @@ py-version = "3.13"
 source-roots = ["src", "tests"]
 ignore-paths = ["(^|.*/)alembic/.*$", "(^|.*/)tests/.*$"]
 
+# Alembic builds these members at run time, and it reads these two names from a revision.
+[tool.pylint.typecheck]
+generated-members = ["context.*", "op.*"]
+
+[tool.pylint.basic]
+good-names = ["down_revision", "revision"]
+
 [tool.pylint.format]
 max-line-length = 100
 

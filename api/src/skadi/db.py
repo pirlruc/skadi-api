@@ -1,11 +1,13 @@
 """Database engine and sessions."""
 
+from collections.abc import Callable
+
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from skadi.settings import Settings
 
-Sessions = sessionmaker[Session]
+Sessions = Callable[[], Session]
 
 
 def make_engine(settings: Settings) -> Engine:
