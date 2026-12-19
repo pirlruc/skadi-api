@@ -14,6 +14,14 @@ from skadi.season import budget_routes, enrollment_routes, race_routes, signup_r
 from skadi.settings import Settings
 from skadi.teams import invitation_routes, member_routes
 from skadi.teams import routes as teams
+from skadi.vault import (
+    audit_routes,
+    envelope_routes,
+    key_routes,
+    own_routes,
+    question_routes,
+    team_routes,
+)
 
 _ROUTERS = (
     health.router,
@@ -29,6 +37,12 @@ _ROUTERS = (
     signup_routes.router,
     enrollment_routes.router,
     budget_routes.router,
+    own_routes.router,
+    key_routes.router,
+    envelope_routes.router,
+    question_routes.router,
+    team_routes.router,
+    audit_routes.router,
 )
 
 

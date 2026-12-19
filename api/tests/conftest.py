@@ -18,6 +18,7 @@ from skadi.db import make_engine, make_sessions
 from skadi.deps import Context
 from skadi.settings import Settings
 from tests.kit import Town, World
+from tests.scene import Scene, make_scene
 
 
 def _database_url() -> str:
@@ -41,7 +42,10 @@ def settings() -> Settings:
     """Settings of the test process."""
     url = os.environ.setdefault("DATABASE_URL", _database_url())
     return Settings(
-        database_url=url, session_secret=SecretStr("s" * 32), public_url="https://testserver"
+        database_url=url,
+        session_secret=SecretStr("s" * 32),
+        audit_secret=SecretStr("a" * 32),
+        public_url="https://testserver",
     )
 
 
@@ -76,3 +80,9 @@ def town(clean: Engine, settings: Settings) -> Town:
     world = World()
     app = Context(settings, make_sessions(clean), world.send, world.calendar.fetch, world.clock)
     return Town(create_app(settings, app), app, world)
+
+
+@pytest.fixture
+def scene(town: Town) -> Scene:
+    """Everything up to the decision to share."""
+    return make_scene(town)

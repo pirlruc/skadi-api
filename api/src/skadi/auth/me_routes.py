@@ -52,7 +52,7 @@ def delete_me(body: PasswordOnly, caller: Caller, response: Response, app: App, 
     """Delete the account and everything that belongs to it."""
     spend(app, db, LOGIN_PAIR, str(caller.user.id))
     accounts.check_password(caller.user, body.password)
-    leave_everything(db, caller.user.id)
+    leave_everything(app, db, caller.user.id)
     db.delete(caller.user)
     db.commit()
     clear_cookie(response, app.settings)

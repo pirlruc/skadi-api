@@ -97,6 +97,8 @@ field names, ascending, joined by commas
 expiry time
 ```
 
+While a race has no distances yet, the race id also stands in the line of the distance.
+
 The plaintext is the canonical JSON of `{"fields": {name: value}}`, followed by spaces up to the next
 multiple of 1024 bytes. The padding hides the length of the values. The client creates the envelope id.
 

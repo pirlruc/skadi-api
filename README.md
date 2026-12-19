@@ -26,6 +26,7 @@ Behind a real address, serve it over HTTPS, set `PUBLIC_URL`, and remove `COOKIE
 |---|---|---|
 | `POSTGRES_PASSWORD` | Database password | required |
 | `SESSION_SECRET` | Keys the token digests. A new value signs everybody out | required |
+| `AUDIT_SECRET` | Derives the key that signs the audit logs. Keep it forever: with a new value, old entries no longer verify | required |
 | `SCRAPER_API_BASE_URL` | Address of sports-scraper, without `/api/v1` | required |
 | `PUBLIC_URL` | Address people open. Links in mail use it | `http://127.0.0.1:5183` |
 | `COOKIE_SECURE` | Send cookies only over HTTPS | `true` |

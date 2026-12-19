@@ -64,4 +64,4 @@ def test_old_rows_are_deleted(town: Town) -> None:
     town.work()
     with town.app.sessions() as db:
         kinds = db.scalars(select(Job.kind).where(Job.status == "done")).all()
-    assert sorted(kinds) == ["catalog", "catalog_review", "clean"]
+    assert sorted(kinds) == ["catalog", "catalog_review", "clean", "expire"]

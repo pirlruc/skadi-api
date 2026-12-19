@@ -11,7 +11,9 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKA-002` Protocol | Done. [protocol/README.md](../protocol/README.md), schemas, and vectors |
 | `SKA-003` Accounts and teams | Done. `api/src/skadi/auth/`, `api/src/skadi/teams/` |
 | `SKA-004` Catalog | Done. `catalog/` copies sports-scraper every 15 minutes and reviews the full list daily |
-| `SKA-005` to `SKA-010` | Open |
+| `SKA-005` Vault | Done. `vault/` stores ciphertext, public keys, and the signed log |
+| `SKA-007` Season | Done. `season/`, with prices in cents |
+| `SKA-006`, `SKA-008` to `SKA-010` | Open. Notices exist in the app and by mail (`notices/`) |
 
 ## Commands / CI
 
@@ -29,6 +31,9 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
   `tests/test_isolation.py` reads the OpenAPI file and calls every team route as an outsider.
 - Work that can fail or wait is a job: add it to `HANDLERS` in `jobs/worker.py`.
 - Run `scripts/export_openapi.py` after a route changes.
+- A change that touches members or envelopes starts with `lock_team`. Log writes lock athletes in the
+  order of their ids.
+- Generate a migration in `api/` with `alembic revision --autogenerate --rev-id 000N`.
 - Code that decrypts lives only in `api/tests/reference.py`. Never add it to the service.
 - A released vector file never changes. A new format gets a new file.
 

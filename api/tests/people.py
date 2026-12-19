@@ -43,6 +43,21 @@ class Person:
         """Send a change and read the reply."""
         return model.model_validate_json(self.call(method, path, body, status).content)
 
+    def post_json(self, path: str, body: object, status: int) -> bytes:
+        """Send a nested document and return the raw reply."""
+        return self.document("POST", path, body, status)
+
+    def put_json(self, path: str, body: object, status: int) -> bytes:
+        """Replace a nested document and return the raw reply."""
+        return self.document("PUT", path, body, status)
+
+    def document(self, method: str, path: str, body: object, status: int) -> bytes:
+        """Send any document."""
+        headers = {"x-csrf-token": self.csrf}
+        reply: Response = self.http.request(method, f"/api/v1{path}", json=body, headers=headers)
+        assert reply.status_code == status, f"{path}: {reply.status_code} {reply.text}"
+        return reply.content
+
     def refused(self, method: str, path: str, body: Json | None = None, status: int = 403) -> str:
         """Expect a problem document and return its code."""
         reply = self.call(method, path, body, status)

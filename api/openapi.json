@@ -2073,6 +2073,604 @@
           }
         }
       }
+    },
+    "/api/v1/me/vault": {
+      "get": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Get Vault",
+        "description": "Return the vault, or nothing when there is none yet.",
+        "operationId": "get_vault_api_v1_me_vault_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/VaultView"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Vault Api V1 Me Vault Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Put Vault",
+        "description": "Store the state of the vault. A device with an old copy has to read first.",
+        "operationId": "put_vault_api_v1_me_vault_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaultBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Delete Vault",
+        "description": "Forget the vault and its backup. The copy on the device stays.",
+        "operationId": "delete_vault_api_v1_me_vault_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/key": {
+      "get": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Get Key",
+        "description": "Return the key that envelopes must use.",
+        "operationId": "get_key_api_v1_teams__team_id__key_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Create Key",
+        "description": "Start a new version. Envelopes for the old one are deleted.",
+        "operationId": "create_key_api_v1_teams__team_id__key_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/key/{version}/wraps": {
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Give Key",
+        "description": "Let another admin open envelopes. Only somebody who has the key can seal it.",
+        "operationId": "give_key_api_v1_teams__team_id__key__version__wraps_post",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WrapBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/envelopes": {
+      "get": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Shared",
+        "description": "List what is shared now.",
+        "operationId": "shared_api_v1_me_envelopes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SharedView"
+                  },
+                  "type": "array",
+                  "title": "Response Shared Api V1 Me Envelopes Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Share",
+        "description": "Store an envelope. It replaces the one for the same race and answers a question.",
+        "operationId": "share_api_v1_me_envelopes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnvelopeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/envelopes/{envelope_id}": {
+      "delete": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Revoke",
+        "description": "Delete an envelope now.",
+        "operationId": "revoke_api_v1_me_envelopes__envelope_id__delete",
+        "parameters": [
+          {
+            "name": "envelope_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Envelope Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/questions": {
+      "get": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Questions",
+        "description": "List the open questions of every team.",
+        "operationId": "questions_api_v1_me_questions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionView"
+                  },
+                  "type": "array",
+                  "title": "Response Questions Api V1 Me Questions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/questions/{question_id}": {
+      "delete": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Refuse",
+        "description": "Say no to a question.",
+        "operationId": "refuse_api_v1_me_questions__question_id__delete",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/envelopes/ask": {
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Ask Athletes",
+        "description": "Ask athletes to share fields for a race.",
+        "operationId": "ask_athletes_api_v1_teams__team_id__envelopes_ask_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Question"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/envelopes/open": {
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Open Envelopes",
+        "description": "Send envelopes to an admin. The log of each athlete says who got it.",
+        "operationId": "open_envelopes_api_v1_teams__team_id__envelopes_open_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chosen"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnvelopeBody"
+                  },
+                  "title": "Response Open Envelopes Api V1 Teams  Team Id  Envelopes Open Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/envelopes/exported": {
+      "post": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Report Export",
+        "description": "Write down that the browser of an admin made a file. The server cannot prove it.",
+        "operationId": "report_export_api_v1_teams__team_id__envelopes_exported_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chosen"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/audit": {
+      "get": {
+        "tags": [
+          "vault"
+        ],
+        "summary": "Audit Log",
+        "description": "Return the next entries of the own log.",
+        "operationId": "audit_log_api_v1_me_audit_get",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2110,6 +2708,94 @@
         ],
         "title": "AddressOnly",
         "description": "An address that asks for a mail."
+      },
+      "AdminKey": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "public_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Key"
+          },
+          "has_key": {
+            "type": "boolean",
+            "title": "Has Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias",
+          "public_key",
+          "has_key"
+        ],
+        "title": "AdminKey",
+        "description": "An admin, and whether they can open envelopes."
+      },
+      "AuditLine": {
+        "properties": {
+          "entry": {
+            "type": "string",
+            "title": "Entry"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          },
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry",
+          "hash",
+          "signature"
+        ],
+        "title": "AuditLine",
+        "description": "One entry as it was signed. Do not parse and write it again before checking."
+      },
+      "AuditPage": {
+        "properties": {
+          "public_key": {
+            "type": "string",
+            "title": "Public Key"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditLine"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "more": {
+            "type": "boolean",
+            "title": "More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_key",
+          "items",
+          "more"
+        ],
+        "title": "AuditPage",
+        "description": "Entries after the last one that the device has."
       },
       "Budget": {
         "properties": {
@@ -2212,6 +2898,27 @@
         ],
         "title": "ChangeView",
         "description": "Something that changed in a race."
+      },
+      "Chosen": {
+        "properties": {
+          "enrollment_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Enrollment Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enrollment_ids"
+        ],
+        "title": "Chosen",
+        "description": "Some enrollments."
       },
       "CustomDistance": {
         "properties": {
@@ -2529,6 +3236,50 @@
         ],
         "title": "CustomRace",
         "description": "A race that the calendar does not have."
+      },
+      "Derivation": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "const": "argon2id",
+            "title": "Name"
+          },
+          "memory_kib": {
+            "type": "integer",
+            "maximum": 1048576.0,
+            "minimum": 65536.0,
+            "title": "Memory Kib"
+          },
+          "passes": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 3.0,
+            "title": "Passes"
+          },
+          "lanes": {
+            "type": "integer",
+            "const": 1,
+            "title": "Lanes"
+          },
+          "salt": {
+            "type": "string",
+            "maxLength": 22,
+            "minLength": 22,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Salt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "memory_kib",
+          "passes",
+          "lanes",
+          "salt"
+        ],
+        "title": "Derivation",
+        "description": "How the passphrase becomes a key. Weak parameters are refused."
       },
       "Distance": {
         "properties": {
@@ -2926,6 +3677,29 @@
                 "type": "null"
               }
             ]
+          },
+          "data": {
+            "type": "string",
+            "title": "Data"
+          },
+          "data_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Data Fields"
+          },
+          "data_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Until"
           }
         },
         "type": "object",
@@ -2944,10 +3718,79 @@
           "team_share_cents",
           "athlete_share_cents",
           "payment",
-          "today"
+          "today",
+          "data",
+          "data_fields",
+          "data_until"
         ],
         "title": "EnrollmentView",
         "description": "An enrollment with its costs. Only admins and the athlete see it."
+      },
+      "EnvelopeBody": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Team Id"
+          },
+          "team_key_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Team Key Version"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "distance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Distance Id"
+          },
+          "athlete_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Athlete Id"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldName"
+            },
+            "type": "array",
+            "maxItems": 13,
+            "minItems": 1,
+            "title": "Fields"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "sealed": {
+            "$ref": "#/components/schemas/Sealed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "team_id",
+          "team_key_version",
+          "race_id",
+          "distance_id",
+          "athlete_id",
+          "fields",
+          "expires_at",
+          "sealed"
+        ],
+        "title": "EnvelopeBody",
+        "description": "An envelope. Everything except `sealed` is authenticated by the encryption."
       },
       "Facts": {
         "properties": {
@@ -3194,6 +4037,24 @@
         "title": "Facts",
         "description": "Everything about a race that does not depend on the team or the time of day."
       },
+      "FieldName": {
+        "type": "string",
+        "enum": [
+          "birth_date",
+          "emergency_contact",
+          "full_name",
+          "gender",
+          "id_document",
+          "license_expiry",
+          "license_number",
+          "meal_preference",
+          "medical_expiry",
+          "nationality",
+          "phone",
+          "shirt_size",
+          "tax_number"
+        ]
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3349,6 +4210,90 @@
         ],
         "title": "InvitedAccount",
         "description": "An account for an invited address that has none."
+      },
+      "KeyBody": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "public_key": {
+            "type": "string",
+            "maxLength": 87,
+            "minLength": 87,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Public Key"
+          },
+          "wraps": {
+            "items": {
+              "$ref": "#/components/schemas/WrapBody"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Wraps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "public_key",
+          "wraps"
+        ],
+        "title": "KeyBody",
+        "description": "A new version of the key, with a copy for each admin who has a vault."
+      },
+      "KeyView": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "public_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Key"
+          },
+          "usable": {
+            "type": "boolean",
+            "title": "Usable"
+          },
+          "own_wrap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sealed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "admins": {
+            "items": {
+              "$ref": "#/components/schemas/AdminKey"
+            },
+            "type": "array",
+            "title": "Admins"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "public_key",
+          "usable",
+          "own_wrap",
+          "admins"
+        ],
+        "title": "KeyView",
+        "description": "The key of a team as one member sees it."
       },
       "LinkToken": {
         "properties": {
@@ -3708,6 +4653,91 @@
         ],
         "title": "Progress",
         "description": "Move several enrollments at once."
+      },
+      "Question": {
+        "properties": {
+          "enrollment_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Enrollment Ids"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldName"
+            },
+            "type": "array",
+            "maxItems": 13,
+            "minItems": 1,
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enrollment_ids",
+          "fields"
+        ],
+        "title": "Question",
+        "description": "Ask several athletes for the same fields."
+      },
+      "QuestionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Team Id"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "distance_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Id"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "team_id",
+          "race_id",
+          "distance_id",
+          "fields",
+          "expires_at"
+        ],
+        "title": "QuestionView",
+        "description": "A team asks for some fields."
       },
       "Quote": {
         "properties": {
@@ -4078,6 +5108,45 @@
         "title": "Runner",
         "description": "Somebody of the team who goes to a race."
       },
+      "Sealed": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version"
+          },
+          "ephemeral_key": {
+            "type": "string",
+            "maxLength": 87,
+            "minLength": 87,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Ephemeral Key"
+          },
+          "iv": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 16,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Iv"
+          },
+          "ciphertext": {
+            "type": "string",
+            "maxLength": 24000,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Ciphertext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "ephemeral_key",
+          "iv",
+          "ciphertext"
+        ],
+        "title": "Sealed",
+        "description": "A message sealed to a public key."
+      },
       "SeasonCard": {
         "properties": {
           "race": {
@@ -4190,6 +5259,72 @@
         ],
         "title": "SessionView",
         "description": "A signed-in browser or phone."
+      },
+      "SharedView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Team Id"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "distance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Distance Id"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "team_id",
+          "race_id",
+          "distance_id",
+          "fields",
+          "created_at",
+          "expires_at",
+          "opened_at"
+        ],
+        "title": "SharedView",
+        "description": "An envelope of the signed-in athlete."
       },
       "SignedIn": {
         "properties": {
@@ -4600,6 +5735,175 @@
         ],
         "title": "ValidationError"
       },
+      "VaultBackup": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "const": "skadi/vault",
+            "title": "Format"
+          },
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "kdf": {
+            "$ref": "#/components/schemas/Derivation"
+          },
+          "wraps": {
+            "items": {
+              "$ref": "#/components/schemas/Wrap"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Wraps"
+          },
+          "iv": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 16,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Iv"
+          },
+          "ciphertext": {
+            "type": "string",
+            "maxLength": 2800000,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Ciphertext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format",
+          "version",
+          "user_id",
+          "revision",
+          "kdf",
+          "wraps",
+          "iv",
+          "ciphertext"
+        ],
+        "title": "VaultBackup",
+        "description": "An encrypted vault."
+      },
+      "VaultBody": {
+        "properties": {
+          "based_on": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Based On"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "public_key": {
+            "type": "string",
+            "maxLength": 87,
+            "minLength": 87,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Public Key"
+          },
+          "checksum": {
+            "type": "string",
+            "maxLength": 43,
+            "minLength": 43,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Checksum"
+          },
+          "filled_fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldName"
+            },
+            "type": "array",
+            "maxItems": 13,
+            "title": "Filled Fields"
+          },
+          "backup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VaultBackup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "based_on",
+          "revision",
+          "public_key",
+          "checksum",
+          "filled_fields"
+        ],
+        "title": "VaultBody",
+        "description": "The state of the vault after a change on a device."
+      },
+      "VaultView": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "public_key": {
+            "type": "string",
+            "title": "Public Key"
+          },
+          "checksum": {
+            "type": "string",
+            "title": "Checksum"
+          },
+          "filled_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Filled Fields"
+          },
+          "backup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VaultBackup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "public_key",
+          "checksum",
+          "filled_fields",
+          "backup",
+          "updated_at"
+        ],
+        "title": "VaultView",
+        "description": "What the server holds of the vault."
+      },
       "Window": {
         "properties": {
           "id": {
@@ -4670,6 +5974,74 @@
         ],
         "title": "Window",
         "description": "One price phase, of one distance or of all of them."
+      },
+      "Wrap": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "passphrase",
+              "passkey"
+            ],
+            "title": "Method"
+          },
+          "credential_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1400,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Id"
+          },
+          "iv": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 16,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Iv"
+          },
+          "ciphertext": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Ciphertext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "iv",
+          "ciphertext"
+        ],
+        "title": "Wrap",
+        "description": "The vault key, encrypted with one way to unlock it."
+      },
+      "WrapBody": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "sealed": {
+            "$ref": "#/components/schemas/Sealed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "user_id",
+          "sealed"
+        ],
+        "title": "WrapBody",
+        "description": "The private key, sealed to one admin."
       }
     }
   }

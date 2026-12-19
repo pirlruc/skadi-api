@@ -1,5 +1,6 @@
 """Routes of the races in a season."""
 
+from collections import Counter
 from datetime import date
 from typing import Annotated
 from uuid import UUID
@@ -17,6 +18,7 @@ from skadi.season.models import TeamRace
 from skadi.season.queries import entries, find_entry, get_entry, people
 from skadi.season.terms import TermsBody, apply_terms, check_terms
 from skadi.season.views import (
+    EnrollmentView,
     SeasonCard,
     SeasonRace,
     enrollment_view,
@@ -25,6 +27,7 @@ from skadi.season.views import (
 )
 from skadi.teams.access import Access, Admin, Member
 from skadi.teams.queries import members_with
+from skadi.vault.sharing import sharing_of
 
 router = APIRouter(prefix="/api/v1/teams/{team_id}/season", tags=["season"])
 
@@ -36,19 +39,26 @@ def season(
     """List the races of a year."""
     rows = entries(db, access.team.id, date(year, 1, 1), date(year, 12, 31))
     everybody = people(db, [entry.id for entry, _ in rows])
-    result = []
-    for entry, race in rows:
-        here = [(row, user) for row, user in everybody if row.team_race_id == entry.id]
-        mine = [(row, user) for row, user in here if user.id == access.user.id]
-        result.append(
-            SeasonCard(
-                race=card(race),
-                terms=terms(entry),
-                going=sum(row.status != "cancelled" for row, _ in here),
-                mine=enrollment_view(*mine[0], race.facts, app.now()) if mine else None,
-            )
+    going = Counter(row.team_race_id for row, _ in everybody if row.status != "cancelled")
+    own = {row.team_race_id: row for row, user in everybody if user.id == access.user.id}
+    sharing = sharing_of(db, [row.id for row in own.values()])
+
+    def mine(entry: TeamRace, race: Race) -> EnrollmentView | None:
+        """Show the enrollment of the caller in one race."""
+        row = own.get(entry.id)
+        if row is None:
+            return None
+        return enrollment_view(row, access.user, race.facts, app.now(), sharing)
+
+    return [
+        SeasonCard(
+            race=card(race),
+            terms=terms(entry),
+            going=going[entry.id],
+            mine=mine(entry, race),
         )
-    return result
+        for entry, race in rows
+    ]
 
 
 @router.get("/{race_id}")
@@ -62,11 +72,12 @@ def _show(app: App, db: Db, access: Access, entry: TeamRace, race: Race) -> Seas
     """Describe a race of the season to one member."""
     rows = people(db, [entry.id])
     mine = [(row, user) for row, user in rows if user.id == access.user.id]
+    sharing = sharing_of(db, [row.id for row, _ in mine])
     return SeasonRace(
         race_id=race.id,
         terms=terms(entry),
         runners=[runner(row, user) for row, user in rows if row.status != "cancelled"],
-        mine=enrollment_view(*mine[0], race.facts, app.now()) if mine else None,
+        mine=enrollment_view(*mine[0], race.facts, app.now(), sharing) if mine else None,
     )
 
 

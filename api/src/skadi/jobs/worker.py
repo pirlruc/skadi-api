@@ -15,6 +15,7 @@ from skadi.jobs.models import Job
 from skadi.jobs.queue import claim, enqueue, fail, finish, prune
 from skadi.logging import configure_logging, log
 from skadi.settings import load_settings, validate_settings
+from skadi.vault import drops
 
 type Handler = Callable[[Context, Session, dict[str, str]], None]
 
@@ -33,9 +34,11 @@ HANDLERS: Mapping[str, Handler] = {
     "clean": _clean,
     "catalog": sync.refresh,
     "catalog_review": sync.review,
+    "expire": drops.expire,
 }
 PERIODS: Mapping[str, timedelta] = {
     "clean": timedelta(hours=1),
+    "expire": timedelta(minutes=1),
     "catalog": timedelta(minutes=15),
     "catalog_review": timedelta(days=1),
 }

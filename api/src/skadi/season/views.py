@@ -12,6 +12,7 @@ from skadi.catalog.views import RaceCard
 from skadi.season.ledger import athlete_share
 from skadi.season.models import Enrollment, TeamRace
 from skadi.season.pricing import Quote, quote
+from skadi.vault.sharing import Sharing
 
 type Stage = Literal["candidate", "selected", "dropped"]
 type Subsidy = Literal["none", "percent", "cap"]
@@ -51,6 +52,10 @@ class EnrollmentView(BaseModel):
     payment: str
     # The price today, to compare with the kept one.
     today: Quote | None
+    # `ready`, `awaiting_approval`, or `missing`, with the shared or requested fields.
+    data: str
+    data_fields: list[str]
+    data_until: datetime | None
 
 
 class Runner(BaseModel):
@@ -95,8 +100,11 @@ def terms(entry: TeamRace) -> Terms:
     )
 
 
-def enrollment_view(row: Enrollment, user: User, facts: Facts, now: datetime) -> EnrollmentView:
+def enrollment_view(
+    row: Enrollment, user: User, facts: Facts, now: datetime, sharing: dict[UUID, Sharing]
+) -> EnrollmentView:
     """Show an enrollment."""
+    shared = sharing.get(row.id, Sharing())
     return EnrollmentView(
         id=row.id,
         user_id=user.id,
@@ -113,6 +121,9 @@ def enrollment_view(row: Enrollment, user: User, facts: Facts, now: datetime) ->
         athlete_share_cents=athlete_share(row),
         payment=row.payment,
         today=quote(facts, row.distance_id, now, row.federated),
+        data=shared.state,
+        data_fields=shared.fields,
+        data_until=shared.expires_at,
     )
 
 

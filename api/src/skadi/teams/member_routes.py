@@ -8,13 +8,14 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from skadi.auth.models import User
-from skadi.deps import Db
+from skadi.deps import App, Db
 from skadi.errors import not_found
 from skadi.fields import Body
 from skadi.teams.access import Admin, Member
 from skadi.teams.closing import require_other_admin
 from skadi.teams.models import Membership
 from skadi.teams.queries import Role, lock_team
+from skadi.vault.team_keys import member_left, retire
 
 router = APIRouter(prefix="/api/v1", tags=["teams"])
 
@@ -67,22 +68,24 @@ def _membership(db: Db, team_id: UUID, user_id: UUID) -> Membership:
 
 
 @router.put("/teams/{team_id}/members/{user_id}", status_code=204)
-def change_role(user_id: UUID, body: RoleChange, access: Admin, db: Db) -> None:
+def change_role(user_id: UUID, body: RoleChange, access: Admin, app: App, db: Db) -> None:
     """Change what a member may do."""
     row = _membership(db, access.team.id, user_id)
     if row.role == "admin" and body.role != "admin":
         require_other_admin(db, access.team.id, user_id)
+        retire(app, db, access.team.id)
     row.role = body.role
     db.commit()
 
 
 @router.delete("/teams/{team_id}/members/{user_id}", status_code=204)
-def remove_member(user_id: UUID, access: Member, db: Db) -> None:
+def remove_member(user_id: UUID, access: Member, app: App, db: Db) -> None:
     """Remove a member. Athletes can only remove themselves."""
     if access.role != "admin" and user_id != access.user.id:
         raise not_found()
     row = _membership(db, access.team.id, user_id)
     if row.role == "admin":
         require_other_admin(db, access.team.id, user_id)
+    member_left(app, db, access.team.id, user_id, row.role)
     db.delete(row)
     db.commit()

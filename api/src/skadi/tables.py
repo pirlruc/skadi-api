@@ -7,6 +7,7 @@ from skadi.models import Base
 from skadi.notices import models as notices
 from skadi.season import models as season
 from skadi.teams import models as teams
+from skadi.vault import models as vault
 
-TABLE_MODULES = (auth, catalog, jobs, notices, season, teams)
+TABLE_MODULES = (auth, catalog, jobs, notices, season, teams, vault)
 metadata = Base.metadata

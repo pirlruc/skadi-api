@@ -2,6 +2,7 @@
 x-checks: &checks
   environment:
     SESSION_SECRET: smoke-only-0123456789-0123456789-0123
+    AUDIT_SECRET: smoke-only-abcdefghij-abcdefghij-abcd
     COOKIE_SECURE: "false"
 
 services:

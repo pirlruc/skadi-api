@@ -46,7 +46,8 @@ def test_weak_secret_is_refused(secret: str) -> None:
 
 def test_secure_cookies_need_https() -> None:
     """Secure cookies and a plain address do not fit."""
-    settings = Settings(session_secret=SecretStr("s" * 32), public_url="http://example.org")
+    secret = SecretStr("s" * 32)
+    settings = Settings(session_secret=secret, audit_secret=secret, public_url="http://example.org")
     with pytest.raises(SystemExit, match="PUBLIC_URL"):
         validate_settings(settings)
 
@@ -54,6 +55,7 @@ def test_secure_cookies_need_https() -> None:
 def test_build_uses_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """The factory reads the environment."""
     monkeypatch.setenv("SESSION_SECRET", "s" * 32)
+    monkeypatch.setenv("AUDIT_SECRET", "a" * 32)
     monkeypatch.setenv("PUBLIC_URL", "https://example.org")
     assert main.build().title == "skadi-api"
 

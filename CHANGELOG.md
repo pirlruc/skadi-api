@@ -18,3 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A worker with a job queue that sends mail and deletes stale rows.
 - A copy of the race calendar that reads only what changed, the news of each race, height profiles,
   and races that a team adds itself.
+- A season per team: chosen races with deadlines and subsidies, sign-up, kept prices, shared costs,
+  and a budget.
+- Notices in the app and by mail.
+- Encrypted envelopes with personal data for one race. They are deleted when the athlete is enrolled,
+  revokes them, or changes the distance, when they expire, and when an admin leaves. Each athlete has
+  a signed log of every access.

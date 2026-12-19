@@ -15,6 +15,8 @@ from skadi.season.queries import get_entry, own_enrollment
 from skadi.season.views import EnrollmentView, enrollment_view
 from skadi.teams.access import Member
 from skadi.teams.queries import lock_team
+from skadi.vault.drops import close
+from skadi.vault.sharing import sharing_of
 
 router = APIRouter(prefix="/api/v1/teams/{team_id}/season/{race_id}/me", tags=["season"])
 
@@ -74,6 +76,9 @@ def sign_up(race_id: UUID, body: Signup, access: Member, app: App, db: Db) -> En
             team_race_id=entry.id,
             user_id=access.user.id,
             created_at=now,
+            updated_at=now,
+            distance_name=name,
+            federated=body.federated,
             status="cancelled",
             payment="pending",
             tier_name="",
@@ -81,15 +86,18 @@ def sign_up(race_id: UUID, body: Signup, access: Member, app: App, db: Db) -> En
             team_share_fixed=False,
         )
         db.add(row)
+        db.flush()
     _check_mine(row)
     if row.status == "cancelled" or row.distance_id != body.distance_id:
+        # An envelope names its distance, so it cannot follow the change.
+        close(app, db, row.id, "revoked", access.user.id)
         row.status = "interested"
     row.distance_id, row.distance_name = body.distance_id, name
     row.federated, row.updated_at = body.federated, now
     take_quote(row, facts, now)
     share_cost(row, entry)
     db.commit()
-    return enrollment_view(row, access.user, facts, now)
+    return enrollment_view(row, access.user, facts, now, sharing_of(db, [row.id]))
 
 
 @router.delete("", status_code=204)
@@ -101,5 +109,6 @@ def leave(race_id: UUID, access: Member, app: App, db: Db) -> None:
     if row is None:
         raise not_found()
     _check_mine(row)
+    close(app, db, row.id, "revoked", access.user.id)
     row.status, row.updated_at = "cancelled", app.now()
     db.commit()

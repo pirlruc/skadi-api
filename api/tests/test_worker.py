@@ -33,6 +33,7 @@ def test_the_loop_survives_and_stops(town: Town, monkeypatch: pytest.MonkeyPatch
 def test_the_process_starts_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """`main` validates the settings and enters the loop."""
     monkeypatch.setenv("SESSION_SECRET", "s" * 32)
+    monkeypatch.setenv("AUDIT_SECRET", "a" * 32)
     monkeypatch.setenv("PUBLIC_URL", "https://example.org")
     started: list[bool] = []
     monkeypatch.setattr(worker, "loop", lambda _app, stop: started.append(stop.is_set()))

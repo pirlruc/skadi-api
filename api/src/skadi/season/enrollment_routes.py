@@ -15,6 +15,7 @@ from skadi.season.progress import move
 from skadi.season.queries import get_enrollment, get_entry, people
 from skadi.season.views import EnrollmentView, Payment, Status, enrollment_view
 from skadi.teams.access import Admin
+from skadi.vault.sharing import sharing_of
 
 router = APIRouter(prefix="/api/v1/teams/{team_id}", tags=["season"])
 
@@ -43,7 +44,9 @@ def enrollments(race_id: UUID, access: Admin, app: App, db: Db) -> list[Enrollme
     """List everybody who signed up for a race."""
     entry, race = get_entry(db, access.team.id, race_id)
     facts, now = race.facts, app.now()
-    return [enrollment_view(row, user, facts, now) for row, user in people(db, [entry.id])]
+    rows = people(db, [entry.id])
+    sharing = sharing_of(db, [row.id for row, _ in rows])
+    return [enrollment_view(row, user, facts, now, sharing) for row, user in rows]
 
 
 @router.patch("/enrollments/{enrollment_id}")
@@ -54,7 +57,7 @@ def change(
     row, entry = get_enrollment(db, access.team.id, enrollment_id)
     race, sent = db.get_one(Race, entry.race_id), body.model_fields_set
     if body.status is not None:
-        move(app, db, access.team.id, race, row, body.status)
+        move(app, db, access, race, row, body.status)
     if "actual_price_cents" in sent:
         row.actual_price_cents = body.actual_price_cents
     if "team_share_cents" in sent:
@@ -65,7 +68,8 @@ def change(
     row.payment = body.payment or row.payment
     share_cost(row, entry)
     db.commit()
-    return enrollment_view(row, db.get_one(User, row.user_id), race.facts, app.now())
+    sharing = sharing_of(db, [row.id])
+    return enrollment_view(row, db.get_one(User, row.user_id), race.facts, app.now(), sharing)
 
 
 @router.post("/enrollments/progress", status_code=204)
@@ -73,6 +77,6 @@ def progress(body: Progress, access: Admin, app: App, db: Db) -> None:
     """Move several enrollments, or none of them when one cannot move."""
     for enrollment_id in sorted(body.enrollment_ids):
         row, entry = get_enrollment(db, access.team.id, enrollment_id)
-        move(app, db, access.team.id, db.get_one(Race, entry.race_id), row, body.status)
+        move(app, db, access, db.get_one(Race, entry.race_id), row, body.status)
         share_cost(row, entry)
     db.commit()

@@ -106,7 +106,7 @@ milestones:
               files: [api/src/skadi/catalog/]
 
       - id: SKA-005
-        status: open
+        status: done
         title: Store envelopes the server cannot read
         overview:
           problem: Admins need enrollment data for a short time, and athletes must stay in control.
@@ -122,6 +122,7 @@ milestones:
           - marked personal data never appears in the database, the logs, or the mail
         tasks:
           - id: SKA-005-T1
+            status: done
             title: Add keys, backup, requests, envelopes, purge, and the audit log
             instructions:
               files: [api/src/skadi/vault/]
@@ -152,7 +153,7 @@ milestones:
               files: [api/src/skadi/history/]
 
       - id: SKA-007
-        status: open
+        status: done
         title: Run a season from calendar to payment
         overview:
           problem: Deadlines, prices, and who pays what live in spreadsheets today.
@@ -167,6 +168,7 @@ milestones:
           - marking an entry as enrolled deletes its envelope
         tasks:
           - id: SKA-007-T1
+            status: done
             title: Add the calendar, subsidies, entries, and the ledger
             instructions:
               files: [api/src/skadi/season/]
