@@ -2846,6 +2846,260 @@
         }
       }
     },
+    "/api/v1/scoring/presets": {
+      "get": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "List Presets",
+        "description": "List the starting points.",
+        "operationId": "list_presets_api_v1_scoring_presets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Scoring"
+                  },
+                  "type": "array",
+                  "title": "Response List Presets Api V1 Scoring Presets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/scoring": {
+      "get": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Get Scoring",
+        "description": "Return how the team ranks races.",
+        "operationId": "get_scoring_api_v1_teams__team_id__scoring_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scoring"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Put Scoring",
+        "description": "Change how the team ranks races.",
+        "operationId": "put_scoring_api_v1_teams__team_id__scoring_put",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scoring"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scoring"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/ranking": {
+      "get": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Ranking",
+        "description": "Score the races from today on, or of a period.",
+        "operationId": "ranking_api_v1_teams__team_id__ranking_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "first",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "First"
+            }
+          },
+          {
+            "name": "last",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ranking"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/ranking/preview": {
+      "post": {
+        "tags": [
+          "scoring"
+        ],
+        "summary": "Preview",
+        "description": "Score the coming races with settings that are not saved.",
+        "operationId": "preview_api_v1_teams__team_id__ranking_preview_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scoring"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ranking"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/vault": {
       "get": {
         "tags": [
@@ -3518,6 +3772,77 @@
         "title": "AdminKey",
         "description": "An admin, and whether they can open envelopes."
       },
+      "Attendance": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "kind": {
+            "type": "string",
+            "const": "attendance",
+            "title": "Kind",
+            "default": "attendance"
+          },
+          "editions": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Editions",
+            "default": 0.5
+          },
+          "athletes": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Athletes",
+            "default": 0.5
+          },
+          "full_editions": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Full Editions",
+            "default": 4
+          },
+          "full_athletes": {
+            "type": "number",
+            "maximum": 500.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Full Athletes",
+            "default": 8
+          },
+          "recency": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Recency",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "weight"
+        ],
+        "title": "Attendance",
+        "description": "How often and how many of the team went before."
+      },
       "AuditLine": {
         "properties": {
           "entry": {
@@ -3568,6 +3893,30 @@
         ],
         "title": "AuditPage",
         "description": "Entries after the last one that the device has."
+      },
+      "Bracket": {
+        "properties": {
+          "km": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Km"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "km",
+          "score"
+        ],
+        "title": "Bracket",
+        "description": "A score for races up to a distance."
       },
       "Budget": {
         "properties": {
@@ -3715,6 +4064,127 @@
         ],
         "title": "Chosen",
         "description": "Some enrollments."
+      },
+      "Criterion": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Proximity"
+          },
+          {
+            "$ref": "#/components/schemas/Reputation"
+          },
+          {
+            "$ref": "#/components/schemas/Variety"
+          },
+          {
+            "$ref": "#/components/schemas/Quality"
+          },
+          {
+            "$ref": "#/components/schemas/Interest"
+          },
+          {
+            "$ref": "#/components/schemas/Attendance"
+          },
+          {
+            "$ref": "#/components/schemas/Price"
+          },
+          {
+            "$ref": "#/components/schemas/Custom"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "attendance": "#/components/schemas/Attendance",
+            "custom": "#/components/schemas/Custom",
+            "interest": "#/components/schemas/Interest",
+            "price": "#/components/schemas/Price",
+            "proximity": "#/components/schemas/Proximity",
+            "quality": "#/components/schemas/Quality",
+            "reputation": "#/components/schemas/Reputation",
+            "variety": "#/components/schemas/Variety"
+          }
+        }
+      },
+      "Custom": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "kind": {
+            "type": "string",
+            "const": "custom",
+            "title": "Kind",
+            "default": "custom"
+          },
+          "districts": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Districts",
+            "default": []
+          },
+          "event_types": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Event Types",
+            "default": []
+          },
+          "months": {
+            "items": {
+              "type": "integer",
+              "maximum": 12.0,
+              "minimum": 1.0
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Months",
+            "default": []
+          },
+          "words": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Words",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "weight"
+        ],
+        "title": "Custom",
+        "description": "A rule of the team. The race must match every list that is not empty."
       },
       "CustomDistance": {
         "properties": {
@@ -4903,6 +5373,77 @@
         "title": "Import",
         "description": "Many races at once. A race with the same year and name is replaced."
       },
+      "Interest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "kind": {
+            "type": "string",
+            "const": "interest",
+            "title": "Kind",
+            "default": "interest"
+          },
+          "votes": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Votes",
+            "default": 0.5
+          },
+          "spacing": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Spacing",
+            "default": 0.25
+          },
+          "priority": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Priority",
+            "default": 0.25
+          },
+          "price": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Price",
+            "default": 0
+          },
+          "expensive_eur": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Expensive Eur",
+            "default": 40
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "weight"
+        ],
+        "title": "Interest",
+        "description": "What the team wants: votes, free dates, priority, and price."
+      },
       "InvitationBody": {
         "properties": {
           "email": {
@@ -5608,6 +6149,49 @@
         "title": "Person",
         "description": "A member by alias."
       },
+      "Price": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "kind": {
+            "type": "string",
+            "const": "price",
+            "title": "Kind",
+            "default": "price"
+          },
+          "expensive_eur": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Expensive Eur",
+            "default": 30
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "weight"
+        ],
+        "title": "Price",
+        "description": "How cheap the race is."
+      },
       "Progress": {
         "properties": {
           "enrollment_ids": {
@@ -5632,6 +6216,146 @@
         ],
         "title": "Progress",
         "description": "Move several enrollments at once."
+      },
+      "Proximity": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "kind": {
+            "type": "string",
+            "const": "proximity",
+            "title": "Kind",
+            "default": "proximity"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "brackets",
+              "decay"
+            ],
+            "title": "Mode",
+            "default": "brackets"
+          },
+          "brackets": {
+            "items": {
+              "$ref": "#/components/schemas/Bracket"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Brackets"
+          },
+          "beyond": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Beyond",
+            "default": 0
+          },
+          "half_km": {
+            "type": "number",
+            "maximum": 5000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Half Km",
+            "default": 60
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "weight",
+          "brackets"
+        ],
+        "title": "Proximity",
+        "description": "How near the race is to the home of the team."
+      },
+      "Quality": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "kind": {
+            "type": "string",
+            "const": "quality",
+            "title": "Kind",
+            "default": "quality"
+          },
+          "ratings": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Ratings",
+            "default": 0.4
+          },
+          "maturity": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Maturity",
+            "default": 0.2
+          },
+          "documents": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Documents",
+            "default": 0.2
+          },
+          "logistics": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Logistics",
+            "default": 0.2
+          },
+          "mature_after": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Mature After",
+            "default": 10
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "weight"
+        ],
+        "title": "Quality",
+        "description": "Opinions, age, documents, and services of the race."
       },
       "Question": {
         "properties": {
@@ -5959,6 +6683,70 @@
         "title": "RaceView",
         "description": "A race with everything that is known about it."
       },
+      "Ranked": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "home_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Km"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "home_km",
+          "stage",
+          "score"
+        ],
+        "title": "Ranked",
+        "description": "The score of a race, best first."
+      },
+      "Ranking": {
+        "properties": {
+          "scoring": {
+            "$ref": "#/components/schemas/Scoring"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Ranked"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scoring",
+          "items"
+        ],
+        "title": "Ranking",
+        "description": "The settings and the scores that follow from them."
+      },
       "RatingBody": {
         "properties": {
           "overall": {
@@ -6218,6 +7006,46 @@
         "title": "Registration",
         "description": "A new account."
       },
+      "Reputation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "kind": {
+            "type": "string",
+            "const": "reputation",
+            "title": "Kind",
+            "default": "reputation"
+          },
+          "points": {
+            "$ref": "#/components/schemas/Table"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "weight",
+          "points"
+        ],
+        "title": "Reputation",
+        "description": "Championships, certificates, and what helps a personal best. The points add up to 1."
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -6281,6 +7109,99 @@
         ],
         "title": "Runner",
         "description": "Somebody of the team who goes to a race."
+      },
+      "Score": {
+        "properties": {
+          "parts": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "unknown": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Unknown"
+          },
+          "clash": {
+            "type": "boolean",
+            "title": "Clash"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts",
+          "unknown",
+          "clash",
+          "total"
+        ],
+        "title": "Score",
+        "description": "The score of one race, with a part for each criterion in the order of the settings."
+      },
+      "Scoring": {
+        "properties": {
+          "preset": {
+            "type": "string",
+            "enum": [
+              "trail",
+              "road",
+              "mixed",
+              "youth",
+              "own"
+            ],
+            "title": "Preset"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/Criterion"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Criteria"
+          },
+          "normalize": {
+            "type": "boolean",
+            "title": "Normalize",
+            "default": true
+          },
+          "clash_days": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Clash Days",
+            "default": 6
+          },
+          "clash_penalty": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Clash Penalty",
+            "default": 10
+          },
+          "unknown": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Unknown",
+            "default": 0.3
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "preset",
+          "criteria"
+        ],
+        "title": "Scoring",
+        "description": "How a team ranks races."
       },
       "Sealed": {
         "properties": {
@@ -6599,6 +7520,20 @@
         ],
         "title": "Suggestion",
         "description": "A series that may be the right one, from 0 to 1."
+      },
+      "Table": {
+        "patternProperties": {
+          "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0
+          }
+        },
+        "propertyNames": {
+          "maxLength": 120
+        },
+        "type": "object",
+        "maxProperties": 60
       },
       "TeamBody": {
         "properties": {
@@ -7048,6 +7983,66 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Variety": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Label"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight"
+          },
+          "kind": {
+            "type": "string",
+            "const": "variety",
+            "title": "Kind",
+            "default": "variety"
+          },
+          "groups": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Groups"
+          },
+          "steps": {
+            "items": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "weight",
+          "groups",
+          "steps"
+        ],
+        "title": "Variety",
+        "description": "How many kinds of distance the race offers, so different athletes can go together."
       },
       "VaultBackup": {
         "properties": {

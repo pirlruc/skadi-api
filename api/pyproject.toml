@@ -28,6 +28,7 @@ dev = [
   "pylint>=3.3",
   "pytest>=8.4",
   "pytest-cov>=6.2",
+  "pytest-xdist>=3.8",
   "radon>=6.0",
   "ruff>=0.12",
 ]

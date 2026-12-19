@@ -24,3 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Encrypted envelopes with personal data for one race. They are deleted when the athlete is enrolled,
   revokes them, or changes the distance, when they expire, and when an admin leaves. Each athlete has
   a signed log of every access.
+- Votes, ratings for each edition, and shared cars and lodging.
+- Import of past races since 2022, matched to race series with a queue for open questions.
+- A score for every race with four presets, own criteria, a breakdown, and a penalty for close dates.

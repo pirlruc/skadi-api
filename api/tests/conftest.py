@@ -10,8 +10,9 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
+from psycopg import sql
 from pydantic import SecretStr
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, make_url, text
 
 from skadi.app import create_app
 from skadi.db import make_engine, make_sessions
@@ -37,10 +38,25 @@ def _database_url() -> str:
     raise RuntimeError("start the test database: docker compose -f docker-compose.test.yml up")
 
 
+def _own_database(url: str) -> str:
+    """Give each process of `pytest -n` a database of its own."""
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if worker is None:
+        return url
+    address = make_url(url)
+    name = f"{address.database}_{worker}"
+    plain = address.set(drivername="postgresql").render_as_string(hide_password=False)
+    with psycopg.connect(plain, autocommit=True) as connection:
+        for step in ("DROP DATABASE IF EXISTS {} WITH (FORCE)", "CREATE DATABASE {}"):
+            connection.execute(sql.SQL(step).format(sql.Identifier(name)))
+    return address.set(database=name).render_as_string(hide_password=False)
+
+
 @pytest.fixture(scope="session")
 def settings() -> Settings:
     """Settings of the test process."""
-    url = os.environ.setdefault("DATABASE_URL", _database_url())
+    url = _own_database(os.environ.get("DATABASE_URL") or _database_url())
+    os.environ["DATABASE_URL"] = url
     return Settings(
         database_url=url,
         session_secret=SecretStr("s" * 32),

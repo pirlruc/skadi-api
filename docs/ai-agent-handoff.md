@@ -13,7 +13,10 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKA-004` Catalog | Done. `catalog/` copies sports-scraper every 15 minutes and reviews the full list daily |
 | `SKA-005` Vault | Done. `vault/` stores ciphertext, public keys, and the signed log |
 | `SKA-007` Season | Done. `season/`, with prices in cents |
-| `SKA-006`, `SKA-008` to `SKA-010` | Open. Notices exist in the app and by mail (`notices/`) |
+| `SKA-006` Score and history | Done. `scoring/` gives parts from 0 to 1, and a client multiplies by weights. `history/` |
+| `SKA-008` Social | Done. `social/`: votes, ratings, trips |
+| `SKA-009` Notices | In the app and by mail (`notices/`). Push and calendar feed open |
+| `SKA-010` Results | Open |
 
 ## Commands / CI
 
@@ -30,6 +33,7 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
 - A team route takes `Member` or `Admin` from `skadi/teams/access.py`. Outsiders get 404.
   `tests/test_isolation.py` reads the OpenAPI file and calls every team route as an outsider.
 - Work that can fail or wait is a job: add it to `HANDLERS` in `jobs/worker.py`.
+- `uv run pytest -n 8` gives each process its own database and is four times faster.
 - Run `scripts/export_openapi.py` after a route changes.
 - A change that touches members or envelopes starts with `lock_team`. Log writes lock athletes in the
   order of their ids.

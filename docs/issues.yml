@@ -128,7 +128,7 @@ milestones:
               files: [api/src/skadi/vault/]
 
       - id: SKA-006
-        status: open
+        status: done
         title: Score races for each team
         overview:
           problem: A team picks a season out of hundreds of races by distance, level, and habit.
@@ -144,10 +144,12 @@ milestones:
           - history since 2022 can be imported and matched to race series
         tasks:
           - id: SKA-006-T1
+            status: done
             title: Add the criteria, the presets, and the ranked catalog
             instructions:
               files: [api/src/skadi/scoring/]
           - id: SKA-006-T2
+            status: done
             title: Add the history import and its confirmation queue
             instructions:
               files: [api/src/skadi/history/]
@@ -174,7 +176,7 @@ milestones:
               files: [api/src/skadi/season/]
 
       - id: SKA-008
-        status: open
+        status: done
         title: Coordinate and rate races
         overview:
           problem: Athletes decide together where to go and how to travel.
@@ -185,6 +187,7 @@ milestones:
           accepting that members choose what they write.
         tasks:
           - id: SKA-008-T1
+            status: done
             title: Add votes, the roster, carpooling, lodging, and ratings
             instructions:
               files: [api/src/skadi/social/]
