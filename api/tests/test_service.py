@@ -7,10 +7,12 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import Engine
-from structlog.testing import CapturedCall, CapturingLogger
+from structlog.testing import CapturingLogger
 
 from skadi import __version__, main
 from skadi.app import create_app
+from skadi.errors import Problem
+from skadi.health import Health
 from skadi.logging import REDACTED, configure_logging, get_logger, redact
 from skadi.settings import Settings, validate_settings
 
@@ -18,10 +20,10 @@ from skadi.settings import Settings, validate_settings
 def test_health_and_headers(client: TestClient) -> None:
     """Both checks answer, with the security headers."""
     reply = client.get("/api/v1/health")
-    assert reply.json() == {"status": "ok", "version": __version__}
+    assert Health.model_validate_json(reply.content) == Health(status="ok", version=__version__)
     assert reply.headers["cache-control"] == "no-store"
     assert reply.headers["x-content-type-options"] == "nosniff"
-    assert client.get("/api/v1/ready").json()["status"] == "ready"
+    assert Health.model_validate_json(client.get("/api/v1/ready").content).status == "ready"
 
 
 def test_ready_reports_a_missing_database() -> None:
@@ -31,7 +33,7 @@ def test_ready_reports_a_missing_database() -> None:
         reply = client.get("/api/v1/ready")
     assert reply.status_code == 503
     assert reply.headers["content-type"] == "application/problem+json"
-    assert reply.json()["code"] == "database_unavailable"
+    assert Problem.model_validate_json(reply.content).code == "database_unavailable"
 
 
 @pytest.mark.parametrize("secret", ["", "short", "change-me-change-me-change-me-change-me"])
@@ -68,10 +70,9 @@ def test_logger_writes_json() -> None:
     sink = CapturingLogger()
     structlog.configure(logger_factory=lambda: sink)
     get_logger().info("job", kind="sync", name="Ana")
-    call = sink.calls[0]
-    assert isinstance(call, CapturedCall)
-    assert '"kind": "sync"' in call.args[0]
-    assert "Ana" not in call.args[0]
+    line = str(sink.calls)
+    assert '"kind": "sync"' in line
+    assert "Ana" not in line
 
 
 def test_migrations_go_down_and_up(clean: Engine) -> None:  # pylint: disable=unused-argument

@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from skadi.db import Sessions
@@ -19,10 +19,9 @@ class Context:
     sessions: Sessions
 
 
-def get_context(request: Request) -> Context:
-    """Return the context that `create_app` stored."""
-    context: Context = request.app.state.context
-    return context
+def get_context() -> Context:
+    """Stand for the context. `create_app` replaces this function with its own."""
+    raise NotImplementedError
 
 
 App = Annotated[Context, Depends(get_context)]
