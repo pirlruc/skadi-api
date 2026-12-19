@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pirlruc/skadi-api/protocol/schemas/audit-entry.json",
+  "title": "Entry of the audit log",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sequence",
+    "at",
+    "athlete_id",
+    "team_id",
+    "actor_id",
+    "action",
+    "race_id",
+    "envelope_id",
+    "fields"
+  ],
+  "properties": {
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "athlete_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "team_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "actor_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "action": {
+      "enum": [
+        "requested",
+        "shared",
+        "opened",
+        "exported",
+        "revoked",
+        "enrolled",
+        "expired",
+        "rekeyed",
+        "refused"
+      ]
+    },
+    "race_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "envelope_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "birth_date",
+          "emergency_contact",
+          "full_name",
+          "gender",
+          "id_document",
+          "license_expiry",
+          "license_number",
+          "meal_preference",
+          "medical_expiry",
+          "nationality",
+          "phone",
+          "shirt_size",
+          "tax_number"
+        ]
+      }
+    }
+  }
+}

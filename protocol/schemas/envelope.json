@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pirlruc/skadi-api/protocol/schemas/envelope.json",
+  "title": "Enrollment envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "team_id",
+    "team_key_version",
+    "race_id",
+    "distance_id",
+    "athlete_id",
+    "fields",
+    "expires_at",
+    "sealed"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "team_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "team_key_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "race_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "distance_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "athlete_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "birth_date",
+          "emergency_contact",
+          "full_name",
+          "gender",
+          "id_document",
+          "license_expiry",
+          "license_number",
+          "meal_preference",
+          "medical_expiry",
+          "nationality",
+          "phone",
+          "shirt_size",
+          "tax_number"
+        ]
+      }
+    },
+    "expires_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "sealed": {
+      "$ref": "sealed.json"
+    }
+  }
+}
