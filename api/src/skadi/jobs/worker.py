@@ -64,6 +64,8 @@ def run_one(app: Context) -> bool:
     with app.sessions() as db:
         plan(app, db)
         job = claim(db, app.now())
+        # Before the job, because a first copy of the calendar takes minutes.
+        beat()
         if job is None:
             return False
         _run(app, db, job)
@@ -89,7 +91,6 @@ def loop(app: Context, stop: threading.Event) -> None:
     while not stop.is_set():
         try:
             busy = run_one(app)
-            beat()
         except Exception as error:
             log("worker cannot reach the queue", error=type(error).__name__)
             busy = False
