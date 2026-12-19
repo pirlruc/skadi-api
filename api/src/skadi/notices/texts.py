@@ -13,6 +13,7 @@ TEXTS = {
     "date_changed": "{race} tem uma nova data.",
     "status_changed": "O estado de {race} mudou.",
     "results_published": "Já há resultados de {race}.",
+    "result_match": "Encontrámos um resultado teu em {race}. Confirma se está certo.",
     "gpx_added": "Já há percurso GPX de {race}.",
     "guia_added": "Já há guia do atleta de {race}.",
     "regulamento_added": "Já há regulamento de {race}.",

@@ -1,5 +1,7 @@
 """Steps that the tests of the season share."""
 
+from datetime import timedelta
+
 from pydantic import TypeAdapter
 
 from skadi.catalog.facts import Facts
@@ -43,3 +45,12 @@ def rows(admin: Person, race: str) -> dict[str, EnrollmentView]:
 def calendar(person: Person, team: str, year: int = 2027) -> list[SeasonCard]:
     """Return the season of a team."""
     return SEASON.validate_json(person.call("GET", f"{team}/season?year={year}").content)
+
+
+def race_of_two(town: Town) -> tuple[Person, Person, str, str]:
+    """Return an admin, an athlete, their team, and the race in three days that the athlete runs."""
+    ana, rui = town.person("Ana"), town.person("Rui")
+    team = town.team(ana, rui)
+    chosen = choose(town, ana, team, make_facts(start=town.world.now.date() + timedelta(days=3)))
+    join(rui, chosen)
+    return ana, rui, team, chosen.replace("/season/", "/races/")

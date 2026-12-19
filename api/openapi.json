@@ -3303,6 +3303,452 @@
         }
       }
     },
+    "/api/v1/teams/{team_id}/races/{race_id}/results": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Race Results",
+        "description": "List the results of a race, best first. Open matches are only for admins and the athlete.",
+        "operationId": "race_results_api_v1_teams__team_id__races__race_id__results_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResultView"
+                  },
+                  "title": "Response Race Results Api V1 Teams  Team Id  Races  Race Id  Results Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Enter Matches",
+        "description": "Store the matched rows, and ask athletes about the unsure ones.",
+        "operationId": "enter_matches_api_v1_teams__team_id__races__race_id__results_post",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Batch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}/results/me": {
+      "put": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Enter Own",
+        "description": "Enter the own result by hand.",
+        "operationId": "enter_own_api_v1_teams__team_id__races__race_id__results_me_put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/results/{result_id}/confirm": {
+      "post": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Confirm",
+        "description": "Say that a match is right.",
+        "operationId": "confirm_api_v1_teams__team_id__results__result_id__confirm_post",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Result Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/results/{result_id}": {
+      "delete": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Delete Result",
+        "description": "Delete a result, or say that a match is wrong.",
+        "operationId": "delete_result_api_v1_teams__team_id__results__result_id__delete",
+        "parameters": [
+          {
+            "name": "result_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Result Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/result-names": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Get Names",
+        "description": "Return the own names.",
+        "operationId": "get_names_api_v1_me_result_names_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Names"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Put Names",
+        "description": "Replace the own names.",
+        "operationId": "put_names_api_v1_me_result_names_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Names"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/season/{race_id}/wanted": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Wanted",
+        "description": "List who to look for in the results of a race.",
+        "operationId": "wanted_api_v1_teams__team_id__season__race_id__wanted_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Wanted"
+                  },
+                  "title": "Response Wanted Api V1 Teams  Team Id  Season  Race Id  Wanted Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/statistics": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Statistics",
+        "description": "Return the statistics of the team.",
+        "operationId": "statistics_api_v1_teams__team_id__statistics_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Statistics"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/vault": {
       "get": {
         "tags": [
@@ -3975,6 +4421,78 @@
         "title": "AdminKey",
         "description": "An admin, and whether they can open envelopes."
       },
+      "AthleteTotals": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "finished": {
+            "type": "integer",
+            "title": "Finished"
+          },
+          "km": {
+            "type": "number",
+            "title": "Km"
+          },
+          "gain_m": {
+            "type": "integer",
+            "title": "Gain M"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          },
+          "road_pace": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road Pace"
+          },
+          "overall_podiums": {
+            "type": "integer",
+            "title": "Overall Podiums"
+          },
+          "gender_podiums": {
+            "type": "integer",
+            "title": "Gender Podiums"
+          },
+          "category_podiums": {
+            "type": "integer",
+            "title": "Category Podiums"
+          },
+          "dnf_rate": {
+            "type": "number",
+            "title": "Dnf Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias",
+          "finished",
+          "km",
+          "gain_m",
+          "seconds",
+          "road_pace",
+          "overall_podiums",
+          "gender_podiums",
+          "category_podiums",
+          "dnf_rate"
+        ],
+        "title": "AthleteTotals",
+        "description": "The sums of one athlete."
+      },
       "Attendance": {
         "properties": {
           "id": {
@@ -4096,6 +4614,73 @@
         ],
         "title": "AuditPage",
         "description": "Entries after the last one that the device has."
+      },
+      "Batch": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MatchedEntry"
+            },
+            "type": "array",
+            "maxItems": 300,
+            "minItems": 1,
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows"
+        ],
+        "title": "Batch",
+        "description": "The matched rows of one race."
+      },
+      "Best": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "distance": {
+            "type": "string",
+            "title": "Distance"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "race_name": {
+            "type": "string",
+            "title": "Race Name"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias",
+          "distance",
+          "seconds",
+          "race_id",
+          "race_name",
+          "day"
+        ],
+        "title": "Best",
+        "description": "A personal best on the road."
       },
       "Bracket": {
         "properties": {
@@ -5262,6 +5847,123 @@
         "title": "EnrollmentView",
         "description": "An enrollment with its costs. Only admins and the athlete see it."
       },
+      "Entry": {
+        "properties": {
+          "distance_name": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Distance Name",
+            "default": ""
+          },
+          "distance_km": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Distance Km"
+          },
+          "elevation_gain_m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Gain M"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "finished",
+              "dnf",
+              "dns"
+            ],
+            "title": "Outcome",
+            "default": "finished"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "overall_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Rank"
+          },
+          "gender_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender Rank"
+          },
+          "category_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Rank"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Category",
+            "default": ""
+          },
+          "finishers": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "distance_km"
+        ],
+        "title": "Entry",
+        "description": "One result."
+      },
       "EnvelopeBody": {
         "properties": {
           "id": {
@@ -6031,6 +6733,134 @@
         "title": "Logistics",
         "description": "What the organizer offers on the day."
       },
+      "MatchedEntry": {
+        "properties": {
+          "distance_name": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Distance Name",
+            "default": ""
+          },
+          "distance_km": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Distance Km"
+          },
+          "elevation_gain_m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Gain M"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "finished",
+              "dnf",
+              "dns"
+            ],
+            "title": "Outcome",
+            "default": "finished"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "overall_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Rank"
+          },
+          "gender_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender Rank"
+          },
+          "category_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Rank"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Category",
+            "default": ""
+          },
+          "finishers": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishers"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "distance_km",
+          "user_id",
+          "confirmed"
+        ],
+        "title": "MatchedEntry",
+        "description": "A row of a result list that the browser of an admin matched to an athlete."
+      },
       "Me": {
         "properties": {
           "id": {
@@ -6111,6 +6941,27 @@
         ],
         "title": "MemberView",
         "description": "A member, by alias. Only admins see addresses."
+      },
+      "Names": {
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Names"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "names"
+        ],
+        "title": "Names",
+        "description": "Names as they appear in public result lists. The athlete decides to share them."
       },
       "NewPassword": {
         "properties": {
@@ -7316,6 +8167,135 @@
         "title": "Reputation",
         "description": "Championships, certificates, and what helps a personal best. The points add up to 1."
       },
+      "ResultView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "distance_name": {
+            "type": "string",
+            "title": "Distance Name"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km"
+          },
+          "elevation_gain_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Gain M"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "overall_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Rank"
+          },
+          "gender_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender Rank"
+          },
+          "category_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Rank"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "finishers": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishers"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "race_id",
+          "user_id",
+          "alias",
+          "distance_name",
+          "distance_km",
+          "elevation_gain_m",
+          "outcome",
+          "seconds",
+          "overall_rank",
+          "gender_rank",
+          "category_rank",
+          "category",
+          "finishers",
+          "confirmed"
+        ],
+        "title": "ResultView",
+        "description": "A result with its athlete."
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -7743,6 +8723,39 @@
           "selected",
           "dropped"
         ]
+      },
+      "Statistics": {
+        "properties": {
+          "athletes": {
+            "items": {
+              "$ref": "#/components/schemas/AthleteTotals"
+            },
+            "type": "array",
+            "title": "Athletes"
+          },
+          "bests": {
+            "items": {
+              "$ref": "#/components/schemas/Best"
+            },
+            "type": "array",
+            "title": "Bests"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/YearTotals"
+            },
+            "type": "array",
+            "title": "Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "athletes",
+          "bests",
+          "years"
+        ],
+        "title": "Statistics",
+        "description": "Statistics of a year, or of all years. Best times and years are always complete."
       },
       "Status": {
         "type": "string",
@@ -8549,6 +9562,59 @@
         "title": "Votes",
         "description": "The votes about one race."
       },
+      "Wanted": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Names"
+          },
+          "bib": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bib"
+          },
+          "distance_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias",
+          "names",
+          "bib",
+          "distance_id"
+        ],
+        "title": "Wanted",
+        "description": "What a browser needs to find one athlete in a list."
+      },
       "Window": {
         "properties": {
           "id": {
@@ -8687,6 +9753,42 @@
         ],
         "title": "WrapBody",
         "description": "The private key, sealed to one admin."
+      },
+      "YearTotals": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "races": {
+            "type": "integer",
+            "title": "Races"
+          },
+          "starts": {
+            "type": "integer",
+            "title": "Starts"
+          },
+          "team_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "races",
+          "starts",
+          "team_cents"
+        ],
+        "title": "YearTotals",
+        "description": "The participation of the team in one year, also from the import."
       }
     }
   }

@@ -193,7 +193,7 @@ milestones:
               files: [api/src/skadi/social/]
 
       - id: SKA-009
-        status: open
+        status: done
         title: Tell members what changed
         overview:
           problem: A deadline or a new regulation is useless when nobody sees it.
@@ -204,12 +204,13 @@ milestones:
           alerts without personal data, accepting that details need a sign-in.
         tasks:
           - id: SKA-009-T1
+            status: done
             title: Add the notification center, mail, push, and the calendar feed
             instructions:
-              files: [api/src/skadi/notify/]
+              files: [api/src/skadi/notices/]
 
       - id: SKA-010
-        status: open
+        status: done
         title: Keep results and statistics
         overview:
           problem: Results sit on many timing sites and belong to many people outside the team.
@@ -221,6 +222,7 @@ milestones:
           for the permission of each site.
         tasks:
           - id: SKA-010-T1
+            status: done
             title: Add results, the confirmation queue, and statistics
             instructions:
               files: [api/src/skadi/results/]

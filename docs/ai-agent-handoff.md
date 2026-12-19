@@ -15,8 +15,8 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKA-007` Season | Done. `season/`, with prices in cents |
 | `SKA-006` Score and history | Done. `scoring/` gives parts from 0 to 1, and a client multiplies by weights. `history/` |
 | `SKA-008` Social | Done. `social/`: votes, ratings, trips |
-| `SKA-009` Notices | In the app and by mail (`notices/`). Push and calendar feed open |
-| `SKA-010` Results | Open |
+| `SKA-009` Notices | Done. `notices/`: app, mail, Web Push without content, calendar feed |
+| `SKA-010` Results | Done. `results/`: matched rows only, names to look for, statistics |
 
 ## Commands / CI
 
