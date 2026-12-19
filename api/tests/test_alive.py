@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 
-from skadi.deps import Context
 from skadi.jobs import alive, worker
 from tests.kit import Town
 
