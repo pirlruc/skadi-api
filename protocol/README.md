@@ -2,7 +2,7 @@
 
 This document is for people who write a client: web now, Android and iOS later. The server never
 needs any of it, because it never decrypts. [vectors/v1.json](vectors/v1.json) has known answers for
-every operation, and [schemas](schemas) describes every document.
+every operation, and `schemas` describes every document.
 
 ## Goal and limits
 
