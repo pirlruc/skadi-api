@@ -11,6 +11,7 @@ from skadi.deps import Context
 from skadi.jobs.worker import run_one
 from skadi.mail import Mail
 from skadi.teams.routes import TeamView
+from tests.calendar import Calendar
 from tests.people import PHRASE, Json, Person
 
 START = datetime(2027, 1, 10, 12, 0, tzinfo=UTC)
@@ -26,6 +27,7 @@ class World:
     now: datetime = START
     mails: list[Mail] = field(default_factory=list)
     mail_works: bool = True
+    calendar: Calendar = field(default_factory=Calendar)
 
     def clock(self) -> datetime:
         """Return the time of the test."""
@@ -58,6 +60,11 @@ class Town:
     def pass_time(self, **span: float) -> None:
         """Move the clock."""
         self.world.now += timedelta(**span)
+
+    def sync(self) -> None:
+        """Wait for the next read of the calendar."""
+        self.pass_time(minutes=15)
+        self.work()
 
     def link(self, email: str) -> str:
         """Deliver the mail and return the token of the last link to an address."""

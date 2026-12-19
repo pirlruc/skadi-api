@@ -16,4 +16,6 @@ class Body(BaseModel, extra="forbid"):
 Address = Annotated[str, Field(max_length=254, pattern=r"^[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+$")]
 Password = Annotated[str, Field(min_length=12, max_length=256)]
 Line = Annotated[str, Field(max_length=120, pattern=_LINE)]
+Latitude = Annotated[float, Field(ge=-90, le=90)]
+Longitude = Annotated[float, Field(ge=-180, le=180)]
 Secret = Annotated[str, Field(min_length=1, max_length=256)]

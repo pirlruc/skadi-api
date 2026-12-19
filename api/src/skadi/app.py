@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from skadi import __version__, health
 from skadi.auth import me_routes, password_routes
 from skadi.auth import routes as auth
+from skadi.catalog import routes as races
 from skadi.deps import Context, get_context, make_context
 from skadi.errors import ApiError, SecurityHeaders, on_api_error, on_invalid_body
 from skadi.settings import Settings
@@ -20,6 +21,7 @@ _ROUTERS = (
     teams.router,
     member_routes.router,
     invitation_routes.router,
+    races.router,
 )
 
 

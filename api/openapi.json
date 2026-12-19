@@ -1046,6 +1046,423 @@
           }
         }
       }
+    },
+    "/api/v1/teams/{team_id}/races": {
+      "get": {
+        "tags": [
+          "races"
+        ],
+        "summary": "List Races",
+        "description": "List the races from today on, or of a period.",
+        "operationId": "list_races_api_v1_teams__team_id__races_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "first",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "First"
+            }
+          },
+          {
+            "name": "last",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RaceCard"
+                  },
+                  "title": "Response List Races Api V1 Teams  Team Id  Races Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "races"
+        ],
+        "summary": "Add Race",
+        "description": "Add a race that the calendar does not have.",
+        "operationId": "add_race_api_v1_teams__team_id__races_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomRace"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}": {
+      "get": {
+        "tags": [
+          "races"
+        ],
+        "summary": "Show Race",
+        "description": "Return everything about a race.",
+        "operationId": "show_race_api_v1_teams__team_id__races__race_id__get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "races"
+        ],
+        "summary": "Change Race",
+        "description": "Change a race that the team added.",
+        "operationId": "change_race_api_v1_teams__team_id__races__race_id__put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomRace"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "races"
+        ],
+        "summary": "Delete Race",
+        "description": "Delete a race that the team added.",
+        "operationId": "delete_race_api_v1_teams__team_id__races__race_id__delete",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}/changes": {
+      "get": {
+        "tags": [
+          "races"
+        ],
+        "summary": "Race Changes",
+        "description": "List the latest news of a race.",
+        "operationId": "race_changes_api_v1_teams__team_id__races__race_id__changes_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChangeView"
+                  },
+                  "title": "Response Race Changes Api V1 Teams  Team Id  Races  Race Id  Changes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/races/{race_id}/distances/{distance_id}/elevation": {
+      "get": {
+        "tags": [
+          "races"
+        ],
+        "summary": "Elevation",
+        "description": "Return the height profile that the calendar computed from the GPX file.",
+        "operationId": "elevation_api_v1_teams__team_id__races__race_id__distances__distance_id__elevation_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "distance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Distance Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Elevation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1083,6 +1500,877 @@
         ],
         "title": "AddressOnly",
         "description": "An address that asks for a mail."
+      },
+      "CardDistance": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km"
+          },
+          "distance_bucket": {
+            "type": "string",
+            "title": "Distance Bucket"
+          },
+          "elevation_gain_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Gain M"
+          },
+          "is_youth": {
+            "type": "boolean",
+            "title": "Is Youth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "distance_km",
+          "distance_bucket",
+          "elevation_gain_m",
+          "is_youth"
+        ],
+        "title": "CardDistance",
+        "description": "A distance in a list."
+      },
+      "ChangeView": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "old_value": {
+            "type": "string",
+            "title": "Old Value"
+          },
+          "new_value": {
+            "type": "string",
+            "title": "New Value"
+          },
+          "detected_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Detected At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "old_value",
+          "new_value",
+          "detected_at"
+        ],
+        "title": "ChangeView",
+        "description": "Something that changed in a race."
+      },
+      "CustomDistance": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Name"
+          },
+          "distance_km": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Distance Km"
+          },
+          "elevation_gain_m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Gain M"
+          },
+          "elevation_loss_m": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Loss M"
+          },
+          "start_datetime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Datetime"
+          },
+          "is_youth": {
+            "type": "boolean",
+            "title": "Is Youth",
+            "default": false
+          },
+          "gpx_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?://[^\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpx Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "distance_km"
+        ],
+        "title": "CustomDistance",
+        "description": "A distance. Send its id back to keep the enrollments that use it."
+      },
+      "CustomPhase": {
+        "properties": {
+          "phase_name": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Phase Name"
+          },
+          "opens_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opens At"
+          },
+          "closes_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Closes At"
+          },
+          "price_eur": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price Eur"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "phase_name",
+          "opens_at",
+          "closes_at",
+          "price_eur"
+        ],
+        "title": "CustomPhase",
+        "description": "A price for every distance during a period."
+      },
+      "CustomRace": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Name"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "road",
+              "trail",
+              "walk",
+              "cross_country",
+              "track",
+              "ocr"
+            ],
+            "title": "Event Type"
+          },
+          "municipality": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "Municipality"
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\s\\p{C}]([^\\p{C}]*[^\\s\\p{C}])?$",
+            "title": "District"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "upcoming",
+              "cancelled",
+              "completed"
+            ],
+            "title": "Status",
+            "default": "upcoming"
+          },
+          "registration_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?://[^\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Url"
+          },
+          "official_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?://[^\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Url"
+          },
+          "results_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?://[^\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results Url"
+          },
+          "regulamento_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?://[^\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regulamento Url"
+          },
+          "guia_do_atleta_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^https?://[^\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guia Do Atleta Url"
+          },
+          "distances": {
+            "items": {
+              "$ref": "#/components/schemas/CustomDistance"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Distances"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/CustomPhase"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Phases",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "event_type",
+          "municipality",
+          "district",
+          "start_date",
+          "distances"
+        ],
+        "title": "CustomRace",
+        "description": "A race that the calendar does not have."
+      },
+      "Distance": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km"
+          },
+          "distance_bucket": {
+            "type": "string",
+            "title": "Distance Bucket",
+            "default": ""
+          },
+          "sub_discipline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Discipline"
+          },
+          "elevation_gain_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Gain M"
+          },
+          "elevation_loss_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Loss M"
+          },
+          "max_altitude_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Altitude M"
+          },
+          "surface_type": {
+            "type": "string",
+            "title": "Surface Type",
+            "default": ""
+          },
+          "start_datetime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Datetime"
+          },
+          "cutoff_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cutoff Minutes"
+          },
+          "aid_stations_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aid Stations Count"
+          },
+          "itra_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itra Points"
+          },
+          "utmb_index_category": {
+            "type": "string",
+            "title": "Utmb Index Category",
+            "default": ""
+          },
+          "max_participants": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Participants"
+          },
+          "spots_remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spots Remaining"
+          },
+          "is_youth": {
+            "type": "boolean",
+            "title": "Is Youth",
+            "default": false
+          },
+          "min_age": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Age"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          },
+          "gpx_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpx Url"
+          },
+          "course_map_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course Map Url"
+          },
+          "results_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "distance_km"
+        ],
+        "title": "Distance",
+        "description": "One distance of a race."
+      },
+      "Elevation": {
+        "properties": {
+          "samples": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "samples"
+        ],
+        "title": "Elevation",
+        "description": "Distance in kilometres and height in metres, point by point."
+      },
+      "Facts": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "sub_discipline": {
+            "type": "string",
+            "title": "Sub Discipline",
+            "default": ""
+          },
+          "region": {
+            "type": "string",
+            "title": "Region",
+            "default": "mainland"
+          },
+          "district": {
+            "type": "string",
+            "title": "District",
+            "default": ""
+          },
+          "municipality": {
+            "type": "string",
+            "title": "Municipality",
+            "default": ""
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "coords_precision": {
+            "type": "string",
+            "title": "Coords Precision",
+            "default": "none"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "upcoming"
+          },
+          "series_key": {
+            "type": "string",
+            "title": "Series Key"
+          },
+          "edition_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition Number"
+          },
+          "organizer_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizer Slug"
+          },
+          "certifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Certifications"
+          },
+          "competitions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Competitions"
+          },
+          "timing_provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timing Provider"
+          },
+          "has_chip_timing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Chip Timing"
+          },
+          "has_pacers": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Pacers"
+          },
+          "registration_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Url"
+          },
+          "official_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Url"
+          },
+          "results_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results Url"
+          },
+          "regulamento_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regulamento Url"
+          },
+          "guia_do_atleta_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guia Do Atleta Url"
+          },
+          "news_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "News Url"
+          },
+          "distances": {
+            "items": {
+              "$ref": "#/components/schemas/Distance"
+            },
+            "type": "array",
+            "title": "Distances"
+          },
+          "enrollment_windows": {
+            "items": {
+              "$ref": "#/components/schemas/Window"
+            },
+            "type": "array",
+            "title": "Enrollment Windows"
+          },
+          "logistics": {
+            "$ref": "#/components/schemas/Logistics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "event_type",
+          "start_date",
+          "series_key"
+        ],
+        "title": "Facts",
+        "description": "Everything about a race that does not depend on the team or the time of day."
       },
       "HTTPValidationError": {
         "properties": {
@@ -1297,6 +2585,58 @@
         "title": "Login",
         "description": "Credentials. A phone asks for tokens, a browser gets a cookie."
       },
+      "Logistics": {
+        "properties": {
+          "bib_pickup_info": {
+            "type": "string",
+            "title": "Bib Pickup Info",
+            "default": ""
+          },
+          "mandatory_gear_summary": {
+            "type": "string",
+            "title": "Mandatory Gear Summary",
+            "default": ""
+          },
+          "refund_transfer_policy": {
+            "type": "string",
+            "title": "Refund Transfer Policy",
+            "default": ""
+          },
+          "has_bag_drop": {
+            "type": "boolean",
+            "title": "Has Bag Drop",
+            "default": false
+          },
+          "has_showers": {
+            "type": "boolean",
+            "title": "Has Showers",
+            "default": false
+          },
+          "has_shuttle": {
+            "type": "boolean",
+            "title": "Has Shuttle",
+            "default": false
+          },
+          "includes_post_race_meal": {
+            "type": "boolean",
+            "title": "Includes Post Race Meal",
+            "default": false
+          },
+          "includes_tshirt": {
+            "type": "boolean",
+            "title": "Includes Tshirt",
+            "default": false
+          },
+          "includes_medal": {
+            "type": "boolean",
+            "title": "Includes Medal",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "Logistics",
+        "description": "What the organizer offers on the day."
+      },
       "Me": {
         "properties": {
           "id": {
@@ -1442,6 +2782,205 @@
         ],
         "title": "PasswordOnly",
         "description": "The current password, as a confirmation."
+      },
+      "RaceCard": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "custom": {
+            "type": "boolean",
+            "title": "Custom"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "sub_discipline": {
+            "type": "string",
+            "title": "Sub Discipline"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "district": {
+            "type": "string",
+            "title": "District"
+          },
+          "municipality": {
+            "type": "string",
+            "title": "Municipality"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "series_key": {
+            "type": "string",
+            "title": "Series Key"
+          },
+          "certifications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Certifications"
+          },
+          "competitions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Competitions"
+          },
+          "distances": {
+            "items": {
+              "$ref": "#/components/schemas/CardDistance"
+            },
+            "type": "array",
+            "title": "Distances"
+          },
+          "opens_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens At"
+          },
+          "closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closes At"
+          },
+          "price_from_eur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price From Eur"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "custom",
+          "name",
+          "event_type",
+          "sub_discipline",
+          "region",
+          "district",
+          "municipality",
+          "latitude",
+          "longitude",
+          "start_date",
+          "start_time",
+          "status",
+          "series_key",
+          "certifications",
+          "competitions",
+          "distances",
+          "opens_at",
+          "closes_at",
+          "price_from_eur"
+        ],
+        "title": "RaceCard",
+        "description": "A race in a list. A client filters and sorts the whole list itself."
+      },
+      "RaceView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "custom": {
+            "type": "boolean",
+            "title": "Custom"
+          },
+          "withdrawn": {
+            "type": "boolean",
+            "title": "Withdrawn"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/Facts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "custom",
+          "withdrawn",
+          "updated_at",
+          "facts"
+        ],
+        "title": "RaceView",
+        "description": "A race with everything that is known about it."
       },
       "Refresh": {
         "properties": {
@@ -1740,6 +3279,77 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Window": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "race_distance_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Race Distance Id"
+          },
+          "phase_name": {
+            "type": "string",
+            "title": "Phase Name",
+            "default": ""
+          },
+          "opens_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opens At"
+          },
+          "closes_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Closes At"
+          },
+          "price_eur": {
+            "type": "string",
+            "title": "Price Eur"
+          },
+          "federated_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Federated Price Cents"
+          },
+          "insurance_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurance Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "opens_at",
+          "closes_at",
+          "price_eur"
+        ],
+        "title": "Window",
+        "description": "One price phase, of one distance or of all of them."
       }
     }
   }

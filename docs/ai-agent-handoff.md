@@ -10,7 +10,7 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKA-001` Bootstrap | Done |
 | `SKA-002` Protocol | Done. [protocol/README.md](../protocol/README.md), schemas, and vectors |
 | `SKA-003` Accounts and teams | Done. `api/src/skadi/auth/`, `api/src/skadi/teams/` |
-| `SKA-004` Catalog | Queue and worker done (`jobs/`). Catalog sync open |
+| `SKA-004` Catalog | Done. `catalog/` copies sports-scraper every 15 minutes and reviews the full list daily |
 | `SKA-005` to `SKA-010` | Open |
 
 ## Commands / CI

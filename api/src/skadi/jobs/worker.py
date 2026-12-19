@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from skadi import mailing
 from skadi.auth import sessions, throttle
+from skadi.catalog import sync
 from skadi.deps import Context, make_context
 from skadi.jobs.models import Job
 from skadi.jobs.queue import claim, enqueue, fail, finish, prune
@@ -27,8 +28,17 @@ def _clean(app: Context, db: Session, _payload: dict[str, str]) -> None:
     prune(db, app.now())
 
 
-HANDLERS: Mapping[str, Handler] = {"mail": mailing.deliver, "clean": _clean}
-PERIODS: Mapping[str, timedelta] = {"clean": timedelta(hours=1)}
+HANDLERS: Mapping[str, Handler] = {
+    "mail": mailing.deliver,
+    "clean": _clean,
+    "catalog": sync.refresh,
+    "catalog_review": sync.review,
+}
+PERIODS: Mapping[str, timedelta] = {
+    "clean": timedelta(hours=1),
+    "catalog": timedelta(minutes=15),
+    "catalog_review": timedelta(days=1),
+}
 
 
 def plan(app: Context, db: Session) -> None:

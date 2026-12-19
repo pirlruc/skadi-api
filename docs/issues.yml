@@ -80,7 +80,7 @@ milestones:
               files: [api/src/skadi/teams/]
 
       - id: SKA-004
-        status: open
+        status: done
         title: Keep a local copy of the race catalog
         overview:
           problem: Scores, calendars, and notifications need race facts even when the calendar is offline.
@@ -100,6 +100,7 @@ milestones:
             instructions:
               files: [api/src/skadi/jobs/]
           - id: SKA-004-T2
+            status: done
             title: Add the catalog sync, custom races, and the elevation proxy
             instructions:
               files: [api/src/skadi/catalog/]

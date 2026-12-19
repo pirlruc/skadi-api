@@ -1,24 +1,17 @@
 """Routes of teams, members, and invitations."""
 
-from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from skadi.auth.caller import Caller
 from skadi.deps import App, Db
-from skadi.fields import Body, Line
+from skadi.fields import Body, Latitude, Line, Longitude
 from skadi.teams.access import Admin, Member
 from skadi.teams.models import Membership, Team
 
 router = APIRouter(prefix="/api/v1", tags=["teams"])
-
-
-Latitude = Annotated[float, Field(ge=-90, le=90)]
-
-
-Longitude = Annotated[float, Field(ge=-180, le=180)]
 
 
 class TeamBody(Body):

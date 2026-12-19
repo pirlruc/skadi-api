@@ -13,7 +13,8 @@ from skadi.errors import Problem
 PHRASE = "uma palavra comprida"
 
 
-type Json = dict[str, str | int | float | bool | None | list[str] | dict[str, str]]
+type Value = str | int | float | bool | None | list[str] | dict[str, str]
+type Json = dict[str, Value | list[dict[str, str]]]
 
 
 @dataclass

@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from skadi.catalog.client import Fetch, http_fetch
 from skadi.db import Sessions, make_engine, make_sessions
 from skadi.mail import Sender, smtp_sender
 from skadi.settings import Settings
@@ -25,12 +26,14 @@ class Context:
     settings: Settings
     sessions: Sessions
     send_mail: Sender
+    fetch: Fetch
     now: Callable[[], datetime] = utc_now
 
 
 def make_context(settings: Settings) -> Context:
     """Connect a process to the database and the mail server."""
-    return Context(settings, make_sessions(make_engine(settings)), smtp_sender(settings))
+    sessions = make_sessions(make_engine(settings))
+    return Context(settings, sessions, smtp_sender(settings), http_fetch(settings))
 
 
 def get_context() -> Context:

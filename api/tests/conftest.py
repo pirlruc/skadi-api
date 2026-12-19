@@ -74,5 +74,5 @@ def clean(engine: Engine) -> Engine:
 def town(clean: Engine, settings: Settings) -> Town:
     """Application with an empty database, a test clock, and a mailbox."""
     world = World()
-    app = Context(settings, make_sessions(clean), world.send, world.clock)
+    app = Context(settings, make_sessions(clean), world.send, world.calendar.fetch, world.clock)
     return Town(create_app(settings, app), app, world)
