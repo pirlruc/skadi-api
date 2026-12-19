@@ -1301,7 +1301,7 @@
           "races"
         ],
         "summary": "Delete Race",
-        "description": "Delete a race that the team added.",
+        "description": "Delete a race that the team added and does not use.",
         "operationId": "delete_race_api_v1_teams__team_id__races__race_id__delete",
         "parameters": [
           {
@@ -1463,6 +1463,616 @@
           }
         }
       }
+    },
+    "/api/v1/me/notices": {
+      "get": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "Notices",
+        "description": "List the latest notices.",
+        "operationId": "notices_api_v1_me_notices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticePage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/notices/read": {
+      "post": {
+        "tags": [
+          "notices"
+        ],
+        "summary": "Mark Read",
+        "description": "Mark notices as read.",
+        "operationId": "mark_read_api_v1_me_notices_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadUntil"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/season": {
+      "get": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Season",
+        "description": "List the races of a year.",
+        "operationId": "season_api_v1_teams__team_id__season_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeasonCard"
+                  },
+                  "title": "Response Season Api V1 Teams  Team Id  Season Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/season/{race_id}": {
+      "get": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Season Race",
+        "description": "Return what the team decided about a race, and who goes.",
+        "operationId": "season_race_api_v1_teams__team_id__season__race_id__get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonRace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Decide",
+        "description": "Add a race to the season, or change its terms.",
+        "operationId": "decide_api_v1_teams__team_id__season__race_id__put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonRace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Forget",
+        "description": "Take a race out of the season when nobody goes.",
+        "operationId": "forget_api_v1_teams__team_id__season__race_id__delete",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/season/{race_id}/me": {
+      "put": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Sign Up",
+        "description": "Sign up, or change the distance.",
+        "operationId": "sign_up_api_v1_teams__team_id__season__race_id__me_put",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Signup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Leave",
+        "description": "Give up before the team enrolls the athlete.",
+        "operationId": "leave_api_v1_teams__team_id__season__race_id__me_delete",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/season/{race_id}/enrollments": {
+      "get": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Enrollments",
+        "description": "List everybody who signed up for a race.",
+        "operationId": "enrollments_api_v1_teams__team_id__season__race_id__enrollments_get",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Race Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EnrollmentView"
+                  },
+                  "title": "Response Enrollments Api V1 Teams  Team Id  Season  Race Id  Enrollments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/enrollments/{enrollment_id}": {
+      "patch": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Change",
+        "description": "Change the state, the costs, or the bib number.",
+        "operationId": "change_api_v1_teams__team_id__enrollments__enrollment_id__patch",
+        "parameters": [
+          {
+            "name": "enrollment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Enrollment Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/enrollments/progress": {
+      "post": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Progress",
+        "description": "Move several enrollments, or none of them when one cannot move.",
+        "operationId": "progress_api_v1_teams__team_id__enrollments_progress_post",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Progress"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{team_id}/budget": {
+      "get": {
+        "tags": [
+          "season"
+        ],
+        "summary": "Budget",
+        "description": "Add up the approved, enrolled, and confirmed enrollments of a year.",
+        "operationId": "budget_api_v1_teams__team_id__budget_get",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Budget"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1500,6 +2110,31 @@
         ],
         "title": "AddressOnly",
         "description": "An address that asks for a mail."
+      },
+      "Budget": {
+        "properties": {
+          "races": {
+            "items": {
+              "$ref": "#/components/schemas/Total"
+            },
+            "type": "array",
+            "title": "Races"
+          },
+          "athletes": {
+            "items": {
+              "$ref": "#/components/schemas/Total"
+            },
+            "type": "array",
+            "title": "Athletes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "races",
+          "athletes"
+        ],
+        "title": "Budget",
+        "description": "The costs of a year."
       },
       "CardDistance": {
         "properties": {
@@ -2127,6 +2762,193 @@
         "title": "Elevation",
         "description": "Distance in kilometres and height in metres, point by point."
       },
+      "EnrollmentChange": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Status"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Payment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Price Cents"
+          },
+          "team_share_cents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Share Cents"
+          },
+          "bib": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bib"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EnrollmentChange",
+        "description": "Only the fields that are sent change. An empty price or share goes back to the rule."
+      },
+      "EnrollmentView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "distance_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Id"
+          },
+          "distance_name": {
+            "type": "string",
+            "title": "Distance Name"
+          },
+          "federated": {
+            "type": "boolean",
+            "title": "Federated"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "bib": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bib"
+          },
+          "tier_name": {
+            "type": "string",
+            "title": "Tier Name"
+          },
+          "quoted_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quoted Price Cents"
+          },
+          "actual_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Price Cents"
+          },
+          "team_share_cents": {
+            "type": "integer",
+            "title": "Team Share Cents"
+          },
+          "athlete_share_cents": {
+            "type": "integer",
+            "title": "Athlete Share Cents"
+          },
+          "payment": {
+            "type": "string",
+            "title": "Payment"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "alias",
+          "distance_id",
+          "distance_name",
+          "federated",
+          "status",
+          "bib",
+          "tier_name",
+          "quoted_price_cents",
+          "actual_price_cents",
+          "team_share_cents",
+          "athlete_share_cents",
+          "payment",
+          "today"
+        ],
+        "title": "EnrollmentView",
+        "description": "An enrollment with its costs. Only admins and the athlete see it."
+      },
       "Facts": {
         "properties": {
           "name": {
@@ -2742,6 +3564,76 @@
         "title": "NewPassword",
         "description": "A new password, allowed by a mail link."
       },
+      "NoticePage": {
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "title": "Unread"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NoticeView"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unread",
+          "items"
+        ],
+        "title": "NoticePage",
+        "description": "The latest notices, and how many were not read."
+      },
+      "NoticeView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Team Id"
+          },
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "team_id",
+          "race_id",
+          "kind",
+          "text",
+          "created_at",
+          "read"
+        ],
+        "title": "NoticeView",
+        "description": "One notice in the language of the app."
+      },
       "PasswordChange": {
         "properties": {
           "current": {
@@ -2782,6 +3674,82 @@
         ],
         "title": "PasswordOnly",
         "description": "The current password, as a confirmation."
+      },
+      "Payment": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "paid_by_team",
+          "reimbursed",
+          "paid_by_athlete"
+        ]
+      },
+      "Progress": {
+        "properties": {
+          "enrollment_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Enrollment Ids"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enrollment_ids",
+          "status"
+        ],
+        "title": "Progress",
+        "description": "Move several enrollments at once."
+      },
+      "Quote": {
+        "properties": {
+          "tier_name": {
+            "type": "string",
+            "title": "Tier Name"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "insurance_cents": {
+            "type": "integer",
+            "title": "Insurance Cents"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "next_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Price Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier_name",
+          "price_cents",
+          "insurance_cents",
+          "ends_at",
+          "next_price_cents"
+        ],
+        "title": "Quote",
+        "description": "The price at a moment. Amounts are in cents."
       },
       "RaceCard": {
         "properties": {
@@ -2982,6 +3950,22 @@
         "title": "RaceView",
         "description": "A race with everything that is known about it."
       },
+      "ReadUntil": {
+        "properties": {
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "until"
+        ],
+        "title": "ReadUntil",
+        "description": "Everything up to this moment was read."
+      },
       "Refresh": {
         "properties": {
           "refresh_token": {
@@ -3051,6 +4035,120 @@
         "title": "RoleChange",
         "description": "A new role."
       },
+      "Runner": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "distance_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Id"
+          },
+          "distance_name": {
+            "type": "string",
+            "title": "Distance Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "alias",
+          "distance_id",
+          "distance_name",
+          "status"
+        ],
+        "title": "Runner",
+        "description": "Somebody of the team who goes to a race."
+      },
+      "SeasonCard": {
+        "properties": {
+          "race": {
+            "$ref": "#/components/schemas/RaceCard"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/Terms"
+          },
+          "going": {
+            "type": "integer",
+            "title": "Going"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "race",
+          "terms",
+          "going",
+          "mine"
+        ],
+        "title": "SeasonCard",
+        "description": "A race of the season in a list."
+      },
+      "SeasonRace": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Race Id"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/Terms"
+          },
+          "runners": {
+            "items": {
+              "$ref": "#/components/schemas/Runner"
+            },
+            "type": "array",
+            "title": "Runners"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "terms",
+          "runners",
+          "mine"
+        ],
+        "title": "SeasonRace",
+        "description": "A race of the season with everybody who goes."
+      },
       "SessionView": {
         "properties": {
           "id": {
@@ -3112,6 +4210,57 @@
         ],
         "title": "SignedIn",
         "description": "Result of a sign-in. A browser gets no tokens."
+      },
+      "Signup": {
+        "properties": {
+          "distance_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Id"
+          },
+          "federated": {
+            "type": "boolean",
+            "title": "Federated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Signup",
+        "description": "Which distance, and whether the federated price applies."
+      },
+      "Stage": {
+        "type": "string",
+        "enum": [
+          "candidate",
+          "selected",
+          "dropped"
+        ]
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "interested",
+          "approved",
+          "enrolled",
+          "confirmed",
+          "cancelled"
+        ]
+      },
+      "Subsidy": {
+        "type": "string",
+        "enum": [
+          "none",
+          "percent",
+          "cap"
+        ]
       },
       "TeamBody": {
         "properties": {
@@ -3216,6 +4365,132 @@
         "title": "TeamView",
         "description": "A team as its members see it."
       },
+      "Terms": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "distance_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Distance Ids"
+          },
+          "subsidy_kind": {
+            "type": "string",
+            "title": "Subsidy Kind"
+          },
+          "subsidy_value": {
+            "type": "integer",
+            "title": "Subsidy Value"
+          },
+          "priority": {
+            "type": "integer",
+            "title": "Priority"
+          },
+          "quality": {
+            "type": "integer",
+            "title": "Quality"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "deadline",
+          "distance_ids",
+          "subsidy_kind",
+          "subsidy_value",
+          "priority",
+          "quality",
+          "notes"
+        ],
+        "title": "Terms",
+        "description": "What the team decided about a race."
+      },
+      "TermsBody": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/Stage",
+            "default": "selected"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "distance_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Distance Ids",
+            "default": []
+          },
+          "subsidy_kind": {
+            "$ref": "#/components/schemas/Subsidy",
+            "default": "none"
+          },
+          "subsidy_value": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Subsidy Value",
+            "default": 0
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": -2.0,
+            "title": "Priority",
+            "default": 0
+          },
+          "quality": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": -2.0,
+            "title": "Quality",
+            "default": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TermsBody",
+        "description": "What the team decides about a race."
+      },
       "Tokens": {
         "properties": {
           "access_token": {
@@ -3239,6 +4514,51 @@
         ],
         "title": "Tokens",
         "description": "Tokens of a phone. Each refresh token works once."
+      },
+      "Total": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "enrollments": {
+            "type": "integer",
+            "title": "Enrollments"
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "team_cents": {
+            "type": "integer",
+            "title": "Team Cents"
+          },
+          "athlete_cents": {
+            "type": "integer",
+            "title": "Athlete Cents"
+          },
+          "pending_cents": {
+            "type": "integer",
+            "title": "Pending Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "enrollments",
+          "total_cents",
+          "team_cents",
+          "athlete_cents",
+          "pending_cents"
+        ],
+        "title": "Total",
+        "description": "Sums in cents of a race or an athlete."
       },
       "ValidationError": {
         "properties": {

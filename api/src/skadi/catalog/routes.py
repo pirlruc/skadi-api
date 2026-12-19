@@ -16,6 +16,7 @@ from skadi.catalog.source import Elevation, read_elevation
 from skadi.catalog.views import RaceCard, RaceView, card, view
 from skadi.deps import App, Db
 from skadi.errors import ApiError, not_found
+from skadi.season.queries import find_entry
 from skadi.teams.access import Admin, Member
 
 router = APIRouter(prefix="/api/v1/teams/{team_id}/races", tags=["races"])
@@ -66,8 +67,11 @@ def change_race(race_id: UUID, body: CustomRace, access: Admin, app: App, db: Db
 
 @router.delete("/{race_id}", status_code=204)
 def delete_race(race_id: UUID, access: Admin, db: Db) -> None:
-    """Delete a race that the team added."""
-    db.delete(own_race(db, access.team.id, race_id))
+    """Delete a race that the team added and does not use."""
+    race = own_race(db, access.team.id, race_id)
+    if find_entry(db, access.team.id, race_id) is not None:
+        raise ApiError(409, "race_in_use", "A prova está na época da equipa. Retira-a primeiro.")
+    db.delete(race)
     db.commit()
 
 

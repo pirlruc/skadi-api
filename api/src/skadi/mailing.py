@@ -6,9 +6,12 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from skadi.auth.models import MailToken, User
+from skadi.catalog.models import Race
 from skadi.deps import Context
 from skadi.jobs.queue import enqueue
 from skadi.mail import Mail
+from skadi.notices.models import Notice
+from skadi.notices.texts import TEXTS
 from skadi.teams.models import Invitation, Team
 from skadi.tokens import link_token
 
@@ -47,6 +50,14 @@ A ligação é válida durante 14 dias. Se não conheces esta equipa, ignora est
 """
 
 
+_NOTICE = """Olá!
+
+{text}
+
+Vê os detalhes em {link}
+"""
+
+
 def queue_token_mail(db: Session, now: datetime, token: MailToken) -> None:
     """Queue the mail of a verification or a password reset."""
     enqueue(db, now, "mail", {"about": token.purpose, "id": str(token.id)})
@@ -70,6 +81,8 @@ def _write(app: Context, db: Session, about: str, row_id: UUID) -> Mail | None:
         return _invitation(app, db, row_id)
     if about == "exists":
         return _existing(app, db, row_id)
+    if about == "notice":
+        return _notice(app, db, row_id)
     token = db.get(MailToken, row_id)
     user = db.get(User, token.user_id) if token else None
     if token is None or user is None or token.expires_at <= app.now():
@@ -99,6 +112,17 @@ def _invitation(app: Context, db: Session, row_id: UUID) -> Mail | None:
     link = _link(app, "convite", "invite", invitation.id)
     name = " ".join(team.name.split())
     return Mail(invitation.email, f"Convite para {name}", _INVITE.format(team=name, link=link))
+
+
+def _notice(app: Context, db: Session, row_id: UUID) -> Mail | None:
+    """Build the mail of a notice."""
+    notice = db.get(Notice, row_id)
+    if notice is None:
+        return None
+    user = db.get_one(User, notice.user_id)
+    text = TEXTS[notice.kind].format(race=db.get_one(Race, notice.race_id).facts.name)
+    link = f"{app.settings.public_url}/equipas/{notice.team_id}/provas/{notice.race_id}"
+    return Mail(user.email, "Novidades da tua equipa", _NOTICE.format(text=text, link=link))
 
 
 def _link(app: Context, page: str, purpose: str, row_id: UUID) -> str:
