@@ -15,12 +15,15 @@ You need Docker and the address of a sports-scraper API.
 ```sh
 cp .env.example .env   # then set the secrets and SCRAPER_API_BASE_URL
 docker compose up --wait --build
-curl http://127.0.0.1:8010/api/v1/ready
 ```
+
+Open <http://127.0.0.1:5183>. The API is on port 8010. With `SKADI_API_IMAGE` set to a released image,
+such as `ghcr.io/pirlruc/skadi-api:1.0.0`, leave out `--build`.
 
 The example file starts a test mail server. Read its mail at <http://127.0.0.1:8025>.
 
-Behind a real address, serve it over HTTPS, set `PUBLIC_URL`, and remove `COOKIE_SECURE=false`.
+Behind a real address, put an HTTPS proxy in front of the web port, set `PUBLIC_URL` and
+`TRUSTED_PROXIES=2`, and remove `COOKIE_SECURE=false`. Back up the database and `AUDIT_SECRET`.
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -30,12 +33,13 @@ Behind a real address, serve it over HTTPS, set `PUBLIC_URL`, and remove `COOKIE
 | `SCRAPER_API_BASE_URL` | Address of sports-scraper, without `/api/v1` | required |
 | `PUBLIC_URL` | Address people open. Links in mail use it | `http://127.0.0.1:5183` |
 | `COOKIE_SECURE` | Send cookies only over HTTPS | `true` |
-| `TRUSTED_PROXIES` | Proxies that append to `X-Forwarded-For` | `0` |
+| `TRUSTED_PROXIES` | Proxies that append to `X-Forwarded-For`, with the web app as the first | `1` in Compose |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Mail server | host required, port `587` |
 | `SMTP_TLS` | Use STARTTLS | `true` |
 | `MAIL_FROM` | Sender of every mail | `Skadi <skadi@localhost>` |
 | `REGISTRATION_OPEN` | With `false`, only an invited address can create an account | `true` |
-| `API_PORT`, `MAILPIT_PORT` | Local ports of the API and the test mail server | `8010`, `8025` |
+| `SKADI_API_IMAGE`, `SKADI_WEB_IMAGE` | Images to run | a local build, and the released web app |
+| `WEB_PORT`, `API_PORT`, `MAILPIT_PORT` | Local ports of the app, the API, and the test mail server | `5183`, `8010`, `8025` |
 
 ## Work on it
 

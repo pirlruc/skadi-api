@@ -9,7 +9,7 @@ x-api: &api
     PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:5183}
     COOKIE_SECURE: ${COOKIE_SECURE:-true}
     SCRAPER_API_BASE_URL: ${SCRAPER_API_BASE_URL:?set SCRAPER_API_BASE_URL}
-    TRUSTED_PROXIES: ${TRUSTED_PROXIES:-0}
+    TRUSTED_PROXIES: ${TRUSTED_PROXIES:-1}
     REGISTRATION_OPEN: ${REGISTRATION_OPEN:-true}
     SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
     SMTP_PORT: ${SMTP_PORT:-587}
@@ -73,6 +73,27 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
+    restart: unless-stopped
+
+  # Serves the app and passes /api/ to the API. Put an HTTPS proxy in front of this port.
+  web:
+    image: ${SKADI_WEB_IMAGE:-ghcr.io/pirlruc/skadi-web:1.0.0}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5183}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      # Fails when the server is gone. The image has no HTTP client.
+      test: ["CMD", "/usr/sbin/nginx", "-e", "/dev/null", "-s", "reopen"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
     restart: unless-stopped
 
   # Catches every mail of a local stack: http://127.0.0.1:8025. Not for real use.

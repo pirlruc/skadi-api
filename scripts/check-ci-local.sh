@@ -47,16 +47,26 @@ sh scripts/check-scaffold-local.sh
 echo "==> ignore horizon and workflow policy"
 # The scaffold step cloned the pinned commondevops. Its scripts are the ones CI runs.
 TOOL="$ROOT/.cache/commondevops/scripts"
-python3 "$TOOL/check_ignore_horizon.py" "$ROOT"
+# CI does not have the cache in the repository, and commondevops has ignore files of its own.
+stage="$(mktemp -d)"
+mv .cache "$stage/cache"
+horizon=0
+python3 "$stage/cache/commondevops/scripts/check_ignore_horizon.py" "$ROOT" || horizon=$?
+mv "$stage/cache" .cache
+rmdir "$stage"
+test "$horizon" -eq 0
 python3 "$TOOL/check_concurrency_groups.py" .github/workflows
 .cache/scaffold-venv/bin/python "$TOOL/check_workflow_permissions.py" .github/workflows
 
 echo "==> openapi breaking changes"
+# The hosted workflow runs the copies in this repository. They must be the pinned ones.
+cmp "$TOOL/openapi-diff.sh" scripts/openapi-diff.sh
+cmp "$TOOL/fetch-verified.sh" scripts/fetch-verified.sh
 base="$(git merge-base origin/main HEAD)"
 if git cat-file -e "$base:api/openapi.json" 2>/dev/null; then
 	mkdir -p .cache
 	git show "$base:api/openapi.json" > .cache/openapi-base.json
-	bash "$TOOL/openapi-diff.sh" "$ROOT/.cache/openapi-base.json" "$ROOT/api/openapi.json"
+	bash scripts/openapi-diff.sh "$ROOT/.cache/openapi-base.json" "$ROOT/api/openapi.json"
 else
 	echo "no document on the base commit"
 fi
@@ -94,6 +104,8 @@ echo "==> compose"
 cleanup
 $COMPOSE up --wait --build --quiet-pull
 curl -fsS http://127.0.0.1:8010/api/v1/health
+curl -fsS http://127.0.0.1:5183/api/v1/health # through the web app
+curl -fsS -o /dev/null http://127.0.0.1:5183/
 
 echo "==> a new account gets its mail from the worker"
 curl -fsS -o /dev/null http://127.0.0.1:8010/api/v1/auth/register -H 'Content-Type: application/json' \
