@@ -51,8 +51,11 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
   without it, while 5.8 accepts it.
 - BuildKit of Docker 28, which CI uses, gives a folder made by `COPY --chmod` the mode 0755. So the
   Dockerfile copies the folder above `/tmp`. Newer versions hide the mistake.
-- `ops` checks need the secret `GUARDRAILS_READ_TOKEN`, because the guardrails repository is private,
-  and the repository needs access to the private CI images. Both are set.
+- `ops` checks read the private guardrails repository with the Actions secret `GUARDRAILS_READ_TOKEN`.
+  Dependabot runs cannot see it, so they use the Dependabot secret `DEPENDABOT_GITHUB_TOKEN`.
+- The repository needs access to the private CI images. It is set.
+- The local gate uses the ports of a running stack. Set `WEB_PORT`, `API_PORT`, and `MAILPIT_PORT` to
+  other values when one runs on the same computer.
 - Compose takes the web app from its released image. To test an unreleased one, build it and set
   `SKADI_WEB_IMAGE`.
 - The hosted OpenAPI comparison runs `openapi-diff.sh` and `fetch-verified.sh` from `scripts/`. They are
