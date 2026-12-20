@@ -94,6 +94,8 @@ echo "==> compose"
 cleanup
 $COMPOSE up --wait --build --quiet-pull
 curl -fsS http://127.0.0.1:8010/api/v1/health
+curl -fsS http://127.0.0.1:5183/api/v1/health # through the web app
+curl -fsS -o /dev/null http://127.0.0.1:5183/
 
 echo "==> a new account gets its mail from the worker"
 curl -fsS -o /dev/null http://127.0.0.1:8010/api/v1/auth/register -H 'Content-Type: application/json' \
