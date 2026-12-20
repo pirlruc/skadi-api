@@ -103,15 +103,15 @@ test "$size" -le "$MAX_BYTES"
 echo "==> compose"
 cleanup
 $COMPOSE up --wait --build --quiet-pull
-curl -fsS http://127.0.0.1:8010/api/v1/health
-curl -fsS http://127.0.0.1:5183/api/v1/health # through the web app
-curl -fsS -o /dev/null http://127.0.0.1:5183/
+curl -fsS "http://127.0.0.1:${API_PORT:-8010}/api/v1/health"
+curl -fsS "http://127.0.0.1:${WEB_PORT:-5183}/api/v1/health" # through the web app
+curl -fsS -o /dev/null "http://127.0.0.1:${WEB_PORT:-5183}/"
 
 echo "==> a new account gets its mail from the worker"
-curl -fsS -o /dev/null http://127.0.0.1:8010/api/v1/auth/register -H 'Content-Type: application/json' \
+curl -fsS -o /dev/null "http://127.0.0.1:${API_PORT:-8010}/api/v1/auth/register" -H 'Content-Type: application/json' \
 	-d '{"email": "gate@example.org", "password": "three plain words here", "alias": "Gate"}'
 tries=0
-until curl -fsS http://127.0.0.1:8025/api/v1/messages | grep -q 'gate@example.org'; do
+until curl -fsS "http://127.0.0.1:${MAILPIT_PORT:-8025}/api/v1/messages" | grep -q 'gate@example.org'; do
 	tries=$((tries + 1))
 	test "$tries" -le 20
 	sleep 1
