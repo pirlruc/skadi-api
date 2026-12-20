@@ -59,11 +59,13 @@ python3 "$TOOL/check_concurrency_groups.py" .github/workflows
 .cache/scaffold-venv/bin/python "$TOOL/check_workflow_permissions.py" .github/workflows
 
 echo "==> openapi breaking changes"
+# The hosted workflow runs the copy in this repository. It must be the pinned one.
+cmp "$TOOL/openapi-diff.sh" scripts/openapi-diff.sh
 base="$(git merge-base origin/main HEAD)"
 if git cat-file -e "$base:api/openapi.json" 2>/dev/null; then
 	mkdir -p .cache
 	git show "$base:api/openapi.json" > .cache/openapi-base.json
-	bash "$TOOL/openapi-diff.sh" "$ROOT/.cache/openapi-base.json" "$ROOT/api/openapi.json"
+	bash scripts/openapi-diff.sh "$ROOT/.cache/openapi-base.json" "$ROOT/api/openapi.json"
 else
 	echo "no document on the base commit"
 fi
