@@ -55,8 +55,8 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
   and the repository needs access to the private CI images. Both are set.
 - Compose takes the web app from its released image. To test an unreleased one, build it and set
   `SKADI_WEB_IMAGE`.
-- The hosted OpenAPI comparison runs `scripts/openapi-diff.sh` of this repository. It is a copy from
-  `commondevops`, and the local gate compares it with the pin.
+- The hosted OpenAPI comparison runs `openapi-diff.sh` and `fetch-verified.sh` from `scripts/`. They are
+  copies from `commondevops`, and the local gate compares them with the pin.
 - Mutation tests have no hosted workflow here yet.
 
 ## Recent history
