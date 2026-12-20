@@ -53,10 +53,12 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
   Dockerfile copies the folder above `/tmp`. Newer versions hide the mistake.
 - `ops` checks need the secret `GUARDRAILS_READ_TOKEN`, because the guardrails repository is private,
   and the repository needs access to the private CI images. Both are set.
+- Compose takes the web app from its released image. To test an unreleased one, build it and set
+  `SKADI_WEB_IMAGE`.
 - Mutation tests have no hosted workflow here yet.
 
 ## Recent history
 
-- Wave 1 started on 2026-12-19.
+- Wave 1 started on 2026-12-19 and ends with 1.0.0.
 
 *Last updated: 2026-12-19.*

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
+### Added
+
+- The Compose file also starts the web app, so one command runs the whole product.
+- The protocol names every field of the vault content, for clients that share a vault backup.
+
+### Changed
+
+- Compose trusts one proxy by default, which is the web app. Set `TRUSTED_PROXIES=2` behind another.
+
+## [0.1.0] - 2026-12-19
+
 ### Added
 
 - Service skeleton with health checks, problem documents, allow-listed logs, a Compose stack,

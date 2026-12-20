@@ -53,8 +53,17 @@ WebAuthn `prf` extension. The context ends with `passkey` instead of `passphrase
 A new passphrase replaces one wrap. The vault key and the content stay the same. Nobody can recover a
 forgotten passphrase. Signing in and resetting the account password have no connection to it.
 
-The content holds the `profile` (section 5), the user's P-256 private key, the checksum salt, and the
-copy of the audit log.
+The content is one object. All clients of an account read the same backup, so a client keeps members that
+it does not know.
+
+| Member | Content |
+|---|---|
+| `profile` | Section 5 |
+| `public_key`, `private_key` | The P-256 key pair of the user |
+| `salt` | Salt of the profile checksum |
+| `consent` | `ask`, or `signup` to share when the athlete signs up |
+| `trusted` | Fingerprint that the user accepted, by team id |
+| `audit` | Copy of the log: `public_key` of the server, `sequence` and `hash` of the last entry, and `lines` with `entry`, `hash`, and `signature` |
 
 ## 2. Sealing to a public key
 
