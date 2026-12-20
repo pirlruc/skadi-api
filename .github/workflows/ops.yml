@@ -53,7 +53,7 @@ jobs:
         with:
           repository: pirlruc/guardrails
           ref: ${{ steps.guardrails.outputs.sha }}
-          token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+          token: ${{ secrets.GUARDRAILS_READ_TOKEN || secrets.DEPENDABOT_GITHUB_TOKEN }}
           path: caller/docs/guardrails
           persist-credentials: false
           sparse-checkout: docker/profile.thresholds.yml
@@ -109,7 +109,7 @@ jobs:
       blocking: true
       scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
     secrets:
-      packs_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+      packs_token: ${{ secrets.GUARDRAILS_READ_TOKEN || secrets.DEPENDABOT_GITHUB_TOKEN }}
 
   threshold-drift:
     permissions:
@@ -119,7 +119,7 @@ jobs:
       drift_script: scripts/check-threshold-drift.sh
       scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
     secrets:
-      checkout_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+      checkout_token: ${{ secrets.GUARDRAILS_READ_TOKEN || secrets.DEPENDABOT_GITHUB_TOKEN }}
 
   suppressions:
     permissions:
