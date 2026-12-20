@@ -47,7 +47,14 @@ sh scripts/check-scaffold-local.sh
 echo "==> ignore horizon and workflow policy"
 # The scaffold step cloned the pinned commondevops. Its scripts are the ones CI runs.
 TOOL="$ROOT/.cache/commondevops/scripts"
-python3 "$TOOL/check_ignore_horizon.py" "$ROOT"
+# CI does not have the cache in the repository, and commondevops has ignore files of its own.
+stage="$(mktemp -d)"
+mv .cache "$stage/cache"
+horizon=0
+python3 "$stage/cache/commondevops/scripts/check_ignore_horizon.py" "$ROOT" || horizon=$?
+mv "$stage/cache" .cache
+rmdir "$stage"
+test "$horizon" -eq 0
 python3 "$TOOL/check_concurrency_groups.py" .github/workflows
 .cache/scaffold-venv/bin/python "$TOOL/check_workflow_permissions.py" .github/workflows
 
