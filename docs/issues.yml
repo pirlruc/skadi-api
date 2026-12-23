@@ -565,3 +565,48 @@ milestones:
             verification:
               - The Dependabot run log after the merge has no "Cloning of submodule failed"
               - sh scripts/check-ci-local.sh
+      - id: SKA-016
+        status: open
+        title: Copy every file the tests read into the mutmut sandbox
+        decision: >-
+          In the context of the weekly mutation-python job, where mutmut runs the tests from a copy of
+          the project in api/mutants/, facing tests that read files next to them (openapi.json, then the
+          Dockerfile) that the copy left out, so all 12 shards failed before mutating anything, we
+          decided to list each such file in `[tool.mutmut] also_copy`, to achieve a job that measures the
+          score, accepting one more line to keep in step when a test starts reading a new file.
+        overview:
+          problem: >-
+            The first dispatch on main failed on `api/mutants/openapi.json` (fixed in #58). The next one
+            failed in every shard on `api/mutants/Dockerfile`, read by tests/test_unhandled.py. The fix is
+            on the branch `feature-mutmut-dockerfile`, which stays open without a pull request: its local
+            gate cannot pass on this machine yet. Docker Desktop's window process crashes and takes the
+            engine down, and on the host Docker engine the Trivy container of the pinned containerdevops
+            script cannot download its database through the home router. containerdevops#384 asks for a
+            Trivy cache volume and caller-set docker run options.
+          goal: >-
+            The branch merges after a green local gate, and one dispatch of `mutation-python.yml` passes
+            every shard and the gate job.
+        acceptance_criteria:
+          - "`also_copy` lists every file the tests read from api/ (alembic, alembic.ini, Dockerfile, openapi.json) and ../protocol"
+          - One dispatch of `mutation-python.yml` on main passes all shards and the gate (PY-TEST-005)
+          - The local gate passes before the push that opens the pull request (CI-008)
+        guardrail_refs: [PY-TEST-005, CI-008]
+        tasks:
+          - id: SKA-016-T1
+            status: open
+            title: Pass the local gate on feature-mutmut-dockerfile, then open, merge, and dispatch
+            instructions:
+              files:
+                - api/pyproject.toml
+            verification:
+              - sh scripts/check-ci-local.sh ends with check-ci-local passed, on Docker Desktop or on the host engine once it reaches the Trivy mirror
+              - The dispatched mutation-python run passes every shard and the gate
+          - id: SKA-016-T2
+            status: open
+            title: Move to the containerdevops release that caches the Trivy database
+            instructions:
+              files:
+                - scripts/check-ci-local.sh
+                - docs/pins.yml
+            verification:
+              - The local gate passes on the host Docker engine with the caller-set docker run options
