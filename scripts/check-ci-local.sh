@@ -18,8 +18,10 @@ CONTAINER_PIN=3c61eb4aecb95e65638d79f125a109e4bfba20b9 # containerdevops 6.26.0,
 IMAGE_MB="$(python3 scripts/read-threshold.py docs/guardrails/docker/profile.thresholds.yml image_max_size_mb)"
 MAX_BYTES=$((IMAGE_MB * 1024 * 1024))
 CC_MAX="$(python3 scripts/read-threshold.py docs/guardrails/python/profile.thresholds.yml max_cyclomatic_complexity)"
+COV_LINES="$(python3 scripts/read-threshold.py docs/guardrails/python/profile.thresholds.yml statement_coverage)"
+COV_BRANCHES="$(python3 scripts/read-threshold.py docs/guardrails/python/profile.thresholds.yml branch_coverage)"
 COMPOSE="docker compose -p skadi-gate --env-file .env.example -f docker-compose.yml -f docker-compose.smoke.yml"
-export CC_MAX
+export CC_MAX COV_LINES COV_BRANCHES
 
 RAN=""
 SKIPPED=""
@@ -156,7 +158,23 @@ mkdir -p "$REPORTS"
 	# hypothesis_profile: ci (PY-TEST-004) has to be registered with derandomize=True.
 	PYTHONPATH=. uv run python "$PYDEVOPS/scripts/hypothesis_profile_check.py" ci tests
 	uv run python scripts/export_openapi.py --check
-	uv run pytest -q --hypothesis-profile ci
+	# Measured as pydevops does (cov_source=src), with the line and the branch floor apart.
+	uv run pytest -q --hypothesis-profile ci --cov-report="json:$REPORTS/coverage.json"
+	python3 - "$REPORTS/coverage.json" <<'PY'
+import json
+import os
+import sys
+
+totals = json.load(open(sys.argv[1], encoding="utf-8"))["totals"]
+found = {
+    "lines": (totals["percent_statements_covered"], float(os.environ["COV_LINES"])),
+    "branches": (totals["percent_branches_covered"], float(os.environ["COV_BRANCHES"])),
+}
+for name, (value, floor) in found.items():
+    print(f"coverage ({name}): {value:.2f}% (required: >= {floor})")
+if any(value < floor for value, floor in found.values()):
+    sys.exit("coverage is below a floor")
+PY
 	# PY-API-004: the models and the migrations agree. The tests leave the test database at head.
 	DATABASE_URL=postgresql+psycopg://skadi:skadi@127.0.0.1:54331/skadi uv run alembic check
 )

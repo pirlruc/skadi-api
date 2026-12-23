@@ -65,14 +65,14 @@ packages = ["skadi"]
 mypy_path = ["src"]
 
 [tool.pytest.ini_options]
-addopts = ["--cov=skadi", "--cov-branch", "--cov-fail-under=95", "--cov-report=term-missing"]
+addopts = ["--cov=src", "--cov-branch", "--cov-fail-under=95", "--cov-report=term-missing"]
 testpaths = ["tests"]
 # api/ for the tests of the scripts/ helpers; tests/ itself is added by pytest.
 pythonpath = ["."]
 
 [tool.coverage.run]
 branch = true
-source = ["skadi"]
+source = ["src"]
 
 [tool.coverage.report]
 fail_under = 95

@@ -42,7 +42,7 @@ def _used(db: Session, race_id: UUID) -> bool:
     return False
 
 
-def _lock(db: Session, race_ids: list[UUID]) -> bool:
+def lock_rows(db: Session, race_ids: list[UUID]) -> bool:
     """Lock the teams, the races, and the athletes in the order of the vault. Tell if it held."""
     held: set[UUID] = set()
     for _ in range(_TRIES):
@@ -135,7 +135,7 @@ def _hold(
         facts = kept.facts if kept else source.read_facts(app.fetch, change.event_id)
     except SourceMissing:
         return None
-    if not _lock(db, [gone.id, *_ids(kept)]):
+    if not lock_rows(db, [gone.id, *_ids(kept)]):
         db.rollback()
         return None
     locked = db.get(Race, gone.id, populate_existing=True)

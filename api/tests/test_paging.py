@@ -35,7 +35,9 @@ def test_races_come_in_pages(town: Town) -> None:
     assert "x-next-cursor" not in everything.headers
 
 
-@pytest.mark.parametrize("query", ["limit=0", "limit=501", "cursor=nonsense", "cursor=-4"])
+@pytest.mark.parametrize(
+    "query", ["limit=0", "limit=501", "cursor=nonsense", "cursor=-4", "cursor=eDU"]
+)
 def test_a_bad_page_is_refused(town: Town, query: str) -> None:
     """The limit has bounds, and a cursor is one that the service gave."""
     ana, team = _team(town)
