@@ -353,3 +353,149 @@ milestones:
                 The pull request lists `vulture_deptry_gate`, `hypothesis_profile` and the weekly
                 mutation workflow, and whether each is on, with the reason when it is off
             guardrail_refs: [PY-QUAL-003, PY-TEST-004, PY-TEST-005]
+
+  - name: Wave 2
+    epics:
+      - id: SKA-011
+        status: open
+        title: Fix the review findings of 1.0.0
+        overview:
+          problem: >-
+            A review of 1.0.0 found a 500 when a question and an envelope are both open, rows that
+            lock in opposite orders, a job that crashes the worker forever, a paging loop,
+            a naive time that returns 500, unbounded password hashing memory, access logs and error
+            logs that can hold personal data, a proxy count instead of a list, and gaps against
+            guardrails 1.23.0.
+          goal: >-
+            Every finding has a failing test first and a fix, and the guardrail gaps are met without
+            a deviation. The contract only grows.
+        decision: >-
+          In the context of a released team API, facing defects found by review, we decided to fix
+          each one test first and to keep the OpenAPI contract additive, to achieve a 1.1.0 minor
+          release, accepting new optional settings and enum values that clients must tolerate.
+        acceptance_criteria:
+          - Rows locked together are locked in one order, and a test reads the order from the cursor
+          - Removing an admin with an open question and an envelope returns 204
+          - Hashing memory is bounded and a full pool answers 503 with Retry-After
+          - No log line holds a calendar token, a client address, or a value of a constraint error
+          - The OpenAPI diff reports no breaking change
+          - scripts/backup.sh and scripts/restore.sh name the same stores, and the local gate restores into a scratch database
+        guardrail_refs: [APP-PIPE-001, APP-PAGE-001, APP-PAGE-002, APP-LOG-001, APP-PII-002, APP-HTTP-001, APP-HTTP-005, APP-HTTP-006, APP-HTTP-007, APP-AUTH-002, APP-TENANT-002, APP-TEST-002, APP-E2EE-004, PY-API-004, PY-SEC-008, PY-SEC-009, SQL-MIG-002, SQL-EXT-001, SQL-TEST-001, SQL-TEST-002, INFRA-DR-005, INFRA-DR-008]
+        tasks:
+          - id: SKA-011-T1
+            status: open
+            title: Lock athletes and envelopes in one order (K6)
+            instructions:
+              files: [api/src/skadi/vault/, api/tests/test_lock_order.py]
+            verification: [A cursor listener sees non-decreasing lock keys, Two threads no longer deadlock]
+            guardrail_refs: [APP-PIPE-001]
+          - id: SKA-011-T2
+            status: open
+            title: Upsert the question when a key is retired (K1)
+            instructions:
+              files: [api/src/skadi/vault/team_keys.py, api/src/skadi/vault/sharing.py]
+            verification: [Removing an admin with an open question and an envelope returns 204]
+          - id: SKA-011-T3
+            status: open
+            title: Cap crashed jobs, stop a repeating cursor, and take only aware times (K3, K4, K5)
+            instructions:
+              files: [api/src/skadi/jobs/queue.py, api/src/skadi/catalog/source.py]
+            verification: [Each has a test that failed first]
+            guardrail_refs: [APP-PIPE-001, APP-PAGE-001]
+          - id: SKA-011-T4
+            status: open
+            title: Purge envelopes and questions of a dropped race (K7)
+            instructions:
+              files: [api/src/skadi/season/race_routes.py]
+            verification: [Dropping a race leaves no open envelope or question]
+          - id: SKA-011-T5
+            status: open
+            title: Bound password hashing, redact logs, and trust a list of proxies (K9, K10, K11, K12)
+            instructions:
+              files: [api/src/skadi/auth/, api/src/skadi/app.py, api/src/skadi/config.py, api/Dockerfile, docker-compose.yml]
+            verification: [A full hash pool answers 503 busy, A forged forwarded header from an unlisted peer counts against the peer]
+            guardrail_refs: [APP-HTTP-007, APP-LOG-001, APP-PII-002, APP-AUTH-002]
+          - id: SKA-011-T6
+            status: open
+            title: Close the smaller security and design items
+            instructions:
+              files: [api/src/skadi/]
+            verification: [Each item has a test that failed first]
+            guardrail_refs: [APP-HTTP-001, APP-PAGE-002, PY-SEC-008, PY-SEC-009]
+          - id: SKA-011-T7
+            status: open
+            title: Meet the guardrail 1.23.0 gaps
+            instructions:
+              files: [api/alembic/, api/openapi.json, protocol/README.md, docker-compose.smoke.yml]
+            verification: [alembic check passes, The common-migration round trip passes]
+            guardrail_refs: [APP-HTTP-005, APP-HTTP-006, APP-TEST-002, APP-E2EE-004, PY-API-004, SQL-MIG-002, SQL-EXT-001]
+          - id: SKA-011-T8
+            status: open
+            title: Add the backup and restore scripts and the tenant outsider job
+            instructions:
+              files: [scripts/backup.sh, scripts/restore.sh, .github/workflows/ops.yml, scripts/check-ci-local.sh]
+            verification: [The local gate restores a dump into a scratch database, common-tenant-outsider is green]
+            guardrail_refs: [INFRA-DR-005, INFRA-DR-008, APP-TENANT-002]
+
+      - id: SKA-012
+        status: open
+        title: Follow the merged races of the scraper
+        overview:
+          problem: >-
+            The scraper reports that two events are one race, `merged`. The API stores the change
+            but does nothing, so the daily review withdraws the old race, the kept event appears as
+            a second race, and team data stays on the old one.
+          goal: One race survives and owns the team data of both, and every team is told once.
+        decision: >-
+          In the context of a calendar copied from the scraper, facing two events that become
+          one, we decided that one row survives with its id unchanged and the other row's team
+          data moves to it in one transaction, to achieve sealed envelopes that stay valid where
+          the race id does not change, accepting that an envelope whose race or distance changes
+          is dropped and asked again.
+        acceptance_criteria:
+          - A merge is idempotent when the change is read again after an hour
+          - Clashes of team races, enrollments, votes, and results follow fixed rules
+          - A new audit action `merged` and a new notice kind `race_merged` are additive
+        guardrail_refs: [APP-PIPE-001, APP-PII-002]
+        tasks:
+          - id: SKA-012-T1
+            status: open
+            title: Merge two races and move their team data
+            instructions:
+              files: [api/src/skadi/catalog/sync.py, api/src/skadi/vault/audit.py]
+            verification: [The four cases of test_catalog_sync.py for merges pass]
+
+      - id: SKA-013
+        status: open
+        title: Publish protocol 1.1, trust in keys
+        overview:
+          problem: >-
+            A client seals the team key to whatever public key the server lists for an admin, and
+            accepts a server copy of a vault backup, so a hostile server can swap a key or roll
+            back a vault.
+          goal: >-
+            The protocol says how a client authenticates keys, and known-answer vectors let web and
+            mobile clients check the same rules.
+        decision: >-
+          In the context of an encrypted vault that a server stores, facing a server that lists
+          the keys a client seals to, we decided that each admin's vault holds the user keys it
+          has compared out of band, to achieve a team key that reaches only confirmed keys,
+          accepting that a person must compare a fingerprint.
+        acceptance_criteria:
+          - protocol/README.md has the section 7, Trust in keys, and the residual risks
+          - protocol/vectors/v1.1.json is rebuilt from a test, and v1.json is unchanged
+          - vault.json keeps version 1
+        guardrail_refs: [APP-E2EE-004, APP-E2EE-008]
+        tasks:
+          - id: SKA-013-T1
+            status: open
+            title: Write section 7 and the vectors of 1.1
+            instructions:
+              files: [protocol/README.md, protocol/vectors/v1.1.json, api/tests/vectors_1_1.py]
+            verification: [test_protocol_1_1.py rebuilds the file and compares it]
+          - id: SKA-013-T2
+            status: open
+            title: Hand over the audit key
+            instructions:
+              files: [api/src/skadi/vault/]
+            verification: [An additive field lists the handovers]
