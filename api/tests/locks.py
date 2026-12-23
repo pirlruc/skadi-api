@@ -33,6 +33,9 @@ class Recorder:
         found = _TABLE.search(statement)
         if found is None or found.group(1) not in TABLES or not _LOCKING.search(statement):
             return
+        # A write to a row that was locked before takes no new lock on a team or a race.
+        if found.group(1) in ("teams", "races") and " FOR " not in statement.upper():
+            return
         values = parameters.values() if isinstance(parameters, dict) else parameters
         ids = [value for value in values if isinstance(value, UUID)]
         self.taken.append(Taken(found.group(1), ids))

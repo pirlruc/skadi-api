@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from skadi.catalog import source
 from skadi.catalog.client import SourceMissing
+from skadi.catalog.merge import merge
 from skadi.catalog.models import Race, RaceChange, Watermark
 from skadi.deps import Context
 from skadi.jobs.alive import beat
@@ -36,6 +37,7 @@ def refresh(app: Context, db: Session, _payload: dict[str, str]) -> None:
 
 def review(app: Context, db: Session, _payload: dict[str, str]) -> None:
     """Compare the full list with the copy. It finds what an earlier read missed."""
+    _follow_stored_merges(app, db)
     listed = set(source.listed_ids(app.fetch, None))
     if not listed:
         return
@@ -51,6 +53,31 @@ def review(app: Context, db: Session, _payload: dict[str, str]) -> None:
         log("catalog review skipped", count=gone, kind="most of the calendar is missing")
         return
     db.execute(update(Race).where(*stale).values(withdrawn=True, updated_at=app.now()))
+
+
+def _follow_stored_merges(app: Context, db: Session) -> None:
+    """Apply the merges that an older copy stored and did not follow."""
+    rows = db.execute(
+        select(RaceChange, Race.source_id)
+        .join(Race, Race.id == RaceChange.race_id)
+        .where(RaceChange.kind == "merged", Race.source_id.is_not(None))
+    ).all()
+    for row, event_id in rows:
+        try:
+            old = UUID(row.old_value)
+        except ValueError:
+            continue
+        if db.scalar(select(Race.id).where(Race.source_id == old)) is None:
+            continue
+        stored = source.Change(
+            id=row.id,
+            event_id=event_id,
+            change_type=row.kind,
+            old_value=row.old_value,
+            new_value=row.new_value,
+            detected_at=row.detected_at,
+        )
+        merge(app, db, stored)
 
 
 def _copy(app: Context, db: Session, ident: UUID) -> bool:
@@ -89,6 +116,8 @@ def _read_changes(app: Context, db: Session, since: datetime) -> int:
 
 def _keep(app: Context, db: Session, change: source.Change) -> bool:
     """Keep one entry of the feed unless it is known, and tell the athletes."""
+    if change.change_type == "merged":
+        return merge(app, db, change)
     race_id = db.scalar(select(Race.id).where(Race.source_id == change.event_id))
     if race_id is None:
         return False

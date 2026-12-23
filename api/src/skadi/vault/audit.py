@@ -26,6 +26,7 @@ type Action = Literal[
     "expired",
     "rekeyed",
     "refused",
+    "merged",
 ]
 
 _FIRST = "0" * 64
