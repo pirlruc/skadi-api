@@ -1,7 +1,7 @@
 """Passwords, mail links, and what they end."""
 
-from tests.kit import Town
-from tests.people import PHRASE, Json
+from kit import Town
+from people import PHRASE, Json
 
 NEW = "outra palavra comprida"
 

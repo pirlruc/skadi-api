@@ -5,11 +5,11 @@ import logging
 import pytest
 from sqlalchemy import Engine, select
 
+from people import Json
+from scene import Scene
 from skadi.logging import configure_logging
 from skadi.tables import metadata
-from tests.people import Json
-from tests.scene import Scene
-from tests.vaults import DETAILS
+from vaults import DETAILS
 
 
 def _dump(engine: Engine) -> str:

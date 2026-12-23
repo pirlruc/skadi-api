@@ -1,8 +1,8 @@
 """Kinds of distance."""
 
+from calendar_kit import make_distance, make_facts
+from criteria import part
 from skadi.scoring.rules import Variety
-from tests.calendar_kit import make_distance, make_facts
-from tests.criteria import part
 
 
 def test_variety() -> None:

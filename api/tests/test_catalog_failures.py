@@ -4,9 +4,9 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 
+from calendar_kit import make_facts
+from kit import START, Town
 from skadi.catalog.models import Race
-from tests.calendar_kit import make_facts
-from tests.kit import START, Town
 
 
 def test_a_calendar_that_is_down_changes_nothing(town: Town) -> None:

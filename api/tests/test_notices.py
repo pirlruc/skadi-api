@@ -1,9 +1,9 @@
 """Messages in the app and by mail."""
 
+from kit import Town
+from season import choose, join
 from skadi.notices.routes import NoticePage
 from skadi.season.views import EnrollmentView, SeasonRace
-from tests.kit import Town
-from tests.season import choose, join
 
 
 def test_people_hear_once(town: Town) -> None:

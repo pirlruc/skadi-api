@@ -1,8 +1,8 @@
 """What happens to shared data when people come and go."""
 
+from log import check, read_log
+from scene import Scene
 from skadi.vault.key_routes import KeyView
-from tests.log import check, read_log
-from tests.scene import Scene
 
 
 def test_a_new_key_asks_everybody_again(scene: Scene) -> None:

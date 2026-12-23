@@ -4,11 +4,11 @@ from datetime import date
 
 import pytest
 
+from calendar_kit import make_facts
+from kit import START, Town
+from season import choose, join
 from skadi.scoring.routes import Ranking
 from skadi.season.views import EnrollmentView
-from tests.calendar_kit import make_facts
-from tests.kit import START, Town
-from tests.season import choose, join
 
 
 def _check_totals(found: Ranking) -> None:

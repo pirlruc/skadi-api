@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from kit import Town
 from skadi.jobs import alive, worker
-from tests.kit import Town
 
 
 @pytest.fixture(autouse=True)

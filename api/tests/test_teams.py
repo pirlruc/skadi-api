@@ -2,11 +2,11 @@
 
 from pydantic import TypeAdapter
 
+from kit import Town
+from people import Json, Person
 from skadi.auth.schemas import Me
 from skadi.teams.member_routes import MemberView
 from skadi.teams.routes import TeamView
-from tests.kit import Town
-from tests.people import Json, Person
 
 MEMBERS = TypeAdapter(list[MemberView])
 

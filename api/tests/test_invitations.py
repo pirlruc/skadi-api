@@ -2,10 +2,10 @@
 
 from pydantic import TypeAdapter
 
+from kit import Town
+from people import PHRASE, Json
 from skadi.teams.invitation_routes import InvitationPreview, InvitationView
 from skadi.teams.routes import TeamView
-from tests.kit import Town
-from tests.people import PHRASE, Json
 
 INVITATIONS = TypeAdapter(list[InvitationView])
 

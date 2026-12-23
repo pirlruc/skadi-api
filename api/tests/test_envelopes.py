@@ -1,9 +1,9 @@
 """Athletes share, admins read, and the server deletes."""
 
-from tests import reference as ref
-from tests.people import Json
-from tests.scene import Scene
-from tests.vaults import DETAILS, ENVELOPES, QUESTIONS, SHARED, read_envelope
+import reference as ref
+from people import Json
+from scene import Scene
+from vaults import DETAILS, ENVELOPES, QUESTIONS, SHARED, read_envelope
 
 
 def test_an_admin_reads_what_an_athlete_shared(scene: Scene) -> None:

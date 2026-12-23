@@ -1,7 +1,7 @@
 """Envelopes that the server does not accept."""
 
+from scene import Scene
 from skadi.season.views import SeasonRace
-from tests.scene import Scene
 
 
 def test_a_wrong_envelope_is_refused(scene: Scene) -> None:

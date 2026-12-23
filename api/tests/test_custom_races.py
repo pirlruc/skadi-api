@@ -2,11 +2,11 @@
 
 from uuid import uuid4
 
+from calendar_kit import make_facts
+from custom import cards, custom
+from kit import START, Town
+from people import Json
 from skadi.catalog.views import RaceView
-from tests.calendar_kit import make_facts
-from tests.custom import cards, custom
-from tests.kit import START, Town
-from tests.people import Json
 
 
 def test_a_team_adds_its_own_race(town: Town) -> None:

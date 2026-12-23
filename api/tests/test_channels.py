@@ -7,11 +7,11 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 from pydantic import BaseModel
 
+import reference as ref
+from kit import Town
+from season import choose
 from skadi.notices.push import http_push, is_push_service
 from skadi.notices.settings_routes import ChannelsView
-from tests import reference as ref
-from tests.kit import Town
-from tests.season import choose
 
 
 class _Claims(BaseModel):

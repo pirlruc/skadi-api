@@ -15,13 +15,13 @@ from psycopg import sql
 from pydantic import SecretStr
 from sqlalchemy import Engine, make_url, text
 
+from kit import Town, World
+from scene import Scene, make_scene
+from server import serve
 from skadi.app import create_app
 from skadi.config import Settings
 from skadi.db import make_engine, make_sessions
 from skadi.deps import Context
-from tests.kit import Town, World
-from tests.scene import Scene, make_scene
-from tests.server import serve
 
 # A fixed seed makes a failing example repeat on every run (PY-TEST-004).
 hypothesis_settings.register_profile("ci", derandomize=True)

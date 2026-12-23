@@ -1,8 +1,8 @@
 """The signed-in account: alias, sessions, and deletion."""
 
+from kit import Town
+from people import PHRASE, Json
 from skadi.auth.schemas import Me, SessionView
-from tests.kit import Town
-from tests.people import PHRASE, Json
 
 
 def test_sessions_are_listed_and_closed(town: Town) -> None:

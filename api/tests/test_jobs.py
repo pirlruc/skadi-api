@@ -4,12 +4,12 @@ from datetime import timedelta
 
 from sqlalchemy import select
 
+from kit import Town
+from people import Json
 from skadi.deps import Context
 from skadi.jobs.models import Job
 from skadi.jobs.queue import claim, enqueue
 from skadi.jobs.worker import PERIODS
-from tests.kit import Town
-from tests.people import Json
 
 BODY: Json = {"email": "ana@example.org", "alias": "Ana", "password": "uma palavra comprida"}
 

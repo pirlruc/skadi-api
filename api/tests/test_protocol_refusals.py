@@ -3,8 +3,8 @@
 import pytest
 from cryptography.exceptions import InvalidTag
 
-from tests import reference as ref
-from tests import vectors
+import reference as ref
+import vectors
 
 
 @pytest.mark.parametrize(
