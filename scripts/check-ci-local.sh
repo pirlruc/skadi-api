@@ -176,8 +176,7 @@ echo "==> compose"
 cleanup
 $COMPOSE up --wait --build --quiet-pull
 curl -fsS "http://127.0.0.1:${API_PORT:-8010}/api/v1/health"
-curl -fsS "http://127.0.0.1:${WEB_PORT:-5183}/api/v1/health" # through the web app
-curl -fsS -o /dev/null "http://127.0.0.1:${WEB_PORT:-5183}/"
+# The web app is behind a profile of the smoke file. Its own end-to-end job runs it against this API.
 
 echo "==> header checks of compose-smoke"
 # The http_checks of images.yml: URL | status | Header: text | ...
