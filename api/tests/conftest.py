@@ -10,6 +10,7 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
+from hypothesis import settings as hypothesis_settings
 from psycopg import sql
 from pydantic import SecretStr
 from sqlalchemy import Engine, make_url, text
@@ -21,6 +22,9 @@ from skadi.settings import Settings
 from tests.kit import Town, World
 from tests.scene import Scene, make_scene
 from tests.server import serve
+
+# A fixed seed makes a failing example repeat on every run (PY-TEST-004).
+hypothesis_settings.register_profile("ci", derandomize=True)
 
 
 def _database_url() -> str:
