@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A migration check in CI: a database with rows from the last release is upgraded, and the new
+  migrations replay down and up.
+- A weekly mutation workflow with one job per package.
+- `vulture` and `deptry` gates, a derandomized Hypothesis profile, and the reporting contact and
+  disclosure timeline in `SECURITY.md`.
+
+### Changed
+
+- Reusable workflows moved to commondevops v6.31.0, containerdevops 6.26.0, and pydevops 4.0.3;
+  guardrails and the scaffold to 1.23.0.
+- The license deny lists add the licenses that cannot join a GPL-3.0-only work.
+- A tag push publishes the signed image and writes the digests in the same run.
+- `ops.yml` calls `common-policy`, and the OpenAPI check runs from the pinned script.
+- The local gate names each job that only GitHub can run.
+
+### Removed
+
+- The copies of `openapi-diff.sh` and `fetch-verified.sh`, and the `api/.gitleaks.toml` link.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

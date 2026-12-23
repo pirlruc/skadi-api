@@ -2,12 +2,12 @@
 
 from datetime import UTC, date, datetime, timedelta
 
+from calendar_kit import make_facts
+from kit import START, Town
+from people import Person
+from season import choose, join
 from skadi.notices.ics import Appointment, calendar
 from skadi.notices.settings_routes import ChannelsView
-from tests.calendar import make_facts
-from tests.kit import START, Town
-from tests.people import Person
-from tests.season import choose, join
 
 
 def _feed(person: Person, status: int = 200) -> str:

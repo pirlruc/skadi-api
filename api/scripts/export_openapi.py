@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from skadi.app import create_app
-from skadi.settings import Settings
+from skadi.config import Settings
 
 _TARGET = Path(__file__).resolve().parents[1] / "openapi.json"
 

@@ -8,9 +8,9 @@ from fastapi import Depends, Request, Response
 
 from skadi.auth.models import AuthSession, User
 from skadi.auth.sessions import csrf_token, find_session
+from skadi.config import Settings
 from skadi.deps import App, Db
 from skadi.errors import ApiError
-from skadi.settings import Settings
 
 CSRF_HEADER = "x-csrf-token"
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})

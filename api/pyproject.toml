@@ -13,16 +13,21 @@ dependencies = [
   "fastapi>=0.115",
   "httpx>=0.28",
   "psycopg[binary]>=3.2",
+  "pydantic>=2.10",
   "pydantic-settings>=2.7",
   "sqlalchemy>=2.0.40",
+  "starlette>=0.46",
   "uvicorn>=0.34",
 ]
 
 [dependency-groups]
 dev = [
   "bandit[toml]>=1.8",
+  "deptry>=0.25.1",
+  "httpx2>=2.18.1",
   "hypothesis>=6.140",
   "interrogate>=1.7",
+  "mutmut>=3.10",
   "mypy>=1.17",
   "pydoclint>=0.6",
   "pylint>=3.3",
@@ -31,6 +36,7 @@ dev = [
   "pytest-xdist>=3.8",
   "radon>=6.0",
   "ruff>=0.12",
+  "vulture>=2.16",
 ]
 
 [build-system]
@@ -61,6 +67,8 @@ mypy_path = ["src"]
 [tool.pytest.ini_options]
 addopts = ["--cov=skadi", "--cov-branch", "--cov-fail-under=95", "--cov-report=term-missing"]
 testpaths = ["tests"]
+# api/ for the tests of the scripts/ helpers; tests/ itself is added by pytest.
+pythonpath = ["."]
 
 [tool.coverage.run]
 branch = true
@@ -135,3 +143,65 @@ check-return-types = false
 allow-init-docstring = true
 skip-checking-raises = true
 check-yield-types = false
+
+# Dead code and dependency checks (PY-QUAL-003). The route functions are reached through the
+# FastAPI decorators, and the model fields and Pydantic settings are read by name.
+[tool.vulture]
+paths = ["src", "tests", "alembic", "scripts"]
+ignore_decorators = ["@router.*", "@pytest.fixture"]
+# Fields of the response models are read when FastAPI writes the JSON, TABLE_MODULES keeps the
+# model imports that register every table, Alembic reads down_revision, and ExternalIdentity is the
+# table for OpenID Connect, which no route uses yet.
+ignore_names = [
+  "model_config",
+  "type_annotation_map",
+  "TABLE_MODULES",
+  "down_revision",
+  "ExternalIdentity",
+  "do_GET",
+  "log_message",
+  "close_connection",
+  "issuer",
+  "expires_in",
+  "max_altitude_m",
+  "surface_type",
+  "cutoff_minutes",
+  "utmb_index_category",
+  "max_participants",
+  "spots_remaining",
+  "min_age",
+  "coords_precision",
+  "timing_provider",
+  "bib_pickup_info",
+  "mandatory_gear_summary",
+  "refund_transfer_policy",
+  "has_shuttle",
+  "includes_tshirt",
+  "includes_medal",
+  "read",
+  "enrollments",
+  "data_fields",
+  "data_until",
+  "more",
+  "memory_kib",
+  "passes",
+  "lanes",
+  "credential_id",
+  "kdf",
+]
+min_confidence = 60
+
+[tool.deptry]
+known_first_party = ["skadi", "tests"]
+extend_exclude = ["alembic/versions"]
+
+# uvicorn runs from the image command and psycopg is the SQLAlchemy driver named in the URL.
+[tool.deptry.per_rule_ignores]
+DEP002 = ["uvicorn", "psycopg"]
+
+# Mutation testing (PY-TEST-005) runs weekly in .github/workflows/mutation-python.yml. The
+# database tests share one Postgres, so the run stays on one child.
+[tool.mutmut]
+source_paths = ["src/skadi"]
+also_copy = ["alembic", "alembic.ini", "src", "scripts", "../protocol"]
+pytest_add_cli_args = ["-o", "addopts=", "-p", "no:cacheprovider", "-p", "no:xdist"]

@@ -1,6 +1,8 @@
-# containerdevops 6.17.1. uses: and scripts_ref are that tag's commit (CI-034).
-# Lint, build, scan, and Compose smoke run on pull requests; publish runs on
-# release or manual workflow_dispatch.
+# containerdevops 6.26.0. uses: and scripts_ref are that tag's commit (CI-034).
+# Lint, build, scan, and Compose smoke run on pull requests. Publish runs when release.yml calls
+# this workflow for a tag, so one run signs the image and writes the digests into the release,
+# or on a manual workflow_dispatch. A release that GITHUB_TOKEN creates never fires
+# `release: published`, so that trigger is not used.
 
 name: images
 
@@ -8,8 +10,7 @@ on:
   pull_request:
   push:
     branches: [main]
-  release:
-    types: [published]
+  workflow_call:
   workflow_dispatch:
     inputs:
       publish:
@@ -18,68 +19,78 @@ on:
         default: false
 
 concurrency:
-  group: images-${{ github.ref }}
+  group: images-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions: {}
 
 jobs:
+  # Dependabot gets no secrets, so the image jobs skip its pull request (CMN-IMGGUARD-001).
+  image-guard:
+    permissions:
+      pull-requests: read
+    uses: pirlruc/commondevops/.github/workflows/common-image-guard.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
+    with:
+      image_paths: |
+        api/
+        api/Dockerfile
+
   api-lint:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       packages: read
       security-events: write
-    uses: pirlruc/containerdevops/.github/workflows/container-lint.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    uses: pirlruc/containerdevops/.github/workflows/container-lint.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
     with:
       working_directory: api
       dockerfile: Dockerfile
-      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
       blocking: true
       run_infra_lint: false
       run_secrets_scan: false
 
   api-build:
     needs: api-lint
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ !cancelled() && needs.api-lint.result == 'success' }}
     permissions:
       contents: read
       packages: write
-    uses: pirlruc/containerdevops/.github/workflows/container-build.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    uses: pirlruc/containerdevops/.github/workflows/container-build.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
     with:
       context: api
       dockerfile: api/Dockerfile
       image_name: skadi-api:ci
       artifact_name: api-image
       structure_test_config: ""
-      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
       blocking: true
 
   api-scan:
     needs: api-build
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ !cancelled() && needs.api-build.result == 'success' }}
     permissions:
       actions: read
       contents: read
       packages: read
       security-events: write
-    uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    uses: pirlruc/containerdevops/.github/workflows/container-scan.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
     with:
       image: ${{ format('ghcr.io/{0}/{1}@{2}', github.repository_owner, needs.api-build.outputs.handoff_package, needs.api-build.outputs.digest) }}
       results_artifact: api-scan
       sarif_category: trivy-api
-      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
       blocking: true
 
   api-publish:
-    if: github.event_name == 'release' || github.event.inputs.publish == 'true'
+    if: ${{ !cancelled() && needs.api-scan.result == 'success' && (github.ref_type == 'tag' || github.event.inputs.publish == 'true') }}
     needs: api-scan
     permissions:
       attestations: write
       contents: read
       id-token: write
       packages: write
-    uses: pirlruc/containerdevops/.github/workflows/container-publish.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    uses: pirlruc/containerdevops/.github/workflows/container-publish.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
     with:
       context: api
       dockerfile: api/Dockerfile
@@ -88,17 +99,28 @@ jobs:
       tag_latest: true
       verify_command: /usr/local/bin/python --version
       structure_test_config: ""
-      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
       blocking: true
 
   compose-smoke:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-    uses: pirlruc/containerdevops/.github/workflows/container-compose-smoke.yml@0932e93c135aff3a2fc90c358cd45a8cdbc13f4a # 6.17.1
+    uses: pirlruc/containerdevops/.github/workflows/container-compose-smoke.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
     with:
       compose_files: docker-compose.yml docker-compose.smoke.yml
       env_files: .env.example
       project_name: skadi-smoke
-      scripts_ref: 0932e93c135aff3a2fc90c358cd45a8cdbc13f4a
+      # The API sends these on every reply (skadi.errors). The web app has its own checks.
+      http_checks: |
+        http://127.0.0.1:8010/api/v1/health | 200 | Cache-Control: no-store | Content-Security-Policy: default-src 'none' | Referrer-Policy: no-referrer | X-Content-Type-Options: nosniff
+      scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
       blocking: true
+
+  required:
+    if: always()
+    needs: [image-guard, api-lint, api-build, api-scan, api-publish, compose-smoke]
+    permissions: {}
+    uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
+    with:
+      results: ${{ toJSON(needs) }}

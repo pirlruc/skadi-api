@@ -2,11 +2,11 @@
 
 from pydantic import TypeAdapter
 
+from kit import Town
+from people import Json, Person
+from season import race_of_two
 from skadi.notices.routes import NoticePage
 from skadi.results.entry import ResultView
-from tests.kit import Town
-from tests.people import Json, Person
-from tests.season import race_of_two
 
 RESULTS = TypeAdapter(list[ResultView])
 RUN: Json = {"distance_km": 12.0, "seconds": 4200, "overall_rank": 31, "finishers": 400}

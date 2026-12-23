@@ -5,11 +5,11 @@ from datetime import timedelta
 
 from cryptography.hazmat.primitives.asymmetric import ec
 
+from kit import START, Town
+from people import Json
+from season import choose, join, rows
 from skadi.season.views import EnrollmentView
-from tests.kit import START, Town
-from tests.people import Json
-from tests.season import choose, join, rows
-from tests.vaults import Device
+from vaults import Device
 
 
 @dataclass

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Vendored from pirlruc/methodologies@1.17.0 common/scripts/lint-doc-links.py
+# Vendored from pirlruc/methodologies@1.19.0 common/scripts/lint-doc-links.py
 """Validate relative markdown and Cursor-rule links under the repository root.
 
 Root resolution (first match wins): ``--root``, ``CONSUMING_REPO_ROOT``,
@@ -19,7 +19,18 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-SKIP_DIR_NAMES = {".git", "node_modules", "vendor"}
+# Installed or generated trees. A name that can hold authored files, such as
+# build, is not listed.
+SKIP_DIR_NAMES = {
+    ".git",
+    ".pytest_cache",
+    ".terraform",
+    ".venv",
+    "__pycache__",
+    "node_modules",
+    "vendor",
+    "venv",
+}
 DOC_GLOBS = ("*.md", "*.mdc")
 FENCE_OPEN = re.compile(r"^(`{3,}|~{3,})")
 ABS_PREFIXES = ("http://", "https://", "mailto:", "tel:", "#")
@@ -96,7 +107,7 @@ def resolve_root(cli_root: Path | None) -> Path:
 
 
 def is_skipped(path: Path, root: Path) -> bool:
-    """Return True when ``path`` sits under a skipped or nested-git directory."""
+    """Return True under a skipped directory, a nested git tree, or a virtual environment."""
     try:
         rel = path.relative_to(root)
     except ValueError:
@@ -105,7 +116,7 @@ def is_skipped(path: Path, root: Path) -> bool:
         return True
     current = path.parent
     while current != root and current != current.parent:
-        if (current / ".git").exists():
+        if (current / ".git").exists() or (current / "pyvenv.cfg").is_file():
             return True
         current = current.parent
     return False

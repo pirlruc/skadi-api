@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 import httpx
 
-from skadi.settings import Settings
+from skadi.config import Settings
 
 _MAX_BYTES = 8 * 1024 * 1024
 

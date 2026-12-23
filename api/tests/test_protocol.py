@@ -8,8 +8,8 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 from pydantic import BaseModel
 
-from tests import reference as ref
-from tests import vectors
+import reference as ref
+import vectors
 
 
 class _Sealed(BaseModel):

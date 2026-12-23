@@ -3,10 +3,10 @@
 import pytest
 from pydantic import SecretStr
 
+from kit import Town
+from skadi.config import Settings
 from skadi.jobs.queue import enqueue
 from skadi.mail import Mail, smtp_sender, to_message
-from skadi.settings import Settings
-from tests.kit import Town
 
 
 def test_mail_about_a_deleted_row_is_dropped(town: Town) -> None:

@@ -1,4 +1,4 @@
-# pydevops python-quality. Pin is the peeled commit of annotated tag 3.11.4
+# pydevops python-quality. Pin is the peeled commit of annotated tag 4.0.3
 # (CI-018 / CI-034): uses: and devops_ref are the same SHA.
 
 name: ci
@@ -20,10 +20,10 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-      actions: write
+      actions: read
       packages: read
       pull-requests: write
-    uses: pirlruc/pydevops/.github/workflows/python-quality.yml@7fa606a1fea58cd82dd221a0befe37925bac22a5 # 3.11.4
+    uses: pirlruc/pydevops/.github/workflows/python-quality.yml@499468c52870020bba598a0d1a389c2bc720f45e # 4.0.3
     with:
       strictness_level: High
       docstring_format: Google
@@ -34,7 +34,11 @@ jobs:
       working_directory: api
       python_version: "3.13"
       devops_repository: pirlruc/pydevops
-      devops_ref: 7fa606a1fea58cd82dd221a0befe37925bac22a5 # 3.11.4
-      license_deny_list: '["AGPL-3.0", "SSPL-1.0", "BUSL-1.1", "Commons-Clause", "CC-BY-NC"]'
+      devops_ref: 499468c52870020bba598a0d1a389c2bc720f45e # 4.0.3
+      # SC-LIC-005: the org list plus the licenses that cannot join a GPL-3.0-only work.
+      # Substring match, case-insensitive: "GPL-2.0-only" also names "LGPL-2.0-only".
+      license_deny_list: '["AGPL-3.0", "SSPL-1.0", "BUSL-1.1", "Commons-Clause", "CC-BY-NC", "GPL-2.0-only", "CDDL-1.0", "CDDL-1.1", "EPL-1.0", "MPL-1.1", "BSD-4-Clause", "CPL-1.0"]'
       test_compose_file: docker-compose.test.yml
       test_compose_services: postgres
+      vulture_deptry_gate: true
+      hypothesis_profile: ci

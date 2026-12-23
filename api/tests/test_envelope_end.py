@@ -1,9 +1,9 @@
 """When an envelope is deleted."""
 
+from people import Json
+from scene import Scene
+from season import join
 from skadi.season.views import EnrollmentView
-from tests.people import Json
-from tests.scene import Scene
-from tests.season import join
 
 
 def test_an_athlete_revokes(scene: Scene) -> None:

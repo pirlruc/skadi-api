@@ -5,9 +5,9 @@ from uuid import UUID
 
 from sqlalchemy import select
 
+from calendar_kit import make_facts
+from kit import START, Town
 from skadi.catalog.models import Race, RaceChange
-from tests.calendar import make_facts
-from tests.kit import START, Town
 
 
 def _race(town: Town, source_id: UUID) -> Race:

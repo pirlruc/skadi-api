@@ -5,7 +5,7 @@ import hmac
 import secrets
 from uuid import UUID
 
-from skadi.settings import Settings
+from skadi.config import Settings
 
 
 def new_token() -> str:

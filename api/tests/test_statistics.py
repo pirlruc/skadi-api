@@ -5,13 +5,13 @@ from uuid import UUID
 
 import pytest
 
+from calendar_kit import make_facts
+from kit import Town
+from people import Json
+from season import choose, join
 from skadi.results.statistics import Performance, bests, standard_distance, totals
 from skadi.results.statistics_routes import Statistics
 from skadi.season.views import EnrollmentView
-from tests.calendar import make_facts
-from tests.kit import Town
-from tests.people import Json
-from tests.season import choose, join
 
 _ANA, _RUI = UUID(int=1), UUID(int=2)
 

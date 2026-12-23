@@ -9,15 +9,15 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pydantic import TypeAdapter
 
+import reference as ref
+from kit import Town
+from people import Json, Person
 from skadi.season.views import EnrollmentView
 from skadi.vault.documents import EnvelopeBody, Sealed
 from skadi.vault.envelope_routes import SharedView
 from skadi.vault.key_routes import KeyView
 from skadi.vault.own_routes import VaultView
 from skadi.vault.question_routes import QuestionView
-from tests import reference as ref
-from tests.kit import Town
-from tests.people import Json, Person
 
 ENVELOPES = TypeAdapter(list[EnvelopeBody])
 SHARED = TypeAdapter(list[SharedView])

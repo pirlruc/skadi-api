@@ -3,11 +3,11 @@
 import pytest
 from pydantic import TypeAdapter
 
+from calendar_kit import make_facts
+from kit import START, Town
+from people import Person
 from skadi.history.lines import PastRaceView
 from skadi.history.matching import Series, certain, suggest
-from tests.calendar import make_facts
-from tests.kit import START, Town
-from tests.people import Person
 
 TABLE = TypeAdapter(list[PastRaceView])
 KNOWN = [

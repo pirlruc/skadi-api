@@ -8,8 +8,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from skadi.auth.models import AuthSession, RefreshToken, User
+from skadi.config import Settings
 from skadi.deps import Context
-from skadi.settings import Settings
 from skadi.tokens import digest, new_token
 
 type Client = Literal["web", "mobile"]

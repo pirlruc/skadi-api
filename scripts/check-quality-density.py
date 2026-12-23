@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the radon, mypy, and pylint reports with the High tier of pydevops 3.11.4.
+"""Compare the radon, mypy, and pylint reports with the High tier of pydevops 4.0.3.
 
 Run it from the Python project. The first argument is the directory with the reports.
 """

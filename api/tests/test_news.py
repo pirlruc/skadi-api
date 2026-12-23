@@ -3,11 +3,11 @@
 from datetime import timedelta
 from uuid import UUID
 
+from calendar_kit import make_facts, make_window
+from kit import START, Town
+from people import Person
+from season import choose, join
 from skadi.notices.routes import NoticePage
-from tests.calendar import make_facts, make_window
-from tests.kit import START, Town
-from tests.people import Person
-from tests.season import choose, join
 
 
 def _kinds(person: Person) -> list[str]:

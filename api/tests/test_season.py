@@ -2,12 +2,12 @@
 
 from uuid import uuid4
 
+from custom import custom
+from kit import Town
+from people import Json
+from season import calendar, choose, join
 from skadi.catalog.views import RaceView
 from skadi.season.views import SeasonRace
-from tests.custom import custom
-from tests.kit import Town
-from tests.people import Json
-from tests.season import calendar, choose, join
 
 
 def test_a_chosen_race_is_in_the_calendar(town: Town) -> None:

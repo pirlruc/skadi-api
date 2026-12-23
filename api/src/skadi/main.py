@@ -3,8 +3,8 @@
 from fastapi import FastAPI
 
 from skadi.app import create_app
+from skadi.config import load_settings, validate_settings
 from skadi.logging import configure_logging
-from skadi.settings import load_settings, validate_settings
 
 
 def build() -> FastAPI:

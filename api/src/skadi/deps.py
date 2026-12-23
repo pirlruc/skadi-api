@@ -9,10 +9,10 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from skadi.catalog.client import Fetch, http_fetch
+from skadi.config import Settings
 from skadi.db import Sessions, make_engine, make_sessions
 from skadi.mail import Sender, smtp_sender
 from skadi.notices.push import Push, http_push
-from skadi.settings import Settings
 
 
 def utc_now() -> datetime:

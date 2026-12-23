@@ -4,12 +4,12 @@ from uuid import uuid4
 
 from pydantic import TypeAdapter
 
+from calendar_kit import make_facts
+from custom import cards
+from kit import START, Town
 from skadi.catalog.routes import ChangeView
 from skadi.catalog.source import Elevation
 from skadi.catalog.views import RaceView
-from tests.calendar import make_facts
-from tests.custom import cards
-from tests.kit import START, Town
 
 NEWS = TypeAdapter(list[ChangeView])
 

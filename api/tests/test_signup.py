@@ -2,11 +2,11 @@
 
 from datetime import timedelta
 
+from custom import custom
+from kit import START, Town
+from season import choose
 from skadi.catalog.views import RaceView
 from skadi.season.views import SeasonRace
-from tests.custom import custom
-from tests.kit import START, Town
-from tests.season import choose
 
 
 def test_signing_up_has_limits(town: Town) -> None:

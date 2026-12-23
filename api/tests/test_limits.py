@@ -2,9 +2,9 @@
 
 from fastapi import Request
 
+from kit import Town
+from people import Json
 from skadi.auth.throttle import client_ip
-from tests.kit import Town
-from tests.people import Json
 
 
 def test_guessing_is_limited(town: Town) -> None:

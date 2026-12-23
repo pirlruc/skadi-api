@@ -5,11 +5,11 @@ import threading
 import pytest
 from sqlalchemy import select, update
 
+from kit import Town
 from skadi.deps import Context
 from skadi.jobs import worker
 from skadi.jobs.models import Job
 from skadi.jobs.queue import enqueue
-from tests.kit import Town
 
 
 def test_the_loop_survives_and_stops(town: Town, monkeypatch: pytest.MonkeyPatch) -> None:

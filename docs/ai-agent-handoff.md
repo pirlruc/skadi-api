@@ -23,7 +23,24 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 `sh scripts/check-ci-local.sh` runs every gate. Only its last line, `check-ci-local passed`, means
 success. The test database is on port 54331 (`api/docker-compose.test.yml`).
 
-Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `pydevops` 3.11.4.
+Pinned reusable workflows: `commondevops` v6.31.0, `containerdevops` 6.26.0, `pydevops` 4.0.3.
+
+Jobs and where they run:
+
+- `ci.yml`: `python-quality` with `vulture_deptry_gate` and `hypothesis_profile: ci`.
+- `ops.yml`: docs, `common-policy`, `common-migration`, pins, scaffold, threshold drift, suppressions.
+  The migration job upgrades a database seeded with rows from the last tag, then replays the new
+  migrations down and up. Its steps are `scripts/migration-step.sh`; the rows come from
+  `api/scripts/migration_rows.py`, which reads the schema, so a new table needs no change.
+- `images.yml`: lint, build, scan, Compose smoke with header checks, `common-image-guard`, and `required`.
+  `release.yml` calls it on a tag, so one run publishes and signs the image and writes the digests
+  into the release. The `release: published` trigger is not used.
+- `release.yml`: `common-version-preflight` first (`pyproject.toml`, `__init__.py`, `openapi.json`,
+  and the changelog heading must equal the tag). Change the version in all four.
+- `mutation-python.yml`: weekly, one job per package, floor from the guardrails profile.
+
+The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, and prints
+`skipped: <job> (reason)` for each job that only GitHub can run.
 
 ## Conventions
 
@@ -45,8 +62,6 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
 
 - The hosted typecheck, radon, and pylint runs include the tests, so a long test module can fail the
   maintainability gate. Split tests by subject.
-- CI runs Gitleaks from `api/`, and Gitleaks reads its settings only from that folder. So
-  `api/.gitleaks.toml` is a link to the file in the root.
 - Every service in Compose needs a health check. The hosted Compose version refuses to wait for one
   without it, while 5.8 accepts it.
 - BuildKit of Docker 28, which CI uses, gives a folder made by `COPY --chmod` the mode 0755. So the
@@ -58,12 +73,17 @@ Pinned reusable workflows: `commondevops` v6.20.1, `containerdevops` 6.17.1, `py
   other values when one runs on the same computer.
 - Compose takes the web app from its released image. To test an unreleased one, build it and set
   `SKADI_WEB_IMAGE`.
-- The hosted OpenAPI comparison runs `openapi-diff.sh` and `fetch-verified.sh` from `scripts/`. They are
-  copies from `commondevops`, and the local gate compares them with the pin.
-- Mutation tests have no hosted workflow here yet.
+- The OpenAPI comparison and the migration check run from the pinned `commondevops`. The local gate
+  fetches that commit into `.cache/commondevops`.
+- dockle reads a module named `settings.py` as a credential file, so the settings module is `skadi/config.py`. Do not
+  add `dockle_accept_files`.
+- The mutation run has about 5,500 mutants, and a survivor runs every test that reaches it
+  (about 50 s). Run one package by hand: `cd api && uv run mutmut run 'skadi.tokens.*'`. A first
+  hosted run shows whether 240 minutes per package is enough.
+- The local gate runs the tools of `api/uv.lock`; CI runs the ci-python image, whose versions can differ.
 
 ## Recent history
 
 - Wave 1 started on 2026-12-19 and ends with 1.0.0.
 
-*Last updated: 2026-12-20.*
+*Last updated: 2026-12-23.*

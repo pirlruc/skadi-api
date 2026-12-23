@@ -2,8 +2,8 @@
 
 from pydantic import TypeAdapter
 
+from people import Json, Person
 from skadi.catalog.views import RaceCard
-from tests.people import Json, Person
 
 CARDS = TypeAdapter(list[RaceCard])
 

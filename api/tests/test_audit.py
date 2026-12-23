@@ -2,9 +2,9 @@
 
 import hashlib
 
-from tests.log import check, read_log
-from tests.people import Json
-from tests.scene import Scene
+from log import check, read_log
+from people import Json
+from scene import Scene
 
 
 def test_every_access_is_written_down(scene: Scene) -> None:

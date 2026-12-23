@@ -16,7 +16,7 @@ paths:
 # Release and publish (REL-*)
 
 Cite Guardrail IDs from
-[`docs/guardrails/release/`](https://github.com/pirlruc/guardrails/tree/1.21.0/release).
+[`docs/guardrails/release/`](https://github.com/pirlruc/guardrails/tree/1.23.0/release).
 Conventional Commits (see [conventional-commits.mdc](../../.cursor/rules/conventional-commits.mdc)) govern commit **input**;
 this rule governs release **output**. Do not bake cadence numbers into this file.
 

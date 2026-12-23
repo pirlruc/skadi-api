@@ -1,9 +1,9 @@
 """Accounts: registration, mail links, passwords, and deletion."""
 
+from kit import Town
+from people import PHRASE, Json
 from skadi.auth.schemas import Me
-from tests.kit import Town
-from tests.people import PHRASE, Json
-from tests.test_passwords import NEW
+from test_passwords import NEW
 
 
 def _registration(email: str, alias: str = "Ana") -> Json:

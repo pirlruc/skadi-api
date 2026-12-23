@@ -7,13 +7,13 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import Engine
 
+from kit import Town
 from skadi import __version__, main
 from skadi.app import create_app
+from skadi.config import Settings, validate_settings
 from skadi.errors import Problem
 from skadi.health import Health
 from skadi.logging import REDACTED, configure_logging, log
-from skadi.settings import Settings, validate_settings
-from tests.kit import Town
 
 
 def test_health_and_headers(town: Town) -> None:

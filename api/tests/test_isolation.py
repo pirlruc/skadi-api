@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from tests.kit import Town
+from kit import Town
 
 _PUBLIC = {
     *("/health", "/ready", "/invitations/preview", "/invitations/register"),
