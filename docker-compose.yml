@@ -9,7 +9,8 @@ x-api: &api
     PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:5183}
     COOKIE_SECURE: ${COOKIE_SECURE:-true}
     SCRAPER_API_BASE_URL: ${SCRAPER_API_BASE_URL:?set SCRAPER_API_BASE_URL}
-    TRUSTED_PROXIES: ${TRUSTED_PROXIES:-1}
+    # The web app, at the fixed address below. Add the network of an HTTPS proxy in front of it.
+    TRUSTED_PROXY_NETWORKS: ${TRUSTED_PROXY_NETWORKS:-172.29.58.10/32}
     REGISTRATION_OPEN: ${REGISTRATION_OPEN:-true}
     SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST}
     SMTP_PORT: ${SMTP_PORT:-587}
@@ -78,6 +79,9 @@ services:
   # Serves the app and passes /api/ to the API. Put an HTTPS proxy in front of this port.
   web:
     image: ${SKADI_WEB_IMAGE:-ghcr.io/pirlruc/skadi-web:1.0.0}
+    networks:
+      default:
+        ipv4_address: 172.29.58.10
     ports:
       - "127.0.0.1:${WEB_PORT:-5183}:8080"
     depends_on:
@@ -109,6 +113,13 @@ services:
     security_opt: ["no-new-privileges:true"]
     mem_limit: 128m
     restart: unless-stopped
+
+networks:
+  # A fixed subnet, so the API can name the one address that may write X-Forwarded-For.
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.58.0/24
 
 volumes:
   skadi_pg:

@@ -1,7 +1,6 @@
 """A time without a zone is refused with 422, never a server error."""
 
 from custom import custom
-from people import Json
 from scene import Scene
 
 NAIVE = "2027-02-01T10:00:00"
@@ -25,13 +24,13 @@ def test_notices_refuse_a_moment_without_a_zone(scene: Scene) -> None:
 
 def test_a_custom_race_refuses_times_without_a_zone(scene: Scene) -> None:
     """Both the phases and the start of a distance."""
-    phase: Json = {
+    phase = {
         "phase_name": "Única",
         "opens_at": NAIVE,
         "closes_at": "2027-05-01T00:00:00Z",
         "price_eur": "7.50",
     }
-    distance: Json = {"name": "Corrida", "distance_km": "10", "start_datetime": NAIVE}
+    distance = {"name": "Corrida", "distance_km": "10", "start_datetime": NAIVE}
     admin = scene.admin.person
     admin.call("POST", f"{scene.team}/races", custom(phases=[phase]), 422)
     admin.call("POST", f"{scene.team}/races", custom(distances=[distance]), 422)
