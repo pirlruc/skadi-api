@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     trusted_proxy_networks: Annotated[list[IPvAnyNetwork], NoDecode] = Field(default_factory=list)
     # Deprecated: a number of proxies, which stands for the private networks. Use the list.
     trusted_proxies: Annotated[int, Field(ge=0, le=5)] = 0
+    # How many password hashes may run at once. Each one takes 64 MiB. Without a value, a quarter of
+    # the memory of the container, at most one per processor.
+    password_hash_slots: Annotated[int, Field(ge=1, le=16)] | None = None
+    # How long a request waits for a slot before it gets 503.
+    password_hash_wait_seconds: Annotated[float, Field(gt=0, le=30)] = 2.0
 
     @field_validator("trusted_proxy_networks", mode="before")
     @classmethod

@@ -26,12 +26,13 @@ class Problem(BaseModel):
 class ApiError(Exception):
     """A refusal that the API reports with a stable code."""
 
-    def __init__(self, status: int, code: str, title: str) -> None:
+    def __init__(self, status: int, code: str, title: str, retry_after: int | None = None) -> None:
         """Keep what the reply needs."""
         super().__init__(code)
         self.status = status
         self.code = code
         self.title = title
+        self.retry_after = retry_after
 
 
 def not_found() -> ApiError:
@@ -39,15 +40,18 @@ def not_found() -> ApiError:
     return ApiError(404, "not_found", "Não encontrado.")
 
 
-def problem(status: int, code: str, title: str) -> JSONResponse:
+def problem(status: int, code: str, title: str, retry_after: int | None = None) -> JSONResponse:
     """Build a problem response."""
     body = Problem(title=title, status=status, code=code)
-    return JSONResponse(body.model_dump(), status, media_type="application/problem+json")
+    headers = {"retry-after": str(retry_after)} if retry_after else None
+    return JSONResponse(
+        body.model_dump(), status, headers=headers, media_type="application/problem+json"
+    )
 
 
 def on_api_error(_request: Request, error: ApiError) -> JSONResponse:
     """Report a refusal."""
-    return problem(error.status, error.code, error.title)
+    return problem(error.status, error.code, error.title, error.retry_after)
 
 
 def on_invalid_body(_request: Request, _error: RequestValidationError) -> JSONResponse:

@@ -1,22 +1,83 @@
 """Password hashes of accounts. The vault passphrase never reaches this service."""
 
+import os
+from pathlib import Path
+from threading import BoundedSemaphore
+
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
-_HASHER = PasswordHasher()
+from skadi.config import Settings
+from skadi.errors import ApiError
+
+# The parameters are written out, so a new release of the library cannot change them.
+_MEMORY_KIB = 65536
+_HASHER = PasswordHasher(time_cost=3, memory_cost=_MEMORY_KIB, parallelism=4)
 # Checked when an account does not exist, so both cases take the same time.
-_NOBODY = _HASHER.hash("nobody")
+NOBODY = _HASHER.hash("nobody")
+_PER_HASH = _MEMORY_KIB * 1024
+_MOST = 16
+_CGROUP_MEMORY = Path("/sys/fs/cgroup/memory.max")
+
+
+def default_slots(memory_max: int | None, cpus: int) -> int:
+    """Return how many hashes run at once: a quarter of the memory, at most one per processor."""
+    by_memory = memory_max // 4 // _PER_HASH if memory_max else cpus
+    return max(1, min(by_memory, cpus, _MOST))
+
+
+def _memory_limit() -> int | None:
+    """Read the memory limit of the container, if it has one."""
+    try:
+        return int(_CGROUP_MEMORY.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return None
+
+
+class Pool:
+    """The slots that bound the memory of hashing in this process."""
+
+    def __init__(self) -> None:
+        """Start with the slots that the machine allows."""
+        self.wait = 2.0
+        self.slots = BoundedSemaphore(default_slots(_memory_limit(), os.cpu_count() or 1))
+
+    def reset(self, count: int, wait: float) -> None:
+        """Replace the slots, for a new configuration."""
+        self.wait, self.slots = wait, BoundedSemaphore(count)
+
+    def configure(self, settings: Settings) -> None:
+        """Take the count and the wait from the settings."""
+        count = settings.password_hash_slots or default_slots(_memory_limit(), os.cpu_count() or 1)
+        self.reset(count, settings.password_hash_wait_seconds)
+
+    def hold(self) -> None:
+        """Take a slot, or refuse with 503 when none is free in time."""
+        if not self.slots.acquire(timeout=self.wait):
+            raise ApiError(
+                503, "busy", "O serviço está ocupado. Tenta daqui a pouco.", retry_after=5
+            )
+
+
+POOL = Pool()
 
 
 def hash_password(password: str) -> str:
     """Hash a password with Argon2id."""
-    return _HASHER.hash(password)
+    POOL.hold()
+    try:
+        return _HASHER.hash(password)
+    finally:
+        POOL.slots.release()
 
 
 def password_matches(stored: str | None, password: str) -> bool:
     """Compare a password with a stored hash, which may be missing."""
+    POOL.hold()
     try:
-        _HASHER.verify(stored or _NOBODY, password)
+        _HASHER.verify(stored or NOBODY, password)
     except (VerificationError, InvalidHashError):
         return False
+    finally:
+        POOL.slots.release()
     return stored is not None

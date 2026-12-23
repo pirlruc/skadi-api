@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
 from skadi import __version__, health
-from skadi.auth import me_routes, password_routes
+from skadi.auth import me_routes, password_routes, passwords
 from skadi.auth import routes as auth
 from skadi.catalog import routes as races
 from skadi.config import Settings
@@ -73,6 +73,7 @@ def create_app(settings: Settings, context: Context | None = None) -> FastAPI:
         redoc_url=None,
     )
     shared = context or make_context(settings)
+    passwords.POOL.configure(settings)
     app.dependency_overrides[get_context] = lambda: shared
     app.add_middleware(SecurityHeaders)
     app.exception_handler(ApiError)(on_api_error)
