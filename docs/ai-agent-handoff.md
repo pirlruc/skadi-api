@@ -66,7 +66,7 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
 - A list that can grow takes `Paging` from `skadi/paging.py`: `limit` 1 to 500 and an opaque `cursor`.
 - Test helpers are top-level modules (`from kit import ...`), never named like a stdlib or installed
   module. `tests/` is not a package.
-- Never add `# noqa`, `# pylint: disable`, or `type: ignore`. Reshape the code (a `BeforeValidator`
+- Never add an inline suppression comment for ruff, pylint, or mypy. Reshape the code (a `BeforeValidator`
   function instead of a decorated method, for example, keeps vulture quiet).
 - Generate a migration in `api/` with `alembic revision --autogenerate --rev-id 000N`.
 - Code that decrypts lives only in `api/tests/reference.py`. Never add it to the service.
