@@ -12,6 +12,8 @@ IMAGE=skadi-api:local
 REPORTS="$ROOT/.cache/reports"
 TOOL="$ROOT/.cache/commondevops/scripts"
 CONTAINER="$ROOT/.cache/containerdevops"
+PYDEVOPS="$ROOT/.cache/pydevops"
+PYDEVOPS_PIN=499468c52870020bba598a0d1a389c2bc720f45e # pydevops 4.0.3, as ci.yml pins it
 CONTAINER_PIN=3c61eb4aecb95e65638d79f125a109e4bfba20b9 # containerdevops 6.26.0, as images.yml pins it
 IMAGE_MB="$(python3 scripts/read-threshold.py docs/guardrails/docker/profile.thresholds.yml image_max_size_mb)"
 MAX_BYTES=$((IMAGE_MB * 1024 * 1024))
@@ -83,6 +85,16 @@ if [ "$(git -C "$CONTAINER" rev-parse HEAD 2>/dev/null || true)" != "$CONTAINER_
 fi
 grep -q "container-lint.yml@${CONTAINER_PIN}" .github/workflows/images.yml
 
+echo "==> pydevops at the pin of ci.yml"
+if [ "$(git -C "$PYDEVOPS" rev-parse HEAD 2>/dev/null || true)" != "$PYDEVOPS_PIN" ]; then
+	rm -rf "$PYDEVOPS"
+	mkdir -p "$PYDEVOPS"
+	git -C "$PYDEVOPS" init -q
+	git -C "$PYDEVOPS" fetch -q --depth 1 https://github.com/pirlruc/pydevops.git "$PYDEVOPS_PIN"
+	git -C "$PYDEVOPS" checkout -q --detach FETCH_HEAD
+fi
+grep -q "python-quality.yml@${PYDEVOPS_PIN}" .github/workflows/ci.yml
+
 echo "==> suppressions"
 python3 scripts/check_suppressions.py --base origin/main
 ran suppressions
@@ -123,8 +135,10 @@ mkdir -p "$REPORTS"
 	# Same tree CI typechecks. pydevops 4.0.3 High mypy_any_per_kloc_lt is 1.0, with strict mypy.
 	uv run mypy . --exclude '(\.devops|\.venv|docs/guardrails)' --any-exprs-report "$REPORTS/mypy"
 	uv run pylint ./src ./alembic ./scripts
-	# CI replaces the configured ignore-paths, so its issue density also counts tests.
-	uv run pylint . --ignore=.venv,.devops,docs --ignore-paths='\.devops' \
+	# CI replaces the configured ignore-paths, so its issue density also counts tests. As
+	# ci_run_quality.sh does, tests and src go on PYTHONPATH, so a helper named like a stdlib module
+	# shows up here and not only in CI.
+	PYTHONPATH=tests:src uv run pylint . --ignore=.venv,.devops,docs --ignore-paths='\.devops' \
 		--output-format=json --exit-zero >"$REPORTS/pylint.json"
 	uv run interrogate src
 	uv run pydoclint .
@@ -136,7 +150,7 @@ mkdir -p "$REPORTS"
 	uv run vulture . --exclude ".devops,.venv,.github,build,dist"
 	uv run deptry .
 	# hypothesis_profile: ci (PY-TEST-004) has to be registered with derandomize=True.
-	uv run python -c "import tests.conftest; from hypothesis import settings; assert settings.get_profile('ci').derandomize"
+	PYTHONPATH=. uv run python "$PYDEVOPS/scripts/hypothesis_profile_check.py" ci tests
 	uv run python scripts/export_openapi.py --check
 	uv run pytest -q --hypothesis-profile ci
 )

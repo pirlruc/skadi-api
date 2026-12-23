@@ -11,7 +11,7 @@ from skadi.auth.caller import Caller
 from skadi.deps import App, Db
 from skadi.errors import not_found
 from skadi.season.models import Enrollment, TeamRace
-from skadi.vault.audit import Event, record
+from skadi.vault.audit import Event, lock_athlete, record
 from skadi.vault.models import DataRequest
 
 router = APIRouter(prefix="/api/v1/me/questions", tags=["vault"])
@@ -54,9 +54,13 @@ def questions(caller: Caller, app: App, db: Db) -> list[QuestionView]:
 @router.delete("/{question_id}", status_code=204)
 def refuse(question_id: UUID, caller: Caller, app: App, db: Db) -> None:
     """Say no to a question."""
-    request = db.get(DataRequest, question_id, with_for_update=True)
+    request = db.get(DataRequest, question_id)
     row = db.get(Enrollment, request.enrollment_id) if request else None
     if request is None or row is None or row.user_id != caller.user.id:
+        raise not_found()
+    lock_athlete(db, row.user_id)
+    request = db.get(DataRequest, question_id, with_for_update=True, populate_existing=True)
+    if request is None:
         raise not_found()
     entry = db.get_one(TeamRace, row.team_race_id)
     event = Event(
