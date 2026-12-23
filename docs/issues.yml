@@ -230,7 +230,7 @@ milestones:
       # Opened by the ops audit on GitHub before this manifest owned them. The ids and titles are
       # the ones of the open issues, so a sync adopts them instead of opening a second set.
       - id: SKA-OPS-001
-        status: open
+        status: done
         title: Test the migrations with data and run the contract check from its pin
         overview:
           problem: >-
@@ -260,7 +260,7 @@ milestones:
         guardrail_refs: [CI-034, CI-035, CI-008]
         tasks:
           - id: SKA-OPS-001-T1
-            status: open
+            status: done
             title: Add the migration job, move the pin, and delete the copy
             instructions:
               files:
@@ -273,7 +273,7 @@ milestones:
             guardrail_refs: [CI-034, CI-035, CI-008]
 
       - id: SKA-POLICY-001
-        status: open
+        status: done
         title: Call the shared policy workflow instead of the copied jobs
         overview:
           problem: >-
@@ -294,7 +294,7 @@ milestones:
         guardrail_refs: [CI-018, CI-025, CI-058]
         tasks:
           - id: SKA-POLICY-001-T1
-            status: open
+            status: done
             title: Replace the two jobs
             instructions:
               files:
@@ -303,7 +303,7 @@ milestones:
               - The ops workflow is green on the pull request
 
       - id: PYDEVOPS-001
-        status: open
+        status: done
         title: Call the pydevops 3.15.0 reusables
         overview:
           problem: >-
@@ -332,7 +332,7 @@ milestones:
         guardrail_refs: [CI-025, CI-058, CI-067, PY-TEST-002, PY-TEST-005]
         tasks:
           - id: PYDEVOPS-001-T1
-            status: open
+            status: done
             title: Re-pin the pydevops calls to 3.15.0
             instructions:
               files:
@@ -342,7 +342,7 @@ milestones:
               - The quality job is green on the pull request
             guardrail_refs: [CI-025, CI-058]
           - id: PYDEVOPS-001-T2
-            status: open
+            status: done
             title: Turn on the new gates that apply
             instructions:
               files:
