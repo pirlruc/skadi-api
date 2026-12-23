@@ -1,10 +1,9 @@
 """Documents of `protocol/schemas`. The server checks their shape and cannot read them."""
 
-from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from skadi.fields import Body
 
@@ -51,7 +50,7 @@ class EnvelopeBody(Body):
     distance_id: UUID
     athlete_id: UUID
     fields: FieldNames
-    expires_at: datetime
+    expires_at: AwareDatetime
     sealed: Sealed
 
 

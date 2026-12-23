@@ -1,11 +1,11 @@
 """The body of a race that a team adds itself."""
 
-from datetime import date, datetime, time
+from datetime import date, time
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from skadi.fields import Body, Latitude, Line, Longitude
 
@@ -23,7 +23,7 @@ class CustomDistance(Body):
     distance_km: Kilometres
     elevation_gain_m: Metres | None = None
     elevation_loss_m: Metres | None = None
-    start_datetime: datetime | None = None
+    start_datetime: AwareDatetime | None = None
     is_youth: bool = False
     gpx_url: Link | None = None
 
@@ -32,8 +32,8 @@ class CustomPhase(Body):
     """A price for every distance during a period."""
 
     phase_name: Line
-    opens_at: datetime
-    closes_at: datetime
+    opens_at: AwareDatetime
+    closes_at: AwareDatetime
     price_eur: Euros
 
 
