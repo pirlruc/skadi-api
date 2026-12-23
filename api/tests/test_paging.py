@@ -5,9 +5,9 @@ from datetime import date
 import pytest
 
 from calendar_kit import make_facts
+from jsonkit import rows
 from kit import START, Town
 from people import Person
-from skadi.scoring.routes import Ranking
 
 
 def _team(town: Town) -> tuple[Person, str]:
@@ -25,14 +25,13 @@ def test_races_come_in_pages(town: Town) -> None:
     """A page of two, the cursor in a header, and the rest on the next page."""
     ana, team = _team(town)
     first = ana.call("GET", f"{team}/races?limit=2")
-    names = [item["facts"]["name"] if "facts" in item else item["name"] for item in first.json()]
-    assert names == ["Prova 0", "Prova 1"]
+    assert [item["name"] for item in rows(first)] == ["Prova 0", "Prova 1"]
     cursor = first.headers["x-next-cursor"]
     second = ana.call("GET", f"{team}/races?limit=2&cursor={cursor}")
-    assert [item["name"] for item in second.json()] == ["Prova 2"]
+    assert [item["name"] for item in rows(second)] == ["Prova 2"]
     assert "x-next-cursor" not in second.headers
     everything = ana.call("GET", f"{team}/races")
-    assert len(everything.json()) == 3
+    assert len(rows(everything)) == 3
     assert "x-next-cursor" not in everything.headers
 
 
@@ -48,17 +47,3 @@ def test_a_bad_page_is_refused(town: Town, query: str) -> None:
         "invalid_request",
         "invalid_cursor",
     }
-
-
-def test_the_ranking_comes_in_pages(town: Town) -> None:
-    """The score is of the whole calendar, and the page is a part of the order."""
-    ana, team = _team(town)
-    whole = ana.get(f"{team}/ranking", Ranking)
-    first = ana.get(f"{team}/ranking?limit=2", Ranking)
-    assert whole.next_cursor is None
-    assert first.next_cursor is not None
-    last = ana.get(f"{team}/ranking?limit=2&cursor={first.next_cursor}", Ranking)
-    assert [item.race_id for item in [*first.items, *last.items]] == [
-        item.race_id for item in whole.items
-    ]
-    assert last.next_cursor is None

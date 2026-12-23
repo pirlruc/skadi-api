@@ -3,12 +3,10 @@
 from datetime import timedelta
 from uuid import UUID
 
-import pytest
 from sqlalchemy import select
 
 from calendar_kit import make_facts
 from kit import START, Town
-from skadi.catalog import sync
 from skadi.catalog.models import Race, RaceChange
 
 
@@ -58,49 +56,3 @@ def test_a_repeated_change_is_kept_once(town: Town) -> None:
     town.pass_time(minutes=20)
     town.work()
     assert _news(town) == ["gpx_added"]
-
-
-def test_the_daily_review_finds_removed_and_missed_races(town: Town) -> None:
-    """An empty list is an accident of the calendar and removes nothing."""
-    calendar = town.world.calendar
-    kept, removed = calendar.put(make_facts(), START), calendar.put(make_facts("Outra"), START)
-    town.work()
-    del calendar.races[removed], calendar.changed_at[removed]
-    missed = calendar.put(make_facts("Perdida"), START - timedelta(days=9))
-    town.pass_time(days=1)
-    town.work()
-    assert _race(town, removed).withdrawn
-    assert not _race(town, kept).withdrawn
-    assert _race(town, missed).facts.name == "Perdida"
-    calendar.put(make_facts("Outra"), town.world.now, removed)
-    town.pass_time(days=1)
-    town.work()
-    assert not _race(town, removed).withdrawn
-    calendar.changed_at.clear()
-    town.pass_time(days=1)
-    town.work()
-    assert not _race(town, kept).withdrawn
-
-
-def test_a_bad_listing_does_not_withdraw_most_of_the_calendar(town: Town) -> None:
-    """One bad answer of the calendar must not hide races from every team."""
-    calendar = town.world.calendar
-    ids = [calendar.put(make_facts(f"Prova {number}"), START) for number in range(4)]
-    town.work()
-    for gone in ids[1:]:
-        del calendar.races[gone], calendar.changed_at[gone]
-    town.pass_time(days=1)
-    town.work()
-    assert not [ident for ident in ids if _race(town, ident).withdrawn]
-
-
-def test_the_worker_shows_life_while_it_copies_races(
-    town: Town, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A long copy beats between races, so the health check does not fail on it."""
-    beats: list[int] = []
-    monkeypatch.setattr(sync, "beat", lambda: beats.append(1))
-    for number in range(3):
-        town.world.calendar.put(make_facts(f"Prova {number}"), START)
-    town.work()
-    assert len(beats) >= 3

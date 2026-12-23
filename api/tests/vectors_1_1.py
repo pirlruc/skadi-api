@@ -7,6 +7,8 @@ It reuses the identifiers and the scalars of version 1, so a client loads both f
 import json
 from pathlib import Path
 
+from pydantic import BaseModel
+
 import reference as ref
 import vectors
 
@@ -119,6 +121,65 @@ def _handover() -> dict[str, str | int]:
         "from_sequence": 2,
         "signature": ref.b64(ref.endorse(old, 2, public)),
     }
+
+
+class UserKey(BaseModel):
+    """Fingerprint of the key of a user."""
+
+    user_id: str
+    public_key: str
+    fingerprint: str
+
+
+class Match(BaseModel):
+    """An opened team key against the listed key."""
+
+    name: str
+    private_key: str
+    listed: str
+    accepted: bool
+
+
+class Check(BaseModel):
+    """An envelope and the reason to refuse it."""
+
+    name: str
+    envelope: dict[str, str | int]
+    seen: list[str]
+    refused: str
+
+
+class Rollback(BaseModel):
+    """Three revisions and the decision."""
+
+    backup: int
+    server: int
+    stored: int
+    replaces: bool
+
+
+class Handover(BaseModel):
+    """A signed change of the audit key."""
+
+    old_public_key: str
+    public_key: str
+    from_sequence: int
+    signature: str
+
+
+class File(BaseModel):
+    """The parts of the file that the tests open."""
+
+    user_key: UserKey
+    key_match: list[Match]
+    envelope_checks: list[Check]
+    rollback: list[Rollback]
+    handover: Handover
+
+
+def committed() -> File:
+    """Read the committed vectors."""
+    return File.model_validate_json(TARGET.read_bytes())
 
 
 def build() -> dict[str, object]:

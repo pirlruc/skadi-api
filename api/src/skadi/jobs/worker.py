@@ -18,7 +18,7 @@ from skadi.jobs.queue import claim, enqueue, fail, finish, prune
 from skadi.logging import configure_logging, log
 from skadi.notices import news
 from skadi.notices.notify import deliver_push
-from skadi.vault import drops
+from skadi.vault import expiry
 
 type Handler = Callable[[Context, Session, dict[str, str]], None]
 
@@ -37,7 +37,7 @@ HANDLERS: Mapping[str, Handler] = {
     "clean": _clean,
     "catalog": sync.refresh,
     "catalog_review": sync.review,
-    "expire": drops.expire,
+    "expire": expiry.expire,
     "remind": news.remind,
     "push": deliver_push,
 }

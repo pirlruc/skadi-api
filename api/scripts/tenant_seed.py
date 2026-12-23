@@ -18,12 +18,42 @@ import re
 import time
 import urllib.parse
 from pathlib import Path
-from typing import Any
 from uuid import uuid4
 
 PHRASE = "uma palavra comprida"
+PAST = {"year": 2022, "name": "10 km da Aldeia", "athletes": 5}
+UNPROVEN = ("envelope_id", "question_id", "result_id", "token")
 TOKEN = re.compile(r"#(\S+)")
-Json = dict[str, Any]
+type Tree = dict[str, Tree] | list[Tree] | str | int | float | bool | None
+Json = dict[str, object]
+
+
+def parse(raw: bytes) -> Tree:
+    """Read a JSON document."""
+    tree: Tree = json.loads(raw)
+    return tree
+
+
+def obj(node: Tree) -> dict[str, Tree]:
+    """Narrow a node to an object."""
+    if not isinstance(node, dict):
+        raise TypeError("an object was expected")
+    return node
+
+
+def rows(node: Tree) -> list[Tree]:
+    """Narrow a node to a list."""
+    if not isinstance(node, list):
+        raise TypeError("a list was expected")
+    return node
+
+
+def key(node: Tree, name: str) -> str:
+    """Read a text member of an object."""
+    value = obj(node)[name]
+    if not isinstance(value, str):
+        raise TypeError("a text was expected")
+    return value
 
 
 class Stack:
@@ -35,7 +65,7 @@ class Stack:
         self.mail = mail.rstrip("/")
         self.used: set[str] = set()
 
-    def call(self, method: str, path: str, body: object = None, bearer: str = "") -> Any:
+    def call(self, method: str, path: str, body: object = None, bearer: str = "") -> Tree:
         """Send one request and return the JSON of the reply, or None when it has none.
 
         Args:
@@ -52,7 +82,7 @@ class Stack:
             headers["Authorization"] = f"Bearer {bearer}"
         data = None if body is None else json.dumps(body)
         raw = fetch(self.api + path, method, data, headers)
-        return json.loads(raw) if raw else None
+        return parse(raw) if raw else None
 
     def token_for(self, email: str) -> str:
         """Wait for the mail to an address and return the token in its link.
@@ -68,9 +98,9 @@ class Stack:
         """
         query = urllib.parse.quote(f"to:{email}")
         for _ in range(30):
-            found = json.loads(fetch(f"{self.mail}/api/v1/search?query={query}"))["messages"]
+            found = rows(obj(parse(fetch(f"{self.mail}/api/v1/search?query={query}")))["messages"])
             for message in found:
-                text = json.loads(fetch(f"{self.mail}/api/v1/message/{message['ID']}"))["Text"]
+                text = key(parse(fetch(f"{self.mail}/api/v1/message/{key(message, 'ID')}")), "Text")
                 link = TOKEN.search(text)
                 if link and link.group(1) not in self.used:
                     self.used.add(link.group(1))
@@ -125,7 +155,8 @@ def person(stack: Stack, name: str, run: str) -> tuple[str, str]:
     stack.call("POST", "/auth/register", {"email": email, "alias": name, "password": PHRASE})
     stack.call("POST", "/auth/verify", {"token": stack.token_for(email)})
     login = {"email": email, "password": PHRASE, "client": "mobile", "device": "Seed"}
-    return email, stack.call("POST", "/auth/login", login)["tokens"]["access_token"]
+    tokens = obj(stack.call("POST", "/auth/login", login))["tokens"]
+    return email, key(tokens, "access_token")
 
 
 def race_body() -> Json:
@@ -149,7 +180,7 @@ def race_body() -> Json:
     }
 
 
-def teams(stack: Stack, ana: str, rui: tuple[str, str], ze: str) -> Json:
+def teams(stack: Stack, ana: str, rui: tuple[str, str], ze: str) -> dict[str, str]:
     """Make the teams, the athlete, the race, and the rows that hang from them.
 
     Args:
@@ -161,40 +192,34 @@ def teams(stack: Stack, ana: str, rui: tuple[str, str], ze: str) -> Json:
     Returns:
         The identifiers by the name of their path parameter.
     """
-    team = stack.call("POST", "/teams", {"name": "Lobos da Serra"}, ana)["id"]
+    team = key(stack.call("POST", "/teams", {"name": "Lobos da Serra"}, ana), "id")
     stack.call("POST", "/teams", {"name": "Gaivotas"}, ze)
-    invited = stack.call("POST", f"/teams/{team}/invitations", {"email": rui[0]}, ana)
+    stack.call("POST", f"/teams/{team}/invitations", {"email": rui[0]}, ana)
     stack.call("POST", "/invitations/accept", {"token": stack.token_for(rui[0])}, rui[1])
-    race = stack.call("POST", f"/teams/{team}/races", race_body(), ana)
-    stack.call("PUT", f"/teams/{team}/season/{race['id']}", {}, ana)
-    cards = stack.call("GET", f"/teams/{team}/races", None, ana)
-    distance = next(card for card in cards if card["id"] == race["id"])["distances"][0]["id"]
-    enrolled = stack.call(
-        "PUT", f"/teams/{team}/season/{race['id']}/me", {"distance_id": distance}, rui[1]
-    )
-    stack.call(
-        "POST",
-        f"/teams/{team}/season/{race['id']}/trips",
-        {"kind": "car", "place": "Mafra", "places": 3},
-        rui[1],
-    )
-    trips = stack.call("GET", f"/teams/{team}/season/{race['id']}/trips", None, ana)
-    stack.call(
-        "POST",
-        f"/teams/{team}/history",
-        {"rows": [{"year": 2022, "name": "10 km da Aldeia", "athletes": 5}]},
-        ana,
-    )
-    past = stack.call("GET", f"/teams/{team}/history", None, ana)
+    race = key(stack.call("POST", f"/teams/{team}/races", race_body(), ana), "id")
+    stack.call("PUT", f"/teams/{team}/season/{race}", {}, ana)
+    ids = {"team_id": team, "race_id": race, **sign_up(stack, team, race, (ana, rui[1]))}
+    invitations = rows(stack.call("GET", f"/teams/{team}/invitations", None, ana))
+    stack.call("POST", f"/teams/{team}/history", {"rows": [PAST]}, ana)
+    past = rows(stack.call("GET", f"/teams/{team}/history", None, ana))
+    return {**ids, "invitation_id": key(invitations[0], "id"), "past_id": key(past[0], "id")}
+
+
+def sign_up(stack: Stack, team: str, race: str, tokens: tuple[str, str]) -> dict[str, str]:
+    """Enroll the athlete and offer a trip. Return the distance, the enrollment, and the trip."""
+    ana, rui = tokens
+    cards = rows(stack.call("GET", f"/teams/{team}/races", None, ana))
+    card = next(card for card in cards if key(card, "id") == race)
+    distance = key(rows(obj(card)["distances"])[0], "id")
+    body = {"distance_id": distance}
+    enrolled = stack.call("PUT", f"/teams/{team}/season/{race}/me", body, rui)
+    offer = {"kind": "car", "place": "Mafra", "places": 3}
+    stack.call("POST", f"/teams/{team}/season/{race}/trips", offer, rui)
+    trips = rows(stack.call("GET", f"/teams/{team}/season/{race}/trips", None, ana))
     return {
-        "team_id": team,
-        "race_id": race["id"],
         "distance_id": distance,
-        "enrollment_id": enrolled["id"],
-        "invitation_id": (invited or {}).get("id")
-        or stack.call("GET", f"/teams/{team}/invitations", None, ana)[0]["id"],
-        "trip_id": trips[0]["id"],
-        "past_id": past[0]["id"],
+        "enrollment_id": key(enrolled, "id"),
+        "trip_id": key(trips[0], "id"),
     }
 
 
@@ -212,14 +237,13 @@ def seeds(stack: Stack) -> Json:
     rui = person(stack, "Rui", run)
     _, ze = person(stack, "Ze", run)
     params = teams(stack, ana, rui, ze)
-    members = stack.call("GET", f"/teams/{params['team_id']}/members", None, ana)
-    params["user_id"] = next(row["user_id"] for row in members if row["role"] == "athlete")
-    params["session_id"] = stack.call("GET", "/auth/sessions", None, ana)[0]["id"]
-    # Identifiers that no GET can prove: a vault needs keys, a result needs a past race.
-    params.update(
-        {k: str(uuid4()) for k in ("envelope_id", "question_id", "result_id", "token")}
-        | {"version": "1"}
+    members = rows(stack.call("GET", f"/teams/{params['team_id']}/members", None, ana))
+    params["user_id"] = next(
+        key(row, "user_id") for row in members if key(row, "role") == "athlete"
     )
+    params["session_id"] = key(rows(stack.call("GET", "/auth/sessions", None, ana))[0], "id")
+    # Identifiers that no GET can prove: a vault needs keys, a result needs a past race.
+    params.update({name: str(uuid4()) for name in UNPROVEN} | {"version": "1"})
     return {
         "outsider": {"Authorization": f"Bearer {ze}"},
         "member": {"Authorization": f"Bearer {ana}"},
@@ -231,17 +255,24 @@ def seeds(stack: Stack) -> Json:
     }
 
 
+class Options(argparse.Namespace):
+    """The options of the command line."""
+
+    api: str
+    mail: str
+    out: Path
+
+
 def main() -> None:
     """Read the options, seed the stack, and write the file."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api", required=True)
     parser.add_argument("--mail", required=True)
     parser.add_argument("--out", type=Path, required=True)
-    options = parser.parse_args()
+    options = parser.parse_args(namespace=Options())
     options.out.parent.mkdir(parents=True, exist_ok=True)
-    options.out.write_text(
-        json.dumps(seeds(Stack(options.api, options.mail)), indent=2), encoding="utf-8"
-    )
+    seeded = seeds(Stack(options.api, options.mail))
+    options.out.write_text(json.dumps(seeded, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
