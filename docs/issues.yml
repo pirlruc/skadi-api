@@ -357,7 +357,7 @@ milestones:
   - name: Wave 2
     epics:
       - id: SKA-011
-        status: open
+        status: done
         title: Fix the review findings of 1.0.0
         overview:
           problem: >-
@@ -383,54 +383,54 @@ milestones:
         guardrail_refs: [APP-PIPE-001, APP-PAGE-001, APP-PAGE-002, APP-LOG-001, APP-PII-002, APP-HTTP-001, APP-HTTP-005, APP-HTTP-006, APP-HTTP-007, APP-AUTH-002, APP-TENANT-002, APP-TEST-002, APP-E2EE-004, PY-API-004, PY-SEC-008, PY-SEC-009, SQL-MIG-002, SQL-EXT-001, SQL-TEST-001, SQL-TEST-002, INFRA-DR-005, INFRA-DR-008]
         tasks:
           - id: SKA-011-T1
-            status: open
+            status: done
             title: Lock athletes and envelopes in one order (K6)
             instructions:
               files: [api/src/skadi/vault/, api/tests/test_lock_order.py]
             verification: [A cursor listener sees non-decreasing lock keys, Two threads no longer deadlock]
             guardrail_refs: [APP-PIPE-001]
           - id: SKA-011-T2
-            status: open
+            status: done
             title: Upsert the question when a key is retired (K1)
             instructions:
               files: [api/src/skadi/vault/team_keys.py, api/src/skadi/vault/sharing.py]
             verification: [Removing an admin with an open question and an envelope returns 204]
           - id: SKA-011-T3
-            status: open
+            status: done
             title: Cap crashed jobs, stop a repeating cursor, and take only aware times (K3, K4, K5)
             instructions:
               files: [api/src/skadi/jobs/queue.py, api/src/skadi/catalog/source.py]
             verification: [Each has a test that failed first]
             guardrail_refs: [APP-PIPE-001, APP-PAGE-001]
           - id: SKA-011-T4
-            status: open
+            status: done
             title: Purge envelopes and questions of a dropped race (K7)
             instructions:
               files: [api/src/skadi/season/race_routes.py]
             verification: [Dropping a race leaves no open envelope or question]
           - id: SKA-011-T5
-            status: open
+            status: done
             title: Bound password hashing, redact logs, and trust a list of proxies (K9, K10, K11, K12)
             instructions:
               files: [api/src/skadi/auth/, api/src/skadi/app.py, api/src/skadi/config.py, api/Dockerfile, docker-compose.yml]
             verification: [A full hash pool answers 503 busy, A forged forwarded header from an unlisted peer counts against the peer]
             guardrail_refs: [APP-HTTP-007, APP-LOG-001, APP-PII-002, APP-AUTH-002]
           - id: SKA-011-T6
-            status: open
+            status: done
             title: Close the smaller security and design items
             instructions:
               files: [api/src/skadi/]
             verification: [Each item has a test that failed first]
             guardrail_refs: [APP-HTTP-001, APP-PAGE-002, PY-SEC-008, PY-SEC-009]
           - id: SKA-011-T7
-            status: open
+            status: done
             title: Meet the guardrail 1.23.0 gaps
             instructions:
               files: [api/alembic/, api/openapi.json, protocol/README.md, docker-compose.smoke.yml]
             verification: [alembic check passes, The common-migration round trip passes]
             guardrail_refs: [APP-HTTP-005, APP-HTTP-006, APP-TEST-002, APP-E2EE-004, PY-API-004, SQL-MIG-002, SQL-EXT-001]
           - id: SKA-011-T8
-            status: open
+            status: done
             title: Add the backup and restore scripts and the tenant outsider job
             instructions:
               files: [scripts/backup.sh, scripts/restore.sh, .github/workflows/ops.yml, scripts/check-ci-local.sh]
@@ -438,7 +438,7 @@ milestones:
             guardrail_refs: [INFRA-DR-005, INFRA-DR-008, APP-TENANT-002]
 
       - id: SKA-012
-        status: open
+        status: done
         title: Follow the merged races of the scraper
         overview:
           problem: >-
@@ -459,7 +459,7 @@ milestones:
         guardrail_refs: [APP-PIPE-001, APP-PII-002]
         tasks:
           - id: SKA-012-T1
-            status: open
+            status: done
             title: Merge two races and move their team data
             instructions:
               files: [api/src/skadi/catalog/sync.py, api/src/skadi/vault/audit.py]
@@ -488,7 +488,7 @@ milestones:
         guardrail_refs: [APP-E2EE-004, APP-E2EE-008]
         tasks:
           - id: SKA-013-T1
-            status: open
+            status: done
             title: Write section 7 and the vectors of 1.1
             instructions:
               files: [protocol/README.md, protocol/vectors/v1.1.json, api/tests/vectors_1_1.py]
