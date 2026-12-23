@@ -1,8 +1,9 @@
-# Skadi encryption protocol, version 1
+# Skadi encryption protocol, version 1.1
 
 This document is for people who write a client: web now, Android and iOS later. The server never
 needs any of it, because it never decrypts. [vectors/v1.json](vectors/v1.json) has known answers for
-every operation, and `schemas` describes every document.
+every operation, and `schemas` describes every document. Version 1.1 adds [section 7](#7-trust-in-keys-since-11)
+and [vectors/v1.1.json](vectors/v1.1.json). Nothing of version 1 changed, so a client of 1.0 still works.
 
 ## Goal and limits
 
@@ -17,6 +18,10 @@ for the admins of one team, for one race, for a short time.
 | Removes or edits an audit entry | The chain breaks, and the athlete's copy shows it |
 | Admin who keeps decrypted data | **Not prevented.** The log proves who fetched an envelope |
 | Operator who replaces a team key with their own | **Detected only by people.** Clients show a fingerprint and warn when it changes |
+| Operator who swaps the key of an admin before an athlete shares | Clients seal only to keys that a person compared (7.3) |
+| Operator who replays an older backup of a vault | The client keeps its newer local copy (7.6) |
+| Operator who moves an envelope, or serves one that expired | The client checks the address and the date before it decrypts (7.7) |
+| First use of a key that nobody compared | **Not prevented.** The client says "not confirmed" until a person compares |
 | Operator who ships changed web code | **Not prevented on the web.** Native apps reduce this risk |
 
 ## Conventions
@@ -151,6 +156,92 @@ Clients keep their copy and the public key of the server. They check that each n
 entry they hold. The action `exported` is a statement by the admin's browser. The server can only prove
 `opened`, which means that it sent the envelope.
 
+## 7. Trust in keys (since 1.1)
+
+The server decides who is in a team and publishes the public keys. Without more, it could list a key
+of its own for an admin. Version 1.1 makes clients trust a key only after a person compared it. This
+section adds client rules. No document of version 1 changes: `vault.json` keeps `version` 1, because
+only members of the encrypted content are added.
+
+### 7.1 Fingerprint of a user key
+
+The first 10 bytes of `SHA-256("skadi/user-public/1" ‖ "\n" ‖ user id ‖ "\n" ‖ public key)` in base32,
+shown as four groups of four. The user id is in the hash so that one key under two accounts shows two
+fingerprints. Two people compare it by voice or in person, not through Skadi.
+
+### 7.2 Check an opened team key
+
+After a client opens a wrap of the team key (section 3):
+
+1. Derive the public point from the private scalar. The optional public key inside PKCS #8 is not
+   trusted and is never read.
+2. It has to equal the public key that the server lists for that version, byte for byte.
+3. For a fresh pair `(e, E)`, `ECDH(d, E)` has to equal `ECDH(e, P)`.
+
+Refuse the key and show an error when any step fails. Vectors: `key_match`.
+
+### 7.3 People that a vault trusts
+
+The content of a vault gets a member `people`: user id to `{public_key, compared}`. `compared` is true
+only after the person confirmed the fingerprint of 7.1.
+
+- Seal a team key only to a key in `people` with `compared: true`. Seal the own copy only to the own key
+  of the vault.
+- A key that is new, or differs from the one in `people`, needs a comparison. A client never replaces it
+  silently and says that it changed.
+- An admin records the fingerprint of the team key (section 3) in `trusted`, by team id, when its own
+  wrap passes 7.2.
+
+### 7.4 Bootstrap
+
+The creator of a team adds the own key with `compared: true`. Another admin is added only by a
+comparison. A vault from before 1.1 gets `people` once after it is unlocked, with every key of the teams
+as `compared: false`, so the interface shows "not confirmed" and never trusts it by first use again.
+
+### 7.5 Rotation and loss
+
+A user key changes only with a new vault. Others see "changed", compare, and give access again. After a
+lost device, or when an admin leaves, an admin creates the next team key version ("Trocar a chave"). The
+server deletes the open envelopes of the old version, and they would die at their expiry in 30 days at
+the latest.
+
+### 7.6 Rollback
+
+The server keeps the latest backup of a vault and its `revision`. A client replaces its stored copy with a
+backup only when `backup.revision` equals the revision the server reports and is greater than the
+revision of the stored document. Otherwise it keeps the local copy and tells the person. Vectors:
+`rollback`.
+
+### 7.7 Envelope address
+
+Before a client decrypts an envelope it checks, against what it asked for, `team_id`, `team_key_version`,
+`race_id`, and `athlete_id`. `distance_id` is the distance of the enrollment, or the race id when the
+enrollment has none. `expires_at` has to be after the time of the device. Each envelope id counts once in
+an answer. The context of section 4 already makes a moved envelope fail to open. This check also
+refuses it without trying. Vectors: `envelope_checks`.
+
+### 7.8 Handover of the audit key (optional)
+
+The audit key of the server (section 6) may change. A document `handovers[]` can carry the new
+`public_key`, the `from_sequence` of the first entry it signs, and a `signature` of the old key: ECDSA
+P-256 with SHA-256 over the context `skadi/audit-key-change/1`, `from_sequence`, `public_key`, as `r ‖ s`.
+A client that holds the old key accepts the new one from that sequence. It is useless if the old key
+leaked, and the first key a client sees is trusted on first use. The service does not publish
+handovers yet. Vectors: `handover`.
+
+### What this does not protect
+
+- Web code that an operator changes. A client that runs it can do anything.
+- A person who compares a fingerprint carelessly.
+- Who is in a team. The server decides it.
+- A rollback of a vault that a device never stored.
+- The sender of a wrap. Wraps do not carry the sender's signature, which a protocol 2 may add.
+- A lost device that is still unlocked, until the team key rotates.
+- The clock of the device, which decides when an envelope has expired.
+- Metadata: who shared with whom, and when.
+- A client that has not updated and keeps the old rules.
+
 ## Change rules
 
-A new format gets a new number in its context and a new vector file. Old vectors never change.
+A new format gets a new number in its context and a new vector file. Old vectors never change. Version 1.1
+adds rules and `v1.1.json`, and no format, so `v1.json` stays as it is.

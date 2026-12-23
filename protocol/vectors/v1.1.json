@@ -1,0 +1,191 @@
+{
+  "ids": {
+    "other": "0b4d6c1e-7a52-4c3f-9a10-0000000000ff",
+    "now": "2027-02-01T10:00:00Z"
+  },
+  "user_key": {
+    "user_id": "0b4d6c1e-7a52-4c3f-9a10-000000000002",
+    "public_key": "BPvQ6lvZa4WG8Ja0PAdTdI6a6kk8516i4ahrVyoV06o6PJY3Gjo_W5Hdz7GP_MjpFlLL36DsRNlm6Ausa8oM6PI",
+    "fingerprint": "M3SA PWRD G44K Z7FF"
+  },
+  "key_match": [
+    {
+      "name": "the listed key",
+      "private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAKhRANCAATwMVB7UjFWH7EF0j8dgW7hkHH9dt1PXfQkU7W7LngIA0B83gtKeSqa8ybRGuRcelNUj25gNKhc2FVfcqufkDvu",
+      "listed": "BPAxUHtSMVYfsQXSPx2BbuGQcf123U9d9CRTtbsueAgDQHzeC0p5KprzJtEa5Fx6U1SPbmA0qFzYVV9yq5-QO-4",
+      "accepted": true
+    },
+    {
+      "name": "listed key of another pair",
+      "private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAKhRANCAATwMVB7UjFWH7EF0j8dgW7hkHH9dt1PXfQkU7W7LngIA0B83gtKeSqa8ybRGuRcelNUj25gNKhc2FVfcqufkDvu",
+      "listed": "BPvQ6lvZa4WG8Ja0PAdTdI6a6kk8516i4ahrVyoV06o6PJY3Gjo_W5Hdz7GP_MjpFlLL36DsRNlm6Ausa8oM6PI",
+      "accepted": false
+    },
+    {
+      "name": "point that is not on the curve",
+      "private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAKhRANCAATwMVB7UjFWH7EF0j8dgW7hkHH9dt1PXfQkU7W7LngIA0B83gtKeSqa8ybRGuRcelNUj25gNKhc2FVfcqufkDvu",
+      "listed": "BPAxUHtSMVYfsQXSPx2BbuGQcf123U9d9CRTtbsueAgDQHzeC0p5KprzJtEa5Fx6U1SPbmA0qFzYVV9yq5-QO-8",
+      "accepted": false
+    },
+    {
+      "name": "key without its tag byte",
+      "private_key": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF7tAAKhRANCAATwMVB7UjFWH7EF0j8dgW7hkHH9dt1PXfQkU7W7LngIA0B83gtKeSqa8ybRGuRcelNUj25gNKhc2FVfcqufkDvu",
+      "listed": "8DFQe1IxVh-xBdI_HYFu4ZBx_XbdT130JFO1uy54CANAfN4LSnkqmvMm0RrkXHpTVI9uYDSoXNhVX3Krn5A77g",
+      "accepted": false
+    }
+  ],
+  "envelope_checks": [
+    {
+      "name": "as asked",
+      "envelope": {
+        "id": "0b4d6c1e-7a52-4c3f-9a10-000000000006",
+        "team_id": "0b4d6c1e-7a52-4c3f-9a10-000000000003",
+        "team_key_version": 2,
+        "race_id": "0b4d6c1e-7a52-4c3f-9a10-000000000004",
+        "athlete_id": "0b4d6c1e-7a52-4c3f-9a10-000000000001",
+        "distance_id": "0b4d6c1e-7a52-4c3f-9a10-000000000005",
+        "expires_at": "2027-03-01T22:00:00Z"
+      },
+      "seen": [],
+      "refused": ""
+    },
+    {
+      "name": "another race",
+      "envelope": {
+        "id": "0b4d6c1e-7a52-4c3f-9a10-000000000006",
+        "team_id": "0b4d6c1e-7a52-4c3f-9a10-000000000003",
+        "team_key_version": 2,
+        "race_id": "0b4d6c1e-7a52-4c3f-9a10-0000000000ff",
+        "athlete_id": "0b4d6c1e-7a52-4c3f-9a10-000000000001",
+        "distance_id": "0b4d6c1e-7a52-4c3f-9a10-000000000005",
+        "expires_at": "2027-03-01T22:00:00Z"
+      },
+      "seen": [],
+      "refused": "race_id"
+    },
+    {
+      "name": "another key version",
+      "envelope": {
+        "id": "0b4d6c1e-7a52-4c3f-9a10-000000000006",
+        "team_id": "0b4d6c1e-7a52-4c3f-9a10-000000000003",
+        "team_key_version": 1,
+        "race_id": "0b4d6c1e-7a52-4c3f-9a10-000000000004",
+        "athlete_id": "0b4d6c1e-7a52-4c3f-9a10-000000000001",
+        "distance_id": "0b4d6c1e-7a52-4c3f-9a10-000000000005",
+        "expires_at": "2027-03-01T22:00:00Z"
+      },
+      "seen": [],
+      "refused": "team_key_version"
+    },
+    {
+      "name": "another team",
+      "envelope": {
+        "id": "0b4d6c1e-7a52-4c3f-9a10-000000000006",
+        "team_id": "0b4d6c1e-7a52-4c3f-9a10-0000000000ff",
+        "team_key_version": 2,
+        "race_id": "0b4d6c1e-7a52-4c3f-9a10-000000000004",
+        "athlete_id": "0b4d6c1e-7a52-4c3f-9a10-000000000001",
+        "distance_id": "0b4d6c1e-7a52-4c3f-9a10-000000000005",
+        "expires_at": "2027-03-01T22:00:00Z"
+      },
+      "seen": [],
+      "refused": "team_id"
+    },
+    {
+      "name": "another athlete",
+      "envelope": {
+        "id": "0b4d6c1e-7a52-4c3f-9a10-000000000006",
+        "team_id": "0b4d6c1e-7a52-4c3f-9a10-000000000003",
+        "team_key_version": 2,
+        "race_id": "0b4d6c1e-7a52-4c3f-9a10-000000000004",
+        "athlete_id": "0b4d6c1e-7a52-4c3f-9a10-0000000000ff",
+        "distance_id": "0b4d6c1e-7a52-4c3f-9a10-000000000005",
+        "expires_at": "2027-03-01T22:00:00Z"
+      },
+      "seen": [],
+      "refused": "athlete_id"
+    },
+    {
+      "name": "another distance",
+      "envelope": {
+        "id": "0b4d6c1e-7a52-4c3f-9a10-000000000006",
+        "team_id": "0b4d6c1e-7a52-4c3f-9a10-000000000003",
+        "team_key_version": 2,
+        "race_id": "0b4d6c1e-7a52-4c3f-9a10-000000000004",
+        "athlete_id": "0b4d6c1e-7a52-4c3f-9a10-000000000001",
+        "distance_id": "0b4d6c1e-7a52-4c3f-9a10-0000000000ff",
+        "expires_at": "2027-03-01T22:00:00Z"
+      },
+      "seen": [],
+      "refused": "distance_id"
+    },
+    {
+      "name": "expired",
+      "envelope": {
+        "id": "0b4d6c1e-7a52-4c3f-9a10-000000000006",
+        "team_id": "0b4d6c1e-7a52-4c3f-9a10-000000000003",
+        "team_key_version": 2,
+        "race_id": "0b4d6c1e-7a52-4c3f-9a10-000000000004",
+        "athlete_id": "0b4d6c1e-7a52-4c3f-9a10-000000000001",
+        "distance_id": "0b4d6c1e-7a52-4c3f-9a10-000000000005",
+        "expires_at": "2027-02-01T10:00:00Z"
+      },
+      "seen": [],
+      "refused": "expired"
+    },
+    {
+      "name": "an id twice",
+      "envelope": {
+        "id": "0b4d6c1e-7a52-4c3f-9a10-000000000006",
+        "team_id": "0b4d6c1e-7a52-4c3f-9a10-000000000003",
+        "team_key_version": 2,
+        "race_id": "0b4d6c1e-7a52-4c3f-9a10-000000000004",
+        "athlete_id": "0b4d6c1e-7a52-4c3f-9a10-000000000001",
+        "distance_id": "0b4d6c1e-7a52-4c3f-9a10-000000000005",
+        "expires_at": "2027-03-01T22:00:00Z"
+      },
+      "seen": [
+        "0b4d6c1e-7a52-4c3f-9a10-000000000006"
+      ],
+      "refused": "duplicate"
+    }
+  ],
+  "rollback": [
+    {
+      "backup": 12,
+      "server": 12,
+      "stored": 5,
+      "replaces": true
+    },
+    {
+      "backup": 9,
+      "server": 12,
+      "stored": 5,
+      "replaces": false
+    },
+    {
+      "backup": 12,
+      "server": 12,
+      "stored": 12,
+      "replaces": false
+    },
+    {
+      "backup": 12,
+      "server": 12,
+      "stored": 14,
+      "replaces": false
+    },
+    {
+      "backup": 13,
+      "server": 12,
+      "stored": 5,
+      "replaces": false
+    }
+  ],
+  "handover": {
+    "old_public_key": "BHjqjawaXM7K5LxcX9V-gD0eLF4AdOLTgHHXJUhMNa3I96r0EiOxKKdB9HgnKi8pyR5JZUuOSNZw0KKXKfc8RFY",
+    "public_key": "BAKyjBh2Xg3WDxli2xK_jtxdff_K3r2-JVYx209Uo-RLnGD1rIJLDWqktUderwK1AAv4HXBqE8fWDvLXUtPx6Ts",
+    "from_sequence": 2,
+    "signature": "kOWfgOjTq8Tdf1DC6rs5BQTpSHQz-jHxQ8JksNGZb3RUBlT_oeB3SQKn61j9ZLeHsnBCYvKQrg4JBvzVC6iygQ"
+  }
+}
