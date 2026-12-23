@@ -98,4 +98,5 @@ def test_an_unknown_service_is_refused(town: Town) -> None:
 
 def test_the_real_client_sends_an_empty_body(address: str) -> None:
     """The test server answers 501, because it has no POST."""
-    assert http_push()(address, "vapid t=x, k=y") == 501
+    send = http_push(resolve=lambda _host: ["127.0.0.1"], public_only=False)
+    assert send(address, "vapid t=x, k=y") == 501

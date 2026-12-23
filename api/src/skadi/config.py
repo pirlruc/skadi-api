@@ -69,6 +69,8 @@ def validate_settings(settings: Settings) -> None:
             raise SystemExit(f"{name} must be a random value of 32 characters or more")
     if settings.trusted_proxies and not settings.trusted_proxy_networks:
         log("deprecated_setting", code="trusted_proxies")
+    if settings.smtp_user and not settings.smtp_tls:
+        raise SystemExit("SMTP_USER needs SMTP_TLS=true, or the password goes out in the open")
     secure_origin = settings.public_url.startswith("https://")
     if settings.cookie_secure and not secure_origin:
         raise SystemExit("PUBLIC_URL must use https unless COOKIE_SECURE=false")

@@ -3,7 +3,7 @@
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel
-from starlette.datastructures import MutableHeaders
+from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -59,6 +59,47 @@ def on_api_error(_request: Request, error: ApiError) -> JSONResponse:
 def on_invalid_body(_request: Request, _error: RequestValidationError) -> JSONResponse:
     """Report an invalid request without repeating any submitted value."""
     return problem(422, "invalid_request", "O pedido não é válido.")
+
+
+MAX_BODY = 4 * 1024 * 1024
+
+
+class BodyLimit:
+    """ASGI middleware that refuses a body above 4 MiB, by its header or while it is read."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        """Keep the downstream app."""
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Forward one call, and answer 413 when the body is too large."""
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        declared = Headers(scope=scope).get("content-length", "0")
+        refused = problem(413, "too_large", "O pedido é demasiado grande.")
+        if declared.isdigit() and int(declared) > MAX_BODY:
+            await refused(scope, receive, send)
+            return
+        seen, answered = 0, False
+
+        async def counted() -> Message:
+            """Read a part of the body. Past the limit, answer 413 and stop the reader."""
+            nonlocal seen, answered
+            message = await receive()
+            seen += len(message.get("body", b""))
+            if seen > MAX_BODY and not answered:
+                answered = True
+                await refused(scope, receive, send)
+                return {"type": "http.disconnect"}
+            return message
+
+        async def watch(message: Message) -> None:
+            """Drop what the app sends after the refusal."""
+            if not answered:
+                await send(message)
+
+        await self._app(scope, counted, watch)
 
 
 class Unhandled:

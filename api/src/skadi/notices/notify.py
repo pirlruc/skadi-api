@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from skadi.deps import Context
 from skadi.jobs.queue import enqueue
+from skadi.logging import log
 from skadi.notices.models import Notice, NoticeSettings, PushAddress
 from skadi.notices.push import GONE, authorization
 from skadi.notices.texts import MAILED
@@ -52,6 +53,11 @@ def deliver_push(app: Context, db: Session, payload: dict[str, str]) -> None:
     """Wake the browsers of a person."""
     user_id = UUID(payload["user"])
     for row in db.scalars(select(PushAddress).where(PushAddress.user_id == user_id)).all():
-        status = app.push(row.address, authorization(app.settings, row.address, app.now()))
+        try:
+            status = app.push(row.address, authorization(app.settings, row.address, app.now()))
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            # One browser that fails must not repeat the push to the others.
+            log("push failed", code=type(error).__name__)
+            continue
         if status in GONE:
             db.delete(row)
