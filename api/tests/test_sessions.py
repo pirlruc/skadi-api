@@ -2,10 +2,10 @@
 
 from sqlalchemy import update
 
+from kit import Town
+from people import PHRASE, Json
 from skadi.auth.models import User
 from skadi.auth.schemas import Me
-from tests.kit import Town
-from tests.people import PHRASE, Json
 
 
 def test_a_browser_needs_the_csrf_header(town: Town) -> None:

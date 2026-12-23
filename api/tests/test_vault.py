@@ -1,10 +1,10 @@
 """The own vault: public key, completeness, and backup."""
 
+import reference as ref
+from kit import Town
 from skadi.vault.key_routes import KeyView
 from skadi.vault.own_routes import VaultView
-from tests import reference as ref
-from tests.kit import Town
-from tests.vaults import Device, new_key
+from vaults import Device, new_key
 
 
 def _backup(user_id: str, revision: int) -> dict[str, object]:

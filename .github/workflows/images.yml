@@ -106,6 +106,7 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
+      packages: read # the stack pulls the private skadi-web image
     uses: pirlruc/containerdevops/.github/workflows/container-compose-smoke.yml@3c61eb4aecb95e65638d79f125a109e4bfba20b9 # 6.26.0
     with:
       compose_files: docker-compose.yml docker-compose.smoke.yml
@@ -116,6 +117,8 @@ jobs:
         http://127.0.0.1:8010/api/v1/health | 200 | Cache-Control: no-store | Content-Security-Policy: default-src 'none' | Referrer-Policy: no-referrer | X-Content-Type-Options: nosniff
       scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
       blocking: true
+    secrets:
+      container_token: ${{ secrets.GITHUB_TOKEN }}
 
   required:
     if: always()

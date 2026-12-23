@@ -1,4 +1,4 @@
-"""Fixed inputs of the vectors. Run `python -m tests.vectors` to write the file once."""
+"""Fixed inputs of the vectors. Run `python tests/vectors.py` from api/ to write the file once."""
 
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 
-from tests import reference as ref
+import reference as ref
 
 TARGET = Path(__file__).resolve().parents[2] / "protocol" / "vectors" / "v1.json"
 

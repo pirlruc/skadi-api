@@ -1,11 +1,11 @@
 """What happens to shared data when people come and go."""
 
+from log import check, read_log
+from people import Json
+from scene import Scene
 from skadi.vault.key_routes import KeyView
 from skadi.vault.question_routes import QuestionView
-from tests.log import check, read_log
-from tests.people import Json
-from tests.scene import Scene
-from tests.vaults import QUESTIONS
+from vaults import QUESTIONS
 
 
 def test_a_new_key_asks_everybody_again(scene: Scene) -> None:

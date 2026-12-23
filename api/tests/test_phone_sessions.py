@@ -1,8 +1,8 @@
 """Tokens of a phone."""
 
+from kit import Town
+from people import Json, Person, phone_tokens
 from skadi.auth.schemas import Me, Tokens
-from tests.kit import Town
-from tests.people import Json, Person, phone_tokens
 
 
 def _bearer(person: Person, token: str) -> None:

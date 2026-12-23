@@ -4,12 +4,12 @@ from datetime import timedelta
 
 from pydantic import TypeAdapter
 
+from calendar_kit import make_facts
+from custom import cards
+from kit import Town
+from people import Json, Person
 from skadi.catalog.facts import Facts
 from skadi.season.views import EnrollmentView, SeasonCard, SeasonRace
-from tests.calendar_kit import make_facts
-from tests.custom import cards
-from tests.kit import Town
-from tests.people import Json, Person
 
 ENROLLMENTS = TypeAdapter(list[EnrollmentView])
 SEASON = TypeAdapter(list[SeasonCard])

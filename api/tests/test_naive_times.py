@@ -1,8 +1,8 @@
 """A time without a zone is refused with 422, never a server error."""
 
-from tests.custom import custom
-from tests.people import Json
-from tests.scene import Scene
+from custom import custom
+from people import Json
+from scene import Scene
 
 NAIVE = "2027-02-01T10:00:00"
 

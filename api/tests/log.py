@@ -4,9 +4,9 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 from pydantic import BaseModel
 
+import reference as ref
+from people import Person
 from skadi.vault.audit_routes import AuditPage
-from tests import reference as ref
-from tests.people import Person
 
 
 class Entry(BaseModel):

@@ -4,13 +4,13 @@ from uuid import UUID
 
 from sqlalchemy import Engine
 
+from locks import Recorder, cross, watching
+from people import Json
+from scene import Scene
+from season import join
 from skadi.season.views import EnrollmentView
 from skadi.vault.drops import expire
-from tests.locks import Recorder, cross, watching
-from tests.people import Json
-from tests.scene import Scene
-from tests.season import join
-from tests.vaults import QUESTIONS, Device
+from vaults import QUESTIONS, Device
 
 
 def _second(scene: Scene) -> tuple[Device, EnrollmentView]:

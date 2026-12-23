@@ -1,9 +1,9 @@
 """The order of the states of an enrollment."""
 
+from kit import Town
+from people import Json
+from season import choose, join
 from skadi.season.views import EnrollmentView, SeasonRace
-from tests.kit import Town
-from tests.people import Json
-from tests.season import choose, join
 
 
 def test_enrollments_move_in_order(town: Town) -> None:

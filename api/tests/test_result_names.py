@@ -4,12 +4,12 @@ from datetime import date
 
 from pydantic import TypeAdapter
 
+from custom import cards, custom
+from kit import Town
+from people import Json
+from season import race_of_two
 from skadi.catalog.views import RaceView
 from skadi.results.name_routes import Names, Wanted
-from tests.custom import cards, custom
-from tests.kit import Town
-from tests.people import Json
-from tests.season import race_of_two
 
 WANTED = TypeAdapter(list[Wanted])
 RUN: Json = {"distance_km": 12.0, "seconds": 4200}
