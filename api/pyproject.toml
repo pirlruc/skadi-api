@@ -203,5 +203,5 @@ DEP002 = ["uvicorn", "psycopg"]
 # database tests share one Postgres, so the run stays on one child.
 [tool.mutmut]
 source_paths = ["src/skadi"]
-also_copy = ["alembic", "alembic.ini", "src", "scripts", "../protocol"]
+also_copy = ["alembic", "alembic.ini", "openapi.json", "src", "scripts", "../protocol"]
 pytest_add_cli_args = ["-o", "addopts=", "-p", "no:cacheprovider", "-p", "no:xdist"]
