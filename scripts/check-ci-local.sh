@@ -33,6 +33,7 @@ skipped() {
 
 cleanup() {
 	$COMPOSE down -v --remove-orphans >/dev/null 2>&1 || true
+	docker compose -p skadi-tenant --env-file .env.example -f docker-compose.yml -f docker-compose.smoke.yml down -v --remove-orphans >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
@@ -100,10 +101,13 @@ python3 scripts/check_suppressions.py --base origin/main
 ran suppressions
 
 echo "==> ops.yml and release.yml: the jobs of commondevops that run here"
-# The pinned run-ops-local runs docs, policy, migration, pins, scaffold-verify, threshold-drift, and
+# The pinned run-ops-local runs docs, policy, migration, tenant-outsider (the stack of
+# scripts/tenant-start.sh, project skadi-tenant), pins, scaffold-verify, threshold-drift, and
 # suppressions of ops.yml, and the version check of release.yml. It names the others.
 sh scripts/run-ops-local.sh .github/workflows/ops.yml
-ran docs policy migration pins scaffold-verify threshold-drift
+ran docs policy migration tenant-outsider pins scaffold-verify threshold-drift
+# The job leaves its stack up. The compose step below needs the same ports.
+cleanup
 sh scripts/run-ops-local.sh .github/workflows/release.yml
 ran version-preflight
 skipped version "a one-line output of the tag, which only a tag push has"
@@ -198,14 +202,6 @@ until curl -fsS "http://127.0.0.1:${MAILPIT_PORT:-8025}/api/v1/messages" | grep 
 	test "$tries" -le 20
 	sleep 1
 done
-
-echo "==> tenant outsider: every route as a member and as an admin of another team (APP-TENANT-002)"
-python3 api/scripts/tenant_seed.py --api "http://127.0.0.1:${API_PORT:-8010}" --mail "http://127.0.0.1:${MAILPIT_PORT:-8025}" --out .cache/tenant-seeds.json
-.cache/scaffold-venv/bin/python .cache/commondevops/scripts/check_tenant_outsider.py --spec api/openapi.json \
-	--base-url "http://127.0.0.1:${API_PORT:-8010}" --seeds .cache/tenant-seeds.json \
-	--open-routes "$(workflow_value .github/workflows/ops.yml tenant-outsider open_routes)" \
-	--unproven-routes "$(workflow_value .github/workflows/ops.yml tenant-outsider unproven_routes)"
-ran tenant-outsider
 
 echo "==> backup and restore of every store (INFRA-DR-005, INFRA-DR-008)"
 sh scripts/check-backup-restore.sh
