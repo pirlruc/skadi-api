@@ -49,11 +49,12 @@ def test_a_full_pool_answers_busy_and_then_recovers(town: Town) -> None:
     passwords.POOL.reset(1, 0.05)
     known: Json = {"email": ana.email, "password": PHRASE}
     unknown: Json = {"email": "nobody@example.org", "password": PHRASE}
-    with passwords.POOL.slots:
-        for body in (known, unknown):
-            reply = town.visitor().call("POST", "/auth/login", body, 503)
-            assert reply.json()["code"] == "busy"
-            assert reply.headers["retry-after"] == "5"
+    passwords.POOL.hold()
+    for body in (known, unknown):
+        reply = town.visitor().call("POST", "/auth/login", body, 503)
+        assert reply.json()["code"] == "busy"
+        assert reply.headers["retry-after"] == "5"
+    passwords.POOL.release()
     town.visitor().call("POST", "/auth/login", known, 200)
     assert town.visitor().refused("POST", "/auth/login", unknown, 401) == "invalid_credentials"
     passwords.POOL.reset(2, 2.0)

@@ -124,7 +124,7 @@ class Unhandled:
 
         try:
             await self._app(scope, receive, watch)
-        except Exception as error:  # pylint: disable=broad-exception-caught
+        except Exception as error:
             log("unhandled_error", code=type(error).__name__)
             if scope["type"] == "http" and not started:
                 reply = problem(500, "internal_error", "Algo correu mal.")

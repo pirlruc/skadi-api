@@ -131,7 +131,7 @@ def cross(engine: Engine, revoke: Callable[[], None], work: Callable[[], None]) 
         def run() -> None:
             try:
                 step()
-            except Exception as error:  # pylint: disable=broad-exception-caught
+            except Exception as error:
                 errors.append(error)
 
         return run

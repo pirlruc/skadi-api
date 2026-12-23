@@ -2,7 +2,7 @@
 
 import os
 from pathlib import Path
-from threading import BoundedSemaphore
+from queue import Empty, Queue
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -40,11 +40,14 @@ class Pool:
     def __init__(self) -> None:
         """Start with the slots that the machine allows."""
         self.wait = 2.0
-        self.slots = BoundedSemaphore(default_slots(_memory_limit(), os.cpu_count() or 1))
+        self._free: Queue[None] = Queue()
+        self.reset(default_slots(_memory_limit(), os.cpu_count() or 1), self.wait)
 
     def reset(self, count: int, wait: float) -> None:
         """Replace the slots, for a new configuration."""
-        self.wait, self.slots = wait, BoundedSemaphore(count)
+        self.wait, self._free = wait, Queue(maxsize=count)
+        for _ in range(count):
+            self._free.put_nowait(None)
 
     def configure(self, settings: Settings) -> None:
         """Take the count and the wait from the settings."""
@@ -53,10 +56,16 @@ class Pool:
 
     def hold(self) -> None:
         """Take a slot, or refuse with 503 when none is free in time."""
-        if not self.slots.acquire(timeout=self.wait):
+        try:
+            self._free.get(timeout=self.wait)
+        except Empty:
             raise ApiError(
                 503, "busy", "O serviço está ocupado. Tenta daqui a pouco.", retry_after=5
-            )
+            ) from None
+
+    def release(self) -> None:
+        """Give a slot back."""
+        self._free.put_nowait(None)
 
 
 POOL = Pool()
@@ -68,7 +77,7 @@ def hash_password(password: str) -> str:
     try:
         return _HASHER.hash(password)
     finally:
-        POOL.slots.release()
+        POOL.release()
 
 
 def password_matches(stored: str | None, password: str) -> bool:
@@ -79,5 +88,5 @@ def password_matches(stored: str | None, password: str) -> bool:
     except (VerificationError, InvalidHashError):
         return False
     finally:
-        POOL.slots.release()
+        POOL.release()
     return stored is not None

@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -11,6 +11,7 @@ from skadi.catalog import source
 from skadi.catalog.client import SourceMissing
 from skadi.catalog.models import Race, RaceChange, Watermark
 from skadi.deps import Context
+from skadi.jobs.alive import beat
 from skadi.logging import log
 from skadi.notices.news import tell_change
 
@@ -22,7 +23,10 @@ def refresh(app: Context, db: Session, _payload: dict[str, str]) -> None:
     """Read the races that changed since the last time, then the change feed."""
     started = app.now()
     since = _read_until(db, "races")
-    count = sum(_copy(app, db, ident) for ident in source.listed_ids(app.fetch, since))
+    count = 0
+    for ident in source.listed_ids(app.fetch, since):
+        count += _copy(app, db, ident)
+        beat()
     _mark(db, "races", started)
     # The first copy is not news.
     news = _read_changes(app, db, _read_until(db, "changes") or started)
@@ -37,12 +41,16 @@ def review(app: Context, db: Session, _payload: dict[str, str]) -> None:
         return
     for ident in listed:
         _copy(app, db, ident)
-    copied = Race.source_id.is_not(None)
-    db.execute(
-        update(Race)
-        .where(copied, Race.source_id.not_in(listed), Race.withdrawn.is_(False))
-        .values(withdrawn=True, updated_at=app.now())
-    )
+        beat()
+    live = (Race.source_id.is_not(None), Race.withdrawn.is_(False))
+    stale = (*live, Race.source_id.not_in(listed))
+    total = db.scalar(select(func.count()).where(*live)) or 0
+    gone = db.scalar(select(func.count()).where(*stale)) or 0
+    # A listing that lacks most of the calendar is a fault of the calendar, not a cleanup.
+    if gone * 2 > total:
+        log("catalog review skipped", count=gone, kind="most of the calendar is missing")
+        return
+    db.execute(update(Race).where(*stale).values(withdrawn=True, updated_at=app.now()))
 
 
 def _copy(app: Context, db: Session, ident: UUID) -> bool:

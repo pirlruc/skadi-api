@@ -55,7 +55,7 @@ def deliver_push(app: Context, db: Session, payload: dict[str, str]) -> None:
     for row in db.scalars(select(PushAddress).where(PushAddress.user_id == user_id)).all():
         try:
             status = app.push(row.address, authorization(app.settings, row.address, app.now()))
-        except Exception as error:  # pylint: disable=broad-exception-caught
+        except Exception as error:
             # One browser that fails must not repeat the push to the others.
             log("push failed", code=type(error).__name__)
             continue
