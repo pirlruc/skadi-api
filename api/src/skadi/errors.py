@@ -7,6 +7,8 @@ from starlette.datastructures import MutableHeaders
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from skadi.logging import log
+
 _HEADERS = {
     "cache-control": "no-store",
     "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
@@ -57,6 +59,35 @@ def on_api_error(_request: Request, error: ApiError) -> JSONResponse:
 def on_invalid_body(_request: Request, _error: RequestValidationError) -> JSONResponse:
     """Report an invalid request without repeating any submitted value."""
     return problem(422, "invalid_request", "O pedido não é válido.")
+
+
+class Unhandled:
+    """ASGI middleware that turns an unexpected error into a problem and logs only its type.
+
+    The message of a database error holds the values of the row, so it never leaves this class.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        """Keep the downstream app."""
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Forward one call, and answer 500 when it raises."""
+        started = False
+
+        async def watch(message: Message) -> None:
+            """Remember that the reply has begun."""
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self._app(scope, receive, watch)
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            log("unhandled_error", code=type(error).__name__)
+            if scope["type"] == "http" and not started:
+                reply = problem(500, "internal_error", "Algo correu mal.")
+                await reply(scope, receive, send)
 
 
 class SecurityHeaders:

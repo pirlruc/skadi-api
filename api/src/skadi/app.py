@@ -9,7 +9,7 @@ from skadi.auth import routes as auth
 from skadi.catalog import routes as races
 from skadi.config import Settings
 from skadi.deps import Context, get_context, make_context
-from skadi.errors import ApiError, SecurityHeaders, on_api_error, on_invalid_body
+from skadi.errors import ApiError, SecurityHeaders, Unhandled, on_api_error, on_invalid_body
 from skadi.history import routes as history
 from skadi.notices import feed_routes, settings_routes
 from skadi.notices import routes as notices
@@ -75,6 +75,7 @@ def create_app(settings: Settings, context: Context | None = None) -> FastAPI:
     shared = context or make_context(settings)
     passwords.POOL.configure(settings)
     app.dependency_overrides[get_context] = lambda: shared
+    app.add_middleware(Unhandled)
     app.add_middleware(SecurityHeaders)
     app.exception_handler(ApiError)(on_api_error)
     app.exception_handler(RequestValidationError)(on_invalid_body)
