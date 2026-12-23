@@ -499,3 +499,69 @@ milestones:
             instructions:
               files: [api/src/skadi/vault/]
             verification: [An additive field lists the handovers]
+
+      - id: SKA-014
+        status: open
+        title: Read the catalog change feed from its resume cursor
+        overview:
+          problem: >-
+            The catalog sync reads the scraper change feed with `since`, a timestamp watermark
+            minus a one hour overlap. Since scraper 1.6.0 the feed stamps rows at commit and every
+            page carries a `resume_cursor`, which is the exact place to continue. The overlap
+            re-reads up to an hour of changes on every run and still depends on clock agreement.
+          goal: The sync stores the last `resume_cursor` and continues from it, and reads by time only on its first run.
+        decision: >-
+          In the context of a calendar copied from the scraper change feed, facing a timestamp
+          watermark with an overlap, we decided to store the feed's resume cursor and continue from
+          it, to achieve a read that neither skips nor repeats, accepting a fallback read by time
+          when the cursor is missing or refused.
+        acceptance_criteria:
+          - The sync stores the resume cursor of the last page in the same transaction as the changes it kept
+          - A refused or missing cursor falls back to a read by time and logs it
+          - Tests cover a resumed read, a refused cursor, and the first run
+        guardrail_refs: [APP-PAGE-001, APP-PAGE-002, APP-PIPE-002]
+        tasks:
+          - id: SKA-014-T1
+            status: open
+            title: Store and use the resume cursor of the change feed
+            instructions:
+              files: [api/src/skadi/catalog/sync.py, api/src/skadi/catalog/source.py]
+            verification: [The catalog sync tests for a resumed read and a refused cursor pass]
+          - id: SKA-014-T2
+            status: open
+            title: Let the gate stacks use their own subnet
+            instructions:
+              files: [docker-compose.yml, scripts/check-ci-local.sh]
+            verification:
+              - The local gate passes while a stack from the same Compose file is running
+              - TRUSTED_PROXY_NETWORKS still names only the web address of the stack's own network
+
+      - id: SKA-015
+        status: open
+        title: Let Dependabot clone the private submodules
+        overview:
+          problem: >-
+            Dependabot clones the repository with its submodules for every ecosystem. The
+            scaffold and guardrails submodules are private, and no updates entry attaches a git
+            registry, so every security update fails with "Cloning of submodule failed" and an
+            advisory has to be fixed by hand. The DEPENDABOT_GITHUB_TOKEN secret already exists.
+          goal: Dependabot security updates open pull requests again.
+        decision: >-
+          In the context of Dependabot updates in a repository with private submodules, facing
+          security updates that cannot clone the repository, we decided to define the
+          github-private git registry with the Dependabot token and attach it to every updates
+          entry, to achieve security updates that run (SC-DEP-005), accepting one registries line
+          per entry.
+        acceptance_criteria:
+          - The registries block is defined and every updates entry lists github-private
+          - A Dependabot security or version run after the merge clones the submodules without an error
+        guardrail_refs: [SC-DEP-005]
+        tasks:
+          - id: SKA-015-T1
+            status: open
+            title: Define the git registry and attach it to every updates entry
+            instructions:
+              files: [.github/dependabot.yml]
+            verification:
+              - The Dependabot run log after the merge has no "Cloning of submodule failed"
+              - sh scripts/check-ci-local.sh
