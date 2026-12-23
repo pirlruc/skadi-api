@@ -1,5 +1,6 @@
 """Limits that a stranger can reach: body size, mail login, push targets, and session age."""
 
+from collections.abc import Iterator
 from dataclasses import replace
 
 import pytest
@@ -25,7 +26,7 @@ def test_a_big_body_is_refused_before_it_is_read(town: Town) -> None:
     reply = client.post("/api/v1/auth/login", content=big, headers={"content-type": "text/plain"})
     assert (reply.status_code, reply.json()["code"]) == (413, "too_large")
 
-    def stream() -> object:
+    def stream() -> Iterator[bytes]:
         for _ in range(5):
             yield b"x" * (1024 * 1024)
 

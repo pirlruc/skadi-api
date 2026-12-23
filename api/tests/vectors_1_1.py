@@ -13,7 +13,7 @@ import vectors
 TARGET = Path(__file__).resolve().parents[2] / "protocol" / "vectors" / "v1.1.json"
 NOW = "2027-02-01T10:00:00Z"
 OTHER = "0b4d6c1e-7a52-4c3f-9a10-0000000000ff"
-_Row = dict[str, str | int | bool]
+_Row = dict[str, object]
 
 
 def asked() -> dict[str, str | int]:
