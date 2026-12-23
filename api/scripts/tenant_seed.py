@@ -199,6 +199,8 @@ def teams(stack: Stack, ana: str, rui: tuple[str, str], ze: str) -> dict[str, st
     race = key(stack.call("POST", f"/teams/{team}/races", race_body(), ana), "id")
     stack.call("PUT", f"/teams/{team}/season/{race}", {}, ana)
     ids = {"team_id": team, "race_id": race, **sign_up(stack, team, race, (ana, rui[1]))}
+    # An accepted invitation leaves the list, so a second one stays open.
+    stack.call("POST", f"/teams/{team}/invitations", {"email": "open@example.org"}, ana)
     invitations = rows(stack.call("GET", f"/teams/{team}/invitations", None, ana))
     stack.call("POST", f"/teams/{team}/history", {"rows": [PAST]}, ana)
     past = rows(stack.call("GET", f"/teams/{team}/history", None, ana))
