@@ -8,7 +8,7 @@ import pytest
 from skadi.results.statistics import Performance, bests, standard_distance, totals
 from skadi.results.statistics_routes import Statistics
 from skadi.season.views import EnrollmentView
-from tests.calendar import make_facts
+from tests.calendar_kit import make_facts
 from tests.kit import Town
 from tests.people import Json
 from tests.season import choose, join

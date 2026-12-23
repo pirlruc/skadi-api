@@ -11,7 +11,7 @@ from skadi.deps import Context
 from skadi.jobs.worker import run_one
 from skadi.mail import Mail
 from skadi.teams.routes import TeamView
-from tests.calendar import Calendar
+from tests.calendar_kit import Calendar
 from tests.people import PHRASE, Json, Person
 
 START = datetime(2027, 1, 10, 12, 0, tzinfo=UTC)

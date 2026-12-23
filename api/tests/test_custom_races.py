@@ -3,7 +3,7 @@
 from uuid import uuid4
 
 from skadi.catalog.views import RaceView
-from tests.calendar import make_facts
+from tests.calendar_kit import make_facts
 from tests.custom import cards, custom
 from tests.kit import START, Town
 from tests.people import Json

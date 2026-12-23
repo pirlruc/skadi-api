@@ -7,7 +7,7 @@ from pydantic import TypeAdapter
 from skadi.social.rating_routes import Ratings
 from skadi.social.trip_routes import TripView
 from skadi.social.vote_routes import Votes
-from tests.calendar import make_facts
+from tests.calendar_kit import make_facts
 from tests.custom import cards
 from tests.kit import Town
 from tests.people import Json, Person

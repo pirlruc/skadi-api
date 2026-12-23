@@ -1,7 +1,7 @@
 """Kinds of distance."""
 
 from skadi.scoring.rules import Variety
-from tests.calendar import make_distance, make_facts
+from tests.calendar_kit import make_distance, make_facts
 from tests.criteria import part
 
 
