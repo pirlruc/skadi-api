@@ -66,6 +66,8 @@ mypy_path = ["src"]
 [tool.pytest.ini_options]
 addopts = ["--cov=skadi", "--cov-branch", "--cov-fail-under=95", "--cov-report=term-missing"]
 testpaths = ["tests"]
+# `scripts` is imported by two tests, and tests/ is no longer a package that puts this folder on the path.
+pythonpath = ["."]
 
 [tool.coverage.run]
 branch = true
