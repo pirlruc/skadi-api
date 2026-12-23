@@ -1,5 +1,6 @@
 """The calendar of one person, for calendar apps that cannot sign in."""
 
+from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Response
@@ -44,7 +45,9 @@ def _races(app: App, db: Db, user_id: UUID) -> list[Appointment]:
     return found
 
 
-_ICS = {200: {"content": {"text/calendar": {"schema": {"type": "string"}}}}}
+_ICS: dict[int | str, dict[str, Any]] = {
+    200: {"content": {"text/calendar": {"schema": {"type": "string"}}}}
+}
 
 
 @router.get("/{token}.ics", response_class=Response, responses=_ICS)

@@ -60,9 +60,22 @@ def test_a_full_pool_answers_busy_and_then_recovers(town: Town) -> None:
     passwords.POOL.reset(2, 2.0)
 
 
+class _Refuses:
+    """A hasher that refuses every password and remembers the hash it was given."""
+
+    def __init__(self) -> None:
+        """Start with no call."""
+        self.hashes: list[str] = []
+
+    def verify(self, digest: str, _password: str) -> bool:
+        """Refuse."""
+        self.hashes.append(digest)
+        raise VerificationError
+
+
 def test_an_unknown_account_still_costs_a_hash() -> None:
     """The same work for a stranger, so the time does not tell who has an account."""
-    with patch.object(passwords, "_HASHER") as hasher:
-        hasher.verify.side_effect = VerificationError
+    hasher = _Refuses()
+    with patch.object(passwords, "_HASHER", hasher):
         assert passwords.password_matches(None, "anything") is False
-    assert hasher.verify.call_args.args[0] == passwords.NOBODY
+    assert hasher.hashes == [passwords.NOBODY]

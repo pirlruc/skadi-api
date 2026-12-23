@@ -106,31 +106,23 @@ def _athletes(db: Session, race_ids: list[UUID]) -> set[UUID]:
 
 def merge(app: Context, db: Session, change: source.Change) -> bool:
     """Apply one `merged` change in one transaction. Tell whether anything was written."""
-    try:
-        old = UUID(change.old_value)
-    except ValueError:
+    old = _uuid(change.old_value)
+    if old is None:
         return False
     gone, kept = _by_source(db, old), _by_source(db, change.event_id)
     if gone is None or gone is kept:
         stored = _note(db, change, kept)
         db.commit()
         return stored
-    try:
-        facts = kept.facts if kept else source.read_facts(app.fetch, change.event_id)
-    except SourceMissing:
+    held = _hold(app, db, gone, kept, change)
+    if held is None:
         return False
-    ids = [gone.id, *([kept.id] if kept else [])]
-    if not _lock(db, ids):
-        db.rollback()
-        return False
-    gone = db.get(Race, gone.id, populate_existing=True)
-    if gone is None:
-        db.rollback()
-        return False
-    teams = set(db.scalars(select(TeamRace.team_id).where(TeamRace.race_id.in_(ids))))
-    plain = kept is None or not _used(db, kept.id)
+    gone, facts = held
+    teams = set(
+        db.scalars(select(TeamRace.team_id).where(TeamRace.race_id.in_([gone.id, *_ids(kept)])))
+    )
     mapping = twins(gone.facts, facts)
-    if plain or kept is None:
+    if kept is None or not _used(db, kept.id):
         survivor = _take_over(app, db, gone, kept, facts, change, mapping)
     else:
         _move_children(app, db, gone, kept, mapping)
@@ -142,6 +134,37 @@ def merge(app: Context, db: Session, change: source.Change) -> bool:
         notify(db, app.now(), people, "race_merged", team_id, survivor.id, str(change.id))
     db.commit()
     return True
+
+
+def _uuid(text: str) -> UUID | None:
+    """Read an id, or None when the text is not one."""
+    try:
+        return UUID(text)
+    except ValueError:
+        return None
+
+
+def _ids(race: Race | None) -> list[UUID]:
+    """Return the id of a race that exists, as a list."""
+    return [] if race is None else [race.id]
+
+
+def _hold(
+    app: Context, db: Session, gone: Race, kept: Race | None, change: source.Change
+) -> tuple[Race, Facts] | None:
+    """Read the facts of the kept event and lock both races. None means nothing to do now."""
+    try:
+        facts = kept.facts if kept else source.read_facts(app.fetch, change.event_id)
+    except SourceMissing:
+        return None
+    if not _lock(db, [gone.id, *_ids(kept)]):
+        db.rollback()
+        return None
+    locked = db.get(Race, gone.id, populate_existing=True)
+    if locked is None:
+        db.rollback()
+        return None
+    return locked, facts
 
 
 def _note(db: Session, change: source.Change, race: Race | None) -> bool:

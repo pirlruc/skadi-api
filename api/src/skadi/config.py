@@ -2,13 +2,20 @@
 
 from typing import Annotated
 
-from pydantic import Field, IPvAnyNetwork, SecretStr, field_validator
+from pydantic import BeforeValidator, Field, IPvAnyNetwork, SecretStr
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from skadi.logging import log
 
 _MIN_SECRET = 32
 _PLACEHOLDER = "change-me"
+
+
+def _split(value: object) -> object:
+    """Read the list of networks from one variable."""
+    if isinstance(value, str):
+        return [part.strip() for part in value.split(",") if part.strip()]
+    return value
 
 
 class Settings(BaseSettings):
@@ -39,7 +46,9 @@ class Settings(BaseSettings):
     registration_open: bool = True
     # Networks of the proxies that may write X-Forwarded-For, as a comma-separated list of CIDRs.
     # A request from any other address is taken at its word only for its own address.
-    trusted_proxy_networks: Annotated[list[IPvAnyNetwork], NoDecode] = Field(default_factory=list)
+    trusted_proxy_networks: Annotated[list[IPvAnyNetwork], NoDecode, BeforeValidator(_split)] = (
+        Field(default_factory=list)
+    )
     # Deprecated: a number of proxies, which stands for the private networks. Use the list.
     trusted_proxies: Annotated[int, Field(ge=0, le=5)] = 0
     # How many password hashes may run at once. Each one takes 64 MiB. Without a value, a quarter of
@@ -48,18 +57,18 @@ class Settings(BaseSettings):
     # How long a request waits for a slot before it gets 503.
     password_hash_wait_seconds: Annotated[float, Field(gt=0, le=30)] = 2.0
 
-    @field_validator("trusted_proxy_networks", mode="before")
-    @classmethod
-    def _split(cls, value: object) -> object:
-        """Read the list from one variable."""
-        if isinstance(value, str):
-            return [part.strip() for part in value.split(",") if part.strip()]
-        return value
-
 
 def load_settings() -> Settings:
     """Load settings from the environment."""
     return Settings()
+
+
+def _check_options(settings: Settings) -> None:
+    """Refuse a mail setting that sends a password in the open, and name a deprecated one."""
+    if settings.trusted_proxies and not settings.trusted_proxy_networks:
+        log("deprecated_setting", code="trusted_proxies")
+    if settings.smtp_user and not settings.smtp_tls:
+        raise SystemExit("SMTP_USER needs SMTP_TLS=true, or the password goes out in the open")
 
 
 def validate_settings(settings: Settings) -> None:
@@ -69,10 +78,7 @@ def validate_settings(settings: Settings) -> None:
         secret = value.get_secret_value()
         if len(secret) < _MIN_SECRET or secret.startswith(_PLACEHOLDER):
             raise SystemExit(f"{name} must be a random value of 32 characters or more")
-    if settings.trusted_proxies and not settings.trusted_proxy_networks:
-        log("deprecated_setting", code="trusted_proxies")
-    if settings.smtp_user and not settings.smtp_tls:
-        raise SystemExit("SMTP_USER needs SMTP_TLS=true, or the password goes out in the open")
+    _check_options(settings)
     secure_origin = settings.public_url.startswith("https://")
     if settings.cookie_secure and not secure_origin:
         raise SystemExit("PUBLIC_URL must use https unless COOKIE_SECURE=false")
