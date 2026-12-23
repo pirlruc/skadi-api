@@ -75,8 +75,8 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
   `SKADI_WEB_IMAGE`.
 - The OpenAPI comparison and the migration check run from the pinned `commondevops`. The local gate
   fetches that commit into `.cache/commondevops`.
-- The image build passes `dockle_accept_files: settings.py`: dockle reads `skadi/settings.py` as a
-  credential file. It holds setting names only.
+- dockle reads a module named `settings.py` as a credential file, so the settings module is `skadi/config.py`. Do not
+  add `dockle_accept_files`.
 - The mutation run has about 5,500 mutants, and a survivor runs every test that reaches it
   (about 50 s). Run one package by hand: `cd api && uv run mutmut run 'skadi.tokens.*'`. A first
   hosted run shows whether 240 minutes per package is enough.

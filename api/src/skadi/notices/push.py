@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from skadi.settings import Settings
+from skadi.config import Settings
 from skadi.signing import b64, derive, point, sign
 
 # These addresses come from browsers, and the server sends requests to them. So only known

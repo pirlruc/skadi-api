@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from email.message import EmailMessage
 
-from skadi.settings import Settings
+from skadi.config import Settings
 
 _TIMEOUT = 20
 

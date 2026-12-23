@@ -63,9 +63,6 @@ jobs:
       image_name: skadi-api:ci
       artifact_name: api-image
       structure_test_config: ""
-      # dockle reads skadi/settings.py as a credential file (CIS-DI-0010). It holds the names of
-      # the settings, and the values come from the environment. No other exemption applies.
-      dockle_accept_files: settings.py
       scripts_ref: 3c61eb4aecb95e65638d79f125a109e4bfba20b9
       blocking: true
 

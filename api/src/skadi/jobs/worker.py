@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from skadi import mailing
 from skadi.auth import sessions, throttle
 from skadi.catalog import sync
+from skadi.config import load_settings, validate_settings
 from skadi.deps import Context, make_context
 from skadi.jobs.alive import beat
 from skadi.jobs.models import Job
@@ -17,7 +18,6 @@ from skadi.jobs.queue import claim, enqueue, fail, finish, prune
 from skadi.logging import configure_logging, log
 from skadi.notices import news
 from skadi.notices.notify import deliver_push
-from skadi.settings import load_settings, validate_settings
 from skadi.vault import drops
 
 type Handler = Callable[[Context, Session, dict[str, str]], None]

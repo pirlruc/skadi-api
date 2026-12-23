@@ -16,9 +16,9 @@ from pydantic import SecretStr
 from sqlalchemy import Engine, make_url, text
 
 from skadi.app import create_app
+from skadi.config import Settings
 from skadi.db import make_engine, make_sessions
 from skadi.deps import Context
-from skadi.settings import Settings
 from tests.kit import Town, World
 from tests.scene import Scene, make_scene
 from tests.server import serve

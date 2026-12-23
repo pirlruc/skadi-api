@@ -148,9 +148,8 @@ bash "$CONTAINER/scripts/check-container-local.sh" --dockerfile "$ROOT/api/Docke
 size="$(docker image inspect "$IMAGE" --format '{{.Size}}')"
 echo "$IMAGE $size bytes (limit $MAX_BYTES)"
 test "$size" -le "$MAX_BYTES"
-# dockle with the one exemption that api-build passes.
-DOCKLE_ACCEPT_FILES="$(workflow_value .github/workflows/images.yml api-build dockle_accept_files)" \
-	sh "$CONTAINER/scripts/dockle-image.sh" "$IMAGE"
+# dockle with no exemption, as api-build runs it.
+sh "$CONTAINER/scripts/dockle-image.sh" "$IMAGE"
 ran api-lint api-build api-scan
 
 echo "==> compose"

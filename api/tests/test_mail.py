@@ -3,9 +3,9 @@
 import pytest
 from pydantic import SecretStr
 
+from skadi.config import Settings
 from skadi.jobs.queue import enqueue
 from skadi.mail import Mail, smtp_sender, to_message
-from skadi.settings import Settings
 from tests.kit import Town
 
 

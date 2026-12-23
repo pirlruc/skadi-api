@@ -33,7 +33,7 @@ jobs:
             names: >-
               skadi.app.* skadi.db.* skadi.deps.* skadi.errors.* skadi.fields.* skadi.health.*
               skadi.logging.* skadi.mail.* skadi.mailing.* skadi.main.* skadi.models.*
-              skadi.settings.* skadi.signing.* skadi.tables.* skadi.tokens.*
+              skadi.config.* skadi.signing.* skadi.tables.* skadi.tokens.*
           - part: auth
             names: skadi.auth.*
           - part: catalog

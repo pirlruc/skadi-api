@@ -4,7 +4,7 @@ import pytest
 
 from skadi.catalog import client as source
 from skadi.catalog.names import series_name
-from skadi.settings import Settings
+from skadi.config import Settings
 
 
 def test_reads_and_refuses(address: str) -> None:

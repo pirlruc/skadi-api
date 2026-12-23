@@ -5,7 +5,7 @@ from collections.abc import Callable
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from skadi.settings import Settings
+from skadi.config import Settings
 
 Sessions = Callable[[], Session]
 

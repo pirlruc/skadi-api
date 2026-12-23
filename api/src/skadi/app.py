@@ -7,6 +7,7 @@ from skadi import __version__, health
 from skadi.auth import me_routes, password_routes
 from skadi.auth import routes as auth
 from skadi.catalog import routes as races
+from skadi.config import Settings
 from skadi.deps import Context, get_context, make_context
 from skadi.errors import ApiError, SecurityHeaders, on_api_error, on_invalid_body
 from skadi.history import routes as history
@@ -16,7 +17,6 @@ from skadi.results import match_routes, name_routes, statistics_routes
 from skadi.results import routes as results
 from skadi.scoring import routes as scoring
 from skadi.season import budget_routes, enrollment_routes, race_routes, signup_routes
-from skadi.settings import Settings
 from skadi.social import rating_routes, trip_routes, vote_routes
 from skadi.teams import invitation_routes, member_routes
 from skadi.teams import routes as teams
