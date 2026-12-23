@@ -7,7 +7,7 @@ from pydantic import TypeAdapter
 from skadi.catalog.routes import ChangeView
 from skadi.catalog.source import Elevation
 from skadi.catalog.views import RaceView
-from tests.calendar import make_facts
+from tests.calendar_kit import make_facts
 from tests.custom import cards
 from tests.kit import START, Town
 

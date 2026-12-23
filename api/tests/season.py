@@ -6,7 +6,7 @@ from pydantic import TypeAdapter
 
 from skadi.catalog.facts import Facts
 from skadi.season.views import EnrollmentView, SeasonCard, SeasonRace
-from tests.calendar import make_facts
+from tests.calendar_kit import make_facts
 from tests.custom import cards
 from tests.kit import Town
 from tests.people import Json, Person

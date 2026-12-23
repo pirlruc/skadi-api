@@ -6,7 +6,7 @@ import pytest
 
 from skadi.scoring.presets import presets
 from skadi.scoring.rules import Bracket, Custom, Proximity, Reputation
-from tests.calendar import make_distance, make_facts
+from tests.calendar_kit import make_distance, make_facts
 from tests.criteria import part
 
 PORTO = (41.1579, -8.6291)

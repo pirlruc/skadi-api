@@ -5,7 +5,7 @@ from datetime import timedelta
 from skadi.catalog.facts import Facts
 from skadi.season.budget_routes import Budget
 from skadi.season.views import EnrollmentView, SeasonRace
-from tests.calendar import make_facts, make_window
+from tests.calendar_kit import make_facts, make_window
 from tests.kit import START, Town
 from tests.people import Json
 from tests.season import choose, join, rows

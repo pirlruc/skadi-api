@@ -6,7 +6,7 @@ import pytest
 
 from skadi.scoring.routes import Ranking
 from skadi.season.views import EnrollmentView
-from tests.calendar import make_facts
+from tests.calendar_kit import make_facts
 from tests.kit import START, Town
 from tests.season import choose, join
 

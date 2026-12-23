@@ -11,7 +11,7 @@ from skadi.scoring.presets import presets
 from skadi.scoring.routes import Ranking
 from skadi.scoring.rules import Scoring
 from skadi.scoring.totals import total
-from tests.calendar import make_facts
+from tests.calendar_kit import make_facts
 from tests.custom import cards
 from tests.kit import START, Town
 from tests.people import Json, plain
