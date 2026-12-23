@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
-from skadi.catalog.client import Fetch
+from skadi.catalog.client import Fetch, SourceDown
 from skadi.catalog.facts import Facts
 
 _PAGE = "100"
@@ -49,28 +49,42 @@ class Elevation(BaseModel):
     samples: list[tuple[float, float]]
 
 
+def _next(page_cursor: str | None, seen: set[str]) -> str | None:
+    """Return the cursor of the next page. A cursor that came before stops the read."""
+    if page_cursor is None or page_cursor == "":
+        return None
+    if page_cursor in seen:
+        raise SourceDown("the cursor of the calendar does not move")
+    seen.add(page_cursor)
+    return page_cursor
+
+
 def listed_ids(fetch: Fetch, updated_since: datetime | None) -> Iterator[UUID]:
     """Yield the ids of the races, or of those that changed since a moment."""
     params = {"limit": _PAGE}
     if updated_since is not None:
         params["updated_since"] = updated_since.isoformat()
+    seen: set[str] = set()
     while True:
         page = _Page.model_validate_json(fetch("/events", params))
         yield from (item.id for item in page.items)
-        if not page.next_cursor:
+        cursor = _next(page.next_cursor, seen)
+        if cursor is None:
             return
-        params["cursor"] = page.next_cursor
+        params["cursor"] = cursor
 
 
 def changes(fetch: Fetch, since: datetime) -> Iterator[Change]:
     """Yield the entries of the change feed, oldest first."""
     params = {"limit": _PAGE, "since": since.isoformat()}
+    seen: set[str] = set()
     while True:
         page = _ChangePage.model_validate_json(fetch("/events/changes", params))
         yield from page.items
-        if not page.next_cursor:
+        cursor = _next(page.next_cursor, seen)
+        if cursor is None:
             return
-        params["cursor"] = page.next_cursor
+        params["cursor"] = cursor
 
 
 def read_facts(fetch: Fetch, event_id: UUID) -> Facts:

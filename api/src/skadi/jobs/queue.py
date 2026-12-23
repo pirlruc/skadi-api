@@ -28,22 +28,28 @@ def enqueue(
 
 
 def claim(db: Session, now: datetime) -> Job | None:
-    """Take the next due job, or one whose worker died."""
+    """Take the next due job, or one whose worker died. A job that died six times is given up."""
     lost = (Job.status == "running") & (Job.locked_until < now)
     queued = (Job.status == "queued") & (Job.run_after <= now)
-    job: Job | None = db.scalar(
-        select(Job)
-        .where(or_(queued, lost))
-        .order_by(Job.run_after)
-        .limit(1)
-        .with_for_update(skip_locked=True)
-    )
-    if job is not None:
+    while True:
+        job: Job | None = db.scalar(
+            select(Job)
+            .where(or_(queued, lost))
+            .order_by(Job.run_after)
+            .limit(1)
+            .with_for_update(skip_locked=True)
+        )
+        if job is None:
+            return None
+        if job.status == "running" and job.attempts >= _MAX_ATTEMPTS:
+            job.status, job.last_error = "dead", "LeaseExpired"
+            db.commit()
+            continue
         job.status = "running"
         job.attempts += 1
         job.locked_until = now + _LEASE
         db.commit()
-    return job
+        return job
 
 
 def finish(job: Job) -> None:

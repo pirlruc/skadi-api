@@ -66,3 +66,15 @@ def test_old_rows_are_deleted(town: Town) -> None:
     with town.app.sessions() as db:
         kinds = db.scalars(select(Job.kind).where(Job.status == "done")).all()
     assert sorted(kinds) == sorted(PERIODS)
+
+
+def test_a_job_that_kills_its_worker_is_given_up(town: Town) -> None:
+    """Only a crash counts here: the lease runs out six times, and the seventh claim marks it dead."""
+    with town.app.sessions() as db:
+        enqueue(db, town.world.now, "clean")
+        db.commit()
+        for turn in range(6):
+            assert claim(db, town.world.now + timedelta(minutes=11 * turn)) is not None
+        assert claim(db, town.world.now + timedelta(minutes=11 * 6)) is None
+        job = db.scalars(select(Job)).one()
+        assert (job.status, job.attempts, job.last_error) == ("dead", 6, "LeaseExpired")
