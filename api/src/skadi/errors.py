@@ -17,6 +17,12 @@ _HEADERS = {
 }
 
 
+# A reply whose body is `null`. The document says so, so the contract check can see inside it.
+NOTHING: dict[int | str, dict[str, object]] = {
+    202: {"content": {"application/json": {"schema": {"type": "null"}}}}
+}
+
+
 class Problem(BaseModel):
     """Body of every error reply. Clients branch on `code`, never on `title`."""
 

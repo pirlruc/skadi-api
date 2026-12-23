@@ -9,6 +9,7 @@ x-api: &api
     PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:5183}
     COOKIE_SECURE: ${COOKIE_SECURE:-true}
     SCRAPER_API_BASE_URL: ${SCRAPER_API_BASE_URL:?set SCRAPER_API_BASE_URL}
+    CATALOG_SYNC: ${CATALOG_SYNC:-true}
     # The web app, at the fixed address below. Add the network of an HTTPS proxy in front of it.
     TRUSTED_PROXY_NETWORKS: ${TRUSTED_PROXY_NETWORKS:-172.29.58.10/32}
     REGISTRATION_OPEN: ${REGISTRATION_OPEN:-true}

@@ -11,11 +11,12 @@ from skadi.auth.throttle import (
     spend_mail,
 )
 from skadi.deps import App, Db
+from skadi.errors import NOTHING
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 
-@router.post("/password/forgot", status_code=202)
+@router.post("/password/forgot", status_code=202, responses=NOTHING)
 def forgot(body: AddressOnly, request: Request, app: App, db: Db) -> None:
     """Send a link for a new password. The reply does not tell whether the account exists."""
     spend_mail(request, app, db, body.email)

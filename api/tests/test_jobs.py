@@ -1,15 +1,17 @@
 """The queue, its retries, and the mail server."""
 
+from dataclasses import replace
 from datetime import timedelta
 
 from sqlalchemy import select
 
+from calendar_kit import make_facts
 from kit import Town
 from people import Json
 from skadi.deps import Context
 from skadi.jobs.models import Job
 from skadi.jobs.queue import claim, enqueue
-from skadi.jobs.worker import PERIODS
+from skadi.jobs.worker import PERIODS, run_one
 
 BODY: Json = {"email": "ana@example.org", "alias": "Ana", "password": "uma palavra comprida"}
 
@@ -78,3 +80,15 @@ def test_a_job_that_kills_its_worker_is_given_up(town: Town) -> None:
         assert claim(db, town.world.now + timedelta(minutes=11 * 6)) is None
         job = db.scalars(select(Job)).one()
         assert (job.status, job.attempts, job.last_error) == ("dead", 6, "LeaseExpired")
+
+
+def test_a_stack_can_turn_off_the_calendar_jobs(town: Town) -> None:
+    """A smoke run must send nothing to an external service (APP-TEST-002)."""
+    quiet = replace(town.app, settings=town.app.settings.model_copy(update={"catalog_sync": False}))
+    town.world.calendar.put(make_facts(), town.world.now)
+    while run_one(quiet):
+        pass
+    with town.app.sessions() as db:
+        kinds = set(db.scalars(select(Job.kind)))
+    assert kinds == set(PERIODS) - {"catalog", "catalog_review"}
+    assert town.world.calendar.asked == []

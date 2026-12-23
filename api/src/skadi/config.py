@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     # Off only for a local stack without HTTPS.
     cookie_secure: bool = True
     scraper_api_base_url: str = "http://127.0.0.1:8000"
+    # With false the worker plans no job that calls the scraper. A smoke run turns it off.
+    catalog_sync: bool = True
     smtp_host: str = "127.0.0.1"
     smtp_port: int = 1025
     smtp_user: str = ""

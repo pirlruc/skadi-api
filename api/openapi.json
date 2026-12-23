@@ -72,7 +72,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "null"
+                }
               }
             }
           },
@@ -246,7 +248,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "null"
+                }
               }
             }
           },
@@ -1750,7 +1754,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful Response"
+            "description": "Successful Response",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -6398,7 +6409,8 @@
           "phone",
           "shirt_size",
           "tax_number"
-        ]
+        ],
+        "description": "Closed for v1: the list is final until the next major version, and a client may rely on it."
       },
       "HTTPValidationError": {
         "properties": {
@@ -8524,7 +8536,8 @@
               "youth",
               "own"
             ],
-            "title": "Preset"
+            "title": "Preset",
+            "description": "Closed for v1: the list is final until the next major version, and a client may rely on it."
           },
           "criteria": {
             "items": {
@@ -8533,7 +8546,8 @@
             "type": "array",
             "maxItems": 20,
             "minItems": 1,
-            "title": "Criteria"
+            "title": "Criteria",
+            "description": "Each criterion has a `kind`. Closed for v1: the kinds are final until the next major version."
           },
           "normalize": {
             "type": "boolean",
@@ -9812,7 +9826,8 @@
               "passphrase",
               "passkey"
             ],
-            "title": "Method"
+            "title": "Method",
+            "description": "Closed for v1: the list is final until the next major version, and a client may rely on it."
           },
           "credential_id": {
             "anyOf": [

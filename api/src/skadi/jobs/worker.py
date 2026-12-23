@@ -49,11 +49,16 @@ PERIODS: Mapping[str, timedelta] = {
     "catalog_review": timedelta(days=1),
 }
 
+# Jobs that send a request to the scraper.
+_EXTERNAL = frozenset({"catalog", "catalog_review"})
+
 
 def plan(app: Context, db: Session) -> None:
     """Queue each periodic job once per period, however many workers run."""
     now = app.now()
     for kind, period in PERIODS.items():
+        if kind in _EXTERNAL and not app.settings.catalog_sync:
+            continue
         number = int(now.timestamp() // period.total_seconds())
         enqueue(db, now, kind, key=f"{kind}:{number}")
     db.commit()

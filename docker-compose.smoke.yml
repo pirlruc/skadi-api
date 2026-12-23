@@ -4,6 +4,8 @@ x-checks: &checks
     SESSION_SECRET: smoke-only-0123456789-0123456789-0123
     AUDIT_SECRET: smoke-only-abcdefghij-abcdefghij-abcd
     COOKIE_SECURE: "false"
+    # The scheduler would call the scraper, which a smoke run must not do (APP-TEST-002).
+    CATALOG_SYNC: "false"
 
 services:
   api: *checks

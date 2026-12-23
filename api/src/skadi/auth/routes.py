@@ -24,7 +24,7 @@ from skadi.auth.throttle import (
     spend_mail,
 )
 from skadi.deps import App, Db
-from skadi.errors import ApiError
+from skadi.errors import NOTHING, ApiError
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -37,7 +37,7 @@ def _tokens(opened: Opened) -> Tokens | None:
     return Tokens(access_token=opened.token, refresh_token=opened.refresh, expires_in=seconds)
 
 
-@router.post("/register", status_code=202)
+@router.post("/register", status_code=202, responses=NOTHING)
 def register(body: Registration, request: Request, app: App, db: Db) -> None:
     """Create an account. The reply is the same when the address already has one."""
     if not app.settings.registration_open:

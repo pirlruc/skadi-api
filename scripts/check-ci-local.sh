@@ -153,6 +153,8 @@ mkdir -p "$REPORTS"
 	PYTHONPATH=. uv run python "$PYDEVOPS/scripts/hypothesis_profile_check.py" ci tests
 	uv run python scripts/export_openapi.py --check
 	uv run pytest -q --hypothesis-profile ci
+	# PY-API-004: the models and the migrations agree. The tests leave the test database at head.
+	DATABASE_URL=postgresql+psycopg://skadi:skadi@127.0.0.1:54331/skadi uv run alembic check
 )
 ran python-quality
 echo "note: python-quality runs the tools of api/uv.lock here and the ci-python image in CI, so a tool release can differ"

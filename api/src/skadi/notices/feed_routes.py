@@ -44,7 +44,10 @@ def _races(app: App, db: Db, user_id: UUID) -> list[Appointment]:
     return found
 
 
-@router.get("/{token}.ics", response_class=Response)
+_ICS = {200: {"content": {"text/calendar": {"schema": {"type": "string"}}}}}
+
+
+@router.get("/{token}.ics", response_class=Response, responses=_ICS)
 def feed(token: str, app: App, db: Db) -> Response:
     """Return the calendar. The address is the only key, so it holds no personal data."""
     feed_id = read_link_token(app.settings, "calendar", token)
