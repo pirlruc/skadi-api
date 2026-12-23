@@ -10,3 +10,6 @@ x-checks: &checks
 services:
   api: *checks
   worker: *checks
+  # The web app is a private image of another repository. Its own end-to-end job runs it against this API.
+  web:
+    profiles: ["web"]
