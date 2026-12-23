@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from skadi.catalog.models import Race
 from skadi.errors import ApiError
@@ -19,7 +19,7 @@ class TermsBody(Body):
     """What the team decides about a race."""
 
     stage: Stage = "selected"
-    deadline: datetime | None = None
+    deadline: AwareDatetime | None = None
     distance_ids: Annotated[list[UUID], Field(max_length=30)] = []
     subsidy_kind: Subsidy = "none"
     subsidy_value: Annotated[int, Field(ge=0, le=1_000_000)] = 0

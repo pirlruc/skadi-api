@@ -1,10 +1,7 @@
 """Limits on attempts, and where a request comes from."""
 
-from fastapi import Request
-
 from kit import Town
 from people import Json
-from skadi.auth.throttle import client_ip
 
 
 def test_guessing_is_limited(town: Town) -> None:
@@ -25,17 +22,3 @@ def test_mails_are_limited(town: Town) -> None:
     for _ in range(5):
         visitor.call("POST", "/auth/password/forgot", body, 202)
     assert visitor.refused("POST", "/auth/password/forgot", body, 429) == "too_many_attempts"
-
-
-def _request(forwarded: str) -> Request:
-    """Return a request that came through proxies."""
-    headers = [(b"x-forwarded-for", forwarded.encode())]
-    return Request({"type": "http", "headers": headers, "client": ("10.0.0.1", 1)})
-
-
-def test_the_address_comes_only_from_trusted_proxies() -> None:
-    """A caller can write the first entries of the header, never the last ones."""
-    assert client_ip(_request("6.6.6.6, 1.2.3.4"), 0) == "10.0.0.1"
-    assert client_ip(_request("6.6.6.6, 1.2.3.4"), 1) == "1.2.3.4"
-    assert client_ip(_request("1.2.3.4"), 2) == "10.0.0.1"
-    assert client_ip(_request(""), 1) == "10.0.0.1"

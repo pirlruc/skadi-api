@@ -108,6 +108,13 @@ class Custom(Rule):
     words: Annotated[list[Line], Field(max_length=20)] = []
 
 
+_FINAL = (
+    "Closed for v1: the list is final until the next major version, and a client may rely on it."
+)
+_KINDS = (
+    "Each criterion has a `kind`. Closed for v1: the kinds are final until the next major version."
+)
+
 type Criterion = Annotated[
     Proximity | Reputation | Variety | Quality | Interest | Attendance | Price | Custom,
     Field(discriminator="kind"),
@@ -117,8 +124,8 @@ type Criterion = Annotated[
 class Scoring(Body):
     """How a team ranks races."""
 
-    preset: Literal["trail", "road", "mixed", "youth", "own"]
-    criteria: Annotated[list[Criterion], Field(min_length=1, max_length=20)]
+    preset: Annotated[Literal["trail", "road", "mixed", "youth", "own"], Field(description=_FINAL)]
+    criteria: Annotated[list[Criterion], Field(min_length=1, max_length=20, description=_KINDS)]
     # Show totals out of 100, whatever the weights add up to.
     normalize: bool = True
     # Points to take away when another chosen race is this close.

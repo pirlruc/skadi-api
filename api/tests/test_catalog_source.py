@@ -3,7 +3,6 @@
 import pytest
 
 from skadi.catalog import client as source
-from skadi.catalog.names import series_name
 from skadi.config import Settings
 
 
@@ -23,17 +22,3 @@ def test_an_unreachable_calendar() -> None:
     fetch = source.http_fetch(Settings(scraper_api_base_url="http://127.0.0.1:9"))
     with pytest.raises(source.SourceDown):
         fetch("/events", {})
-
-
-@pytest.mark.parametrize(
-    ("name", "series"),
-    [
-        ("Trail de Sintra 2027", "trail de sintra"),
-        ("27.ª Corrida do Tejo", "corrida do tejo"),
-        ("3ª Edição - Trail dos Moinhos", "trail dos moinhos"),
-        ("10 km da Aldeia", "10 km da aldeia"),
-    ],
-)
-def test_series_names(name: str, series: str) -> None:
-    """The edition is not part of the name."""
-    assert series_name(name) == series

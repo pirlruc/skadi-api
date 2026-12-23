@@ -9,7 +9,7 @@ from skadi.logging import configure_logging
 
 def build() -> FastAPI:
     """Validate the environment and return the application."""
+    configure_logging()
     settings = load_settings()
     validate_settings(settings)
-    configure_logging()
     return create_app(settings)

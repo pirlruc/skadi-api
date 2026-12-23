@@ -39,6 +39,14 @@ Jobs and where they run:
   and the changelog heading must equal the tag). Change the version in all four.
 - `mutation-python.yml`: weekly, one job per package, floor from the guardrails profile.
 
+- `ops.yml` also calls `common-tenant-outsider` (APP-TENANT-002). `scripts/tenant-start.sh` starts the
+  stack and `api/scripts/tenant_seed.py` writes `.cache/tenant-seeds.json` through the public routes.
+  Open and unproven routes, each with a reason, are the inputs of the job in `ops.yml`; the local gate
+  runs the job through `scripts/run-ops-local.sh` and then frees ports 8010 and 8025. A new route needs a seed or a reason. Cases that need two identities in one
+  request are in `tests/test_isolation.py`.
+- Backup: `scripts/backup.sh DIR` and `scripts/restore.sh DIR` (`RESTORE_DB=name` restores into a scratch
+  database). `scripts/check-backup-restore.sh` fails when a store of Compose is not in them.
+
 The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, and prints
 `skipped: <job> (reason)` for each job that only GitHub can run.
 
@@ -52,8 +60,14 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
 - Work that can fail or wait is a job: add it to `HANDLERS` in `jobs/worker.py`.
 - `uv run pytest -n 8` gives each process its own database and is four times faster.
 - Run `scripts/export_openapi.py` after a route changes.
-- A change that touches members or envelopes starts with `lock_team`. Log writes lock athletes in the
-  order of their ids.
+- Lock order (K6): `lock_team`, races (a merge only), athletes by id (`lock_athlete`, `lock_athletes`),
+  the envelopes of each athlete (`lock_envelopes`), then data requests. `tests/locks.py` records the
+  statements, and `tests/test_lock_order.py` fails on a request that breaks the order.
+- A list that can grow takes `Paging` from `skadi/paging.py`: `limit` 1 to 500 and an opaque `cursor`.
+- Test helpers are top-level modules (`from kit import ...`), never named like a stdlib or installed
+  module. `tests/` is not a package.
+- Never add an inline suppression comment for ruff, pylint, or mypy. Reshape the code (a `BeforeValidator`
+  function instead of a decorated method, for example, keeps vulture quiet).
 - Generate a migration in `api/` with `alembic revision --autogenerate --rev-id 000N`.
 - Code that decrypts lives only in `api/tests/reference.py`. Never add it to the service.
 - A released vector file never changes. A new format gets a new file.
@@ -82,8 +96,20 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
   hosted run shows whether 240 minutes per package is enough.
 - The local gate runs the tools of `api/uv.lock`; CI runs the ci-python image, whose versions can differ.
 
+- The smoke file puts `web` behind a profile, so the gate no longer calls the web app.
+- Docker Desktop can stop its daemon during a long run. Wait about 40 seconds and bring the test
+  database back with `docker compose -f api/docker-compose.test.yml up --wait -d`.
+- Protocol 1.1 lives in `protocol/README.md` section 7 and `api/tests/vectors_1_1.py`. Regenerate the
+  file with `cd api && PYTHONPATH=tests uv run python tests/vectors_1_1.py`. The handover of the audit
+  key (7.8) is specified, and the API does not publish it yet (SKA-013-T2).
+- Behind a proxy, set `TRUSTED_PROXY_NETWORKS`. Compose pins the subnet `172.29.58.0/24`; the web app
+  has `172.29.58.10`.
+
 ## Recent history
 
 - Wave 1 started on 2026-12-19 and ends with 1.0.0.
+- Wave 2 review fixes (SKA-011, SKA-012, SKA-013) are on `feature-review-fixes`: lock order, merged
+  races, paging, hash bound, trusted proxies, backups, tenant outsider job, and protocol 1.1.
+  Versions are not bumped here.
 
 *Last updated: 2026-12-23.*

@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 
@@ -16,6 +16,7 @@ from skadi.catalog.source import Elevation, read_elevation
 from skadi.catalog.views import RaceCard, RaceView, card, view
 from skadi.deps import App, Db
 from skadi.errors import ApiError, not_found
+from skadi.paging import NEXT_HEADER, Paging, cut
 from skadi.results.models import Result
 from skadi.season.queries import find_entry
 from skadi.teams.access import Admin, Member
@@ -32,13 +33,23 @@ class ChangeView(BaseModel):
     detected_at: datetime
 
 
-@router.get("")
+@router.get("", responses={200: {"headers": NEXT_HEADER}})
 def list_races(
-    access: Member, app: App, db: Db, first: date | None = None, last: date | None = None
+    access: Member,
+    app: App,
+    db: Db,
+    response: Response,
+    paging: Paging,
+    first: date | None = None,
+    last: date | None = None,
 ) -> list[RaceCard]:
-    """List the races from today on, or of a period."""
+    """List the races from today on, or of a period, a page at a time."""
     begin = first or app.now().date()
-    return [card(race) for race in races_between(db, access.team.id, begin, last)]
+    races = races_between(db, access.team.id, begin, last)
+    page, after = cut(races, paging)
+    if after is not None:
+        response.headers["x-next-cursor"] = after
+    return [card(race) for race in page]
 
 
 @router.post("", status_code=201)

@@ -18,7 +18,7 @@ from skadi.jobs.queue import claim, enqueue, fail, finish, prune
 from skadi.logging import configure_logging, log
 from skadi.notices import news
 from skadi.notices.notify import deliver_push
-from skadi.vault import drops
+from skadi.vault import expiry
 
 type Handler = Callable[[Context, Session, dict[str, str]], None]
 
@@ -37,7 +37,7 @@ HANDLERS: Mapping[str, Handler] = {
     "clean": _clean,
     "catalog": sync.refresh,
     "catalog_review": sync.review,
-    "expire": drops.expire,
+    "expire": expiry.expire,
     "remind": news.remind,
     "push": deliver_push,
 }
@@ -49,11 +49,16 @@ PERIODS: Mapping[str, timedelta] = {
     "catalog_review": timedelta(days=1),
 }
 
+# Jobs that send a request to the scraper.
+_EXTERNAL = frozenset({"catalog", "catalog_review"})
+
 
 def plan(app: Context, db: Session) -> None:
     """Queue each periodic job once per period, however many workers run."""
     now = app.now()
     for kind, period in PERIODS.items():
+        if kind in _EXTERNAL and not app.settings.catalog_sync:
+            continue
         number = int(now.timestamp() // period.total_seconds())
         enqueue(db, now, kind, key=f"{kind}:{number}")
     db.commit()

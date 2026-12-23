@@ -23,7 +23,8 @@ such as `ghcr.io/pirlruc/skadi-api:1.0.0`, leave out `--build`.
 The example file starts a test mail server. Read its mail at <http://127.0.0.1:8025>.
 
 Behind a real address, put an HTTPS proxy in front of the web port, set `PUBLIC_URL` and
-`TRUSTED_PROXIES=2`, and remove `COOKIE_SECURE=false`. Back up the database and `AUDIT_SECRET`.
+`TRUSTED_PROXY_NETWORKS` (the web app and the network of your proxy), and remove
+`COOKIE_SECURE=false`. Back up the database and `AUDIT_SECRET`.
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -33,9 +34,13 @@ Behind a real address, put an HTTPS proxy in front of the web port, set `PUBLIC_
 | `SCRAPER_API_BASE_URL` | Address of sports-scraper, without `/api/v1` | required |
 | `PUBLIC_URL` | Address people open. Links in mail use it | `http://127.0.0.1:5183` |
 | `COOKIE_SECURE` | Send cookies only over HTTPS | `true` |
-| `TRUSTED_PROXIES` | Proxies that append to `X-Forwarded-For`, with the web app as the first | `1` in Compose |
+| `TRUSTED_PROXY_NETWORKS` | Networks (CIDR, comma-separated) of the proxies that may write `X-Forwarded-For`. A request from any other address counts as itself | the web app, `172.29.58.10/32`, in Compose |
+| `TRUSTED_PROXIES` | Deprecated count of proxies, for the private networks. Use the list | `0` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Mail server | host required, port `587` |
-| `SMTP_TLS` | Use STARTTLS | `true` |
+| `SMTP_TLS` | Use STARTTLS. Required when `SMTP_USER` is set | `true` |
+| `PASSWORD_HASH_SLOTS` | Password hashes that may run at once, 64 MiB each. Without a value: a quarter of the memory, at most one per processor, 1 to 16 | derived |
+| `PASSWORD_HASH_WAIT_SECONDS` | How long a request waits for a slot before `503 busy` | `2` |
+| `CATALOG_SYNC` | With `false`, the scheduler does not read the calendar | `true` |
 | `MAIL_FROM` | Sender of every mail | `Skadi <skadi@localhost>` |
 | `REGISTRATION_OPEN` | With `false`, only an invited address can create an account | `true` |
 | `SKADI_API_IMAGE`, `SKADI_WEB_IMAGE` | Images to run | a local build, and the released web app |

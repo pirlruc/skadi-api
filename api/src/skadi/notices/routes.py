@@ -4,7 +4,7 @@ from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import AwareDatetime, BaseModel
 from sqlalchemy import func, select, update
 
 from skadi.auth.caller import Caller
@@ -41,7 +41,7 @@ class NoticePage(BaseModel):
 class ReadUntil(Body):
     """Everything up to this moment was read."""
 
-    until: datetime
+    until: AwareDatetime
 
 
 @router.get("")

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC
 from typing import Literal
@@ -25,6 +26,7 @@ type Action = Literal[
     "expired",
     "rekeyed",
     "refused",
+    "merged",
 ]
 
 _FIRST = "0" * 64
@@ -45,9 +47,26 @@ class Event:
     envelope_id: UUID | None = None
 
 
+def lock_athlete(db: Session, user_id: UUID) -> None:
+    """Lock one athlete. Order: team, athletes by id, then their envelopes, then questions."""
+    db.execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
+
+
+def lock_athletes(db: Session, user_ids: Iterable[UUID]) -> None:
+    """Lock several athletes in ascending order of their ids."""
+    ordered = sorted(set(user_ids))
+    if ordered:
+        db.execute(
+            select(User.id)
+            .where(User.id.in_(ordered))
+            .order_by(User.id)
+            .with_for_update(key_share=True)
+        )
+
+
 def record(app: Context, db: Session, event: Event) -> None:
     """Add an event. The lock keeps two requests from using the same number."""
-    db.execute(select(User.id).where(User.id == event.athlete_id).with_for_update(key_share=True))
+    lock_athlete(db, event.athlete_id)
     last: AuditEntry | None = db.scalar(
         select(AuditEntry)
         .where(AuditEntry.athlete_id == event.athlete_id)

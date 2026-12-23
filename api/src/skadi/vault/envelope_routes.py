@@ -13,9 +13,9 @@ from skadi.errors import ApiError, not_found
 from skadi.season.models import Enrollment, TeamRace
 from skadi.teams.models import Membership
 from skadi.teams.queries import lock_team
-from skadi.vault.audit import record
+from skadi.vault.audit import lock_athlete, record
 from skadi.vault.documents import EnvelopeBody
-from skadi.vault.drops import close, drop, event_of
+from skadi.vault.drops import close, drop, event_of, lock_envelopes
 from skadi.vault.models import Envelope
 from skadi.vault.sharing import ANSWER_TIME
 from skadi.vault.team_keys import newest_key
@@ -130,8 +130,12 @@ def shared(caller: Caller, db: Db) -> list[SharedView]:
 @router.delete("/envelopes/{envelope_id}", status_code=204)
 def revoke(envelope_id: UUID, caller: Caller, app: App, db: Db) -> None:
     """Delete an envelope now."""
-    row = db.get(Envelope, envelope_id, with_for_update=True)
+    row = db.get(Envelope, envelope_id)
     if row is None or row.user_id != caller.user.id:
+        raise not_found()
+    lock_athlete(db, row.user_id)
+    (row,) = lock_envelopes(db, [envelope_id]) or (None,)
+    if row is None:
         raise not_found()
     drop(app, db, [row], "revoked", caller.user.id)
     db.commit()

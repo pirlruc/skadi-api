@@ -13,9 +13,9 @@ from skadi.fields import Body
 from skadi.season.queries import get_enrollment
 from skadi.teams.access import Admin
 from skadi.teams.queries import lock_team
-from skadi.vault.audit import record
+from skadi.vault.audit import lock_athletes, record
 from skadi.vault.documents import EnvelopeBody, FieldNames, Sealed
-from skadi.vault.drops import event_of
+from skadi.vault.drops import event_of, lock_envelopes
 from skadi.vault.models import Envelope
 from skadi.vault.sharing import ask
 
@@ -65,7 +65,10 @@ def open_envelopes(body: Chosen, access: Admin, app: App, db: Db) -> list[Envelo
     """Send envelopes to an admin. The log of each athlete says who got it."""
     lock_team(db, access.team.id)
     now = app.now()
-    rows = [row for row in _chosen(db, access.team.id, body.enrollment_ids) if row.expires_at > now]
+    chosen = _chosen(db, access.team.id, body.enrollment_ids)
+    lock_athletes(db, [row.user_id for row in chosen])
+    locked = lock_envelopes(db, (row.id for row in chosen))
+    rows = [row for row in locked if row.expires_at > now]
     for row in rows:
         row.opened_at = row.opened_at or now
         record(app, db, event_of(row, "opened", access.user.id))

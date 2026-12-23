@@ -12,6 +12,7 @@ from skadi.catalog.models import Race
 from skadi.catalog.queries import races_between
 from skadi.deps import App, Db
 from skadi.errors import ApiError
+from skadi.paging import Paging, cut
 from skadi.scoring.models import TeamScoring
 from skadi.scoring.opinions import Opinions
 from skadi.scoring.place import home_km
@@ -39,6 +40,8 @@ class Ranking(BaseModel):
 
     scoring: Scoring
     items: list[Ranked]
+    # Where the next page starts, or nothing on the last page.
+    next_cursor: str | None = None
 
 
 def _scoring(db: Db, team_id: UUID) -> Scoring:
@@ -98,17 +101,25 @@ def _rank(app: App, db: Db, team: Team, scoring: Scoring, races: list[Race]) -> 
 
 @router.get("/teams/{team_id}/ranking")
 def ranking(
-    access: Member, app: App, db: Db, first: date | None = None, last: date | None = None
+    access: Member,
+    app: App,
+    db: Db,
+    paging: Paging,
+    first: date | None = None,
+    last: date | None = None,
 ) -> Ranking:
-    """Score the races from today on, or of a period."""
+    """Score the races from today on, or of a period, a page at a time."""
     begin = first or app.now().date()
     races = races_between(db, access.team.id, begin, last)
     scoring = _scoring(db, access.team.id)
-    return Ranking(scoring=scoring, items=_rank(app, db, access.team, scoring, races))
+    ranked = _rank(app, db, access.team, scoring, races)
+    page, after = cut(ranked, paging)
+    return Ranking(scoring=scoring, items=page, next_cursor=after)
 
 
 @router.post("/teams/{team_id}/ranking/preview")
-def preview(body: Scoring, access: Admin, app: App, db: Db) -> Ranking:
-    """Score the coming races with settings that are not saved."""
+def preview(body: Scoring, access: Admin, app: App, db: Db, paging: Paging) -> Ranking:
+    """Score the coming races with settings that are not saved, a page at a time."""
     races = races_between(db, access.team.id, app.now().date(), None)
-    return Ranking(scoring=body, items=_rank(app, db, access.team, body, races))
+    page, after = cut(_rank(app, db, access.team, body, races), paging)
+    return Ranking(scoring=body, items=page, next_cursor=after)

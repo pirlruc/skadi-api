@@ -3,14 +3,16 @@
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from skadi.catalog import source
 from skadi.catalog.client import SourceMissing
+from skadi.catalog.merge import merge
 from skadi.catalog.models import Race, RaceChange, Watermark
 from skadi.deps import Context
+from skadi.jobs.alive import beat
 from skadi.logging import log
 from skadi.notices.news import tell_change
 
@@ -22,7 +24,10 @@ def refresh(app: Context, db: Session, _payload: dict[str, str]) -> None:
     """Read the races that changed since the last time, then the change feed."""
     started = app.now()
     since = _read_until(db, "races")
-    count = sum(_copy(app, db, ident) for ident in source.listed_ids(app.fetch, since))
+    count = 0
+    for ident in source.listed_ids(app.fetch, since):
+        count += _copy(app, db, ident)
+        beat()
     _mark(db, "races", started)
     # The first copy is not news.
     news = _read_changes(app, db, _read_until(db, "changes") or started)
@@ -32,17 +37,47 @@ def refresh(app: Context, db: Session, _payload: dict[str, str]) -> None:
 
 def review(app: Context, db: Session, _payload: dict[str, str]) -> None:
     """Compare the full list with the copy. It finds what an earlier read missed."""
+    _follow_stored_merges(app, db)
     listed = set(source.listed_ids(app.fetch, None))
     if not listed:
         return
     for ident in listed:
         _copy(app, db, ident)
-    copied = Race.source_id.is_not(None)
-    db.execute(
-        update(Race)
-        .where(copied, Race.source_id.not_in(listed), Race.withdrawn.is_(False))
-        .values(withdrawn=True, updated_at=app.now())
-    )
+        beat()
+    live = (Race.source_id.is_not(None), Race.withdrawn.is_(False))
+    stale = (*live, Race.source_id.not_in(listed))
+    total = db.scalar(select(func.count()).where(*live)) or 0
+    gone = db.scalar(select(func.count()).where(*stale)) or 0
+    # A listing that lacks most of the calendar is a fault of the calendar, not a cleanup.
+    if gone * 2 > total:
+        log("catalog review skipped", count=gone, kind="most of the calendar is missing")
+        return
+    db.execute(update(Race).where(*stale).values(withdrawn=True, updated_at=app.now()))
+
+
+def _follow_stored_merges(app: Context, db: Session) -> None:
+    """Apply the merges that an older copy stored and did not follow."""
+    rows = db.execute(
+        select(RaceChange, Race.source_id)
+        .join(Race, Race.id == RaceChange.race_id)
+        .where(RaceChange.kind == "merged", Race.source_id.is_not(None))
+    ).all()
+    for row, event_id in rows:
+        try:
+            old = UUID(row.old_value)
+        except ValueError:
+            continue
+        if db.scalar(select(Race.id).where(Race.source_id == old)) is None:
+            continue
+        stored = source.Change(
+            id=row.id,
+            event_id=event_id,
+            change_type=row.kind,
+            old_value=row.old_value,
+            new_value=row.new_value,
+            detected_at=row.detected_at,
+        )
+        merge(app, db, stored)
 
 
 def _copy(app: Context, db: Session, ident: UUID) -> bool:
@@ -81,6 +116,8 @@ def _read_changes(app: Context, db: Session, since: datetime) -> int:
 
 def _keep(app: Context, db: Session, change: source.Change) -> bool:
     """Keep one entry of the feed unless it is known, and tell the athletes."""
+    if change.change_type == "merged":
+        return merge(app, db, change)
     race_id = db.scalar(select(Race.id).where(Race.source_id == change.event_id))
     if race_id is None:
         return False

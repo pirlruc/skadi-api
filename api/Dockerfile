@@ -41,4 +41,4 @@ ENV PATH=/opt/skadi/.venv/bin:/usr/local/bin:/usr/bin:/bin \
 WORKDIR /opt/skadi
 USER 10001:10001
 EXPOSE 8000
-CMD ["python", "-m", "uvicorn", "--factory", "skadi.main:build", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "--factory", "skadi.main:build", "--no-access-log", "--host", "0.0.0.0", "--port", "8000"]

@@ -4,9 +4,12 @@ import os
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import engine_from_config, pool, text
 
 from skadi.tables import metadata
+
+# SQL-MIG-002: a statement that waits for a lock gives up after this long, at most the guardrail value.
+LOCK_TIMEOUT_SECONDS = 5
 
 config = context.config
 if config.config_file_name is not None:
@@ -37,6 +40,8 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
+        connection.execute(text(f"SET lock_timeout = '{LOCK_TIMEOUT_SECONDS}s'"))
+        connection.commit()
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()

@@ -15,16 +15,16 @@ from skadi.auth.schemas import (
 )
 from skadi.auth.sessions import ACCESS, Opened, open_session
 from skadi.auth.throttle import (
-    LOGIN_ADDRESS,
     LOGIN_IP,
     LOGIN_PAIR,
-    client_ip,
+    LOGIN_PAIR_HOUR,
+    caller_address,
     forgive,
     spend,
     spend_mail,
 )
 from skadi.deps import App, Db
-from skadi.errors import ApiError
+from skadi.errors import NOTHING, ApiError
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
@@ -37,7 +37,7 @@ def _tokens(opened: Opened) -> Tokens | None:
     return Tokens(access_token=opened.token, refresh_token=opened.refresh, expires_in=seconds)
 
 
-@router.post("/register", status_code=202)
+@router.post("/register", status_code=202, responses=NOTHING)
 def register(body: Registration, request: Request, app: App, db: Db) -> None:
     """Create an account. The reply is the same when the address already has one."""
     if not app.settings.registration_open:
@@ -57,13 +57,14 @@ def verify(body: LinkToken, app: App, db: Db) -> None:
 @router.post("/login")
 def login(body: Login, request: Request, response: Response, app: App, db: Db) -> SignedIn:
     """Sign in."""
-    caller = client_ip(request, app.settings.trusted_proxies)
+    caller = caller_address(request, app.settings)
     pair = f"{body.email} {caller}"
     spend(app, db, LOGIN_IP, caller)
-    spend(app, db, LOGIN_ADDRESS, body.email)
+    spend(app, db, LOGIN_PAIR_HOUR, pair)
     spend(app, db, LOGIN_PAIR, pair)
     user = accounts.sign_in(app, db, body.email, body.password)
     forgive(app, db, LOGIN_PAIR, pair)
+    forgive(app, db, LOGIN_PAIR_HOUR, pair)
     opened = open_session(app, db, user, body.client, body.device)
     db.commit()
     if body.client == "web":

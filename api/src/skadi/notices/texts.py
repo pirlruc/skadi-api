@@ -17,6 +17,7 @@ TEXTS = {
     "gpx_added": "Já há percurso GPX de {race}.",
     "guia_added": "Já há guia do atleta de {race}.",
     "regulamento_added": "Já há regulamento de {race}.",
+    "race_merged": "{race} foi juntada a outra corrida igual do calendário.",
     "price_tier_updated": "Os preços de {race} mudaram.",
 }
 
@@ -25,6 +26,6 @@ MAILED = frozenset(
     {
         *("race_selected", "approved", "enrolled", "confirmed", "cancelled"),
         *("data_requested", "share_again", "deadline", "price_rise"),
-        *("date_changed", "status_changed"),
+        *("date_changed", "status_changed", "race_merged"),
     }
 )

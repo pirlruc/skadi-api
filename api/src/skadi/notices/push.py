@@ -5,8 +5,10 @@ the browser learns nothing, and no message has to be encrypted for it.
 """
 
 import json
+import socket
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from ipaddress import ip_address
 from urllib.parse import urlsplit
 
 import httpx
@@ -58,13 +60,44 @@ def authorization(settings: Settings, address: str, now: datetime) -> str:
     return f"vapid t={signed}.{b64(sign(key, signed.encode()))}, k={b64(point(key))}"
 
 
-def http_push() -> Push:
-    """Return a function that wakes one browser and gives the status of the reply."""
+REFUSED = 0
+type Resolve = Callable[[str], list[str]]
+
+
+def _resolve(host: str) -> list[str]:
+    """Return the addresses of a name."""
+    try:
+        found = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    except OSError:
+        return []
+    return sorted({str(item[4][0]) for item in found})
+
+
+def http_push(resolve: Resolve = _resolve, public_only: bool = True) -> Push:
+    """Return a function that wakes one browser and gives the status of the reply.
+
+    The name is resolved here, every address has to be public, and the request goes to that address
+    with the name in the header, so a second lookup cannot lead somewhere else. Only the status of
+    the reply is read.
+    """
     client = httpx.Client(timeout=10, follow_redirects=False)
 
     def push(address: str, header: str) -> int:
         """Send an empty push that waits at most a day for the device."""
-        reply = client.post(address, headers={"authorization": header, "ttl": "86400"})
-        return reply.status_code
+        parts = urlsplit(address)
+        found = resolve(parts.hostname or "")
+        if not found or (public_only and not all(ip_address(item).is_global for item in found)):
+            return REFUSED
+        host = f"[{found[0]}]" if ":" in found[0] else found[0]
+        netloc = f"{host}:{parts.port}" if parts.port else host
+        wanted = parts.hostname or ""
+        headers = {"authorization": header, "ttl": "86400", "host": parts.netloc.rsplit("@", 1)[-1]}
+        with client.stream(
+            "POST",
+            parts._replace(netloc=netloc).geturl(),
+            headers=headers,
+            extensions={"sni_hostname": wanted},
+        ) as reply:
+            return reply.status_code
 
     return push

@@ -86,9 +86,78 @@ jobs:
       counts_command: bash "${CURRENT_TREE}/scripts/migration-step.sh" counts
       revision_command: bash "${CURRENT_TREE}/scripts/migration-step.sh" revision
 
+  # Every route of the published document as a member of one team and as an admin of another
+  # (APP-TENANT-002). The own-team path with the id of another team, and an athlete on an admin
+  # route, need two identities in one request, so tests/test_isolation.py covers them.
+  tenant-outsider:
+    permissions:
+      contents: read
+    uses: pirlruc/commondevops/.github/workflows/common-tenant-outsider.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
+    with:
+      spec: api/openapi.json
+      start_command: bash scripts/tenant-start.sh
+      base_url: http://127.0.0.1:8010
+      seeds: .cache/tenant-seeds.json
+      open_routes: |
+        GET /api/v1/health: public
+        GET /api/v1/ready: public
+        POST /api/v1/auth/register: public, makes an account
+        POST /api/v1/auth/verify: public, token in the mail
+        POST /api/v1/auth/login: public
+        POST /api/v1/auth/refresh: public, token in the body
+        POST /api/v1/auth/logout: acts on the session of the caller only
+        POST /api/v1/auth/password/forgot: public
+        POST /api/v1/auth/password/reset: public, token in the mail
+        POST /api/v1/auth/password/change: acts on the account of the caller only
+        GET /api/v1/auth/me: the account of the caller
+        PATCH /api/v1/auth/me: the account of the caller
+        POST /api/v1/auth/me/delete: the account of the caller
+        GET /api/v1/auth/sessions: the sessions of the caller
+        POST /api/v1/teams: any user may create a team
+        POST /api/v1/invitations/preview: the token is the secret
+        POST /api/v1/invitations/accept: the token is the secret
+        POST /api/v1/invitations/register: the token is the secret
+        GET /api/v1/calendar/{token}.ics: the token is the secret
+        GET /api/v1/scoring/presets: the same list for everybody
+        GET /api/v1/me/notices: lists of the caller
+        POST /api/v1/me/notices/read: the notices of the caller
+        GET /api/v1/me/notices/settings: settings of the caller
+        PUT /api/v1/me/notices/settings: settings of the caller
+        POST /api/v1/me/notices/browsers: browsers of the caller
+        POST /api/v1/me/notices/browsers/forget: browsers of the caller
+        POST /api/v1/me/notices/calendar: the calendar of the caller
+        DELETE /api/v1/me/notices/calendar: the calendar of the caller
+        GET /api/v1/me/result-names: names of the caller
+        PUT /api/v1/me/result-names: names of the caller
+        GET /api/v1/me/vault: the vault of the caller
+        PUT /api/v1/me/vault: the vault of the caller
+        DELETE /api/v1/me/vault: the vault of the caller
+        GET /api/v1/me/envelopes: envelopes shared with the caller
+        POST /api/v1/me/envelopes: the caller shares own data
+        GET /api/v1/me/questions: questions to the caller
+        GET /api/v1/me/audit: the log of the caller
+        GET /api/v1/teams/{team_id}/races/{race_id}/distances/{distance_id}/elevation: calls the scraper, which a custom race has not
+      unproven_routes: |
+        DELETE /api/v1/auth/sessions/{session_id}: no GET shows one session
+        DELETE /api/v1/me/envelopes/{envelope_id}: an envelope needs a vault and keys, so pytest covers it
+        DELETE /api/v1/me/questions/{question_id}: a question needs a vault and keys, so pytest covers it
+        PUT /api/v1/teams/{team_id}/members/{user_id}: the list of members shows the identifier, no GET shows one member
+        DELETE /api/v1/teams/{team_id}/members/{user_id}: same
+        DELETE /api/v1/teams/{team_id}/invitations/{invitation_id}: the list of invitations shows the identifier
+        PATCH /api/v1/teams/{team_id}/enrollments/{enrollment_id}: the list of enrollments shows the identifier
+        DELETE /api/v1/teams/{team_id}/trips/{trip_id}: the list of trips shows the identifier
+        PUT /api/v1/teams/{team_id}/trips/{trip_id}/place: same
+        DELETE /api/v1/teams/{team_id}/trips/{trip_id}/place: same
+        PUT /api/v1/teams/{team_id}/history/{past_id}: the table of history shows the identifier
+        DELETE /api/v1/teams/{team_id}/history/{past_id}: same
+        PUT /api/v1/teams/{team_id}/history/{past_id}/series: same
+        POST /api/v1/teams/{team_id}/results/{result_id}/confirm: a result needs a race in the past, so pytest covers it
+        DELETE /api/v1/teams/{team_id}/results/{result_id}: same
+        POST /api/v1/teams/{team_id}/key/{version}/wraps: a key needs a vault, so pytest covers it
+
   required:
     if: always()
-    needs: [docs, policy, migration, pins, scaffold-verify, threshold-drift, suppressions]
+    needs: [docs, policy, migration, tenant-outsider, pins, scaffold-verify, threshold-drift, suppressions]
     permissions: {}
     uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:

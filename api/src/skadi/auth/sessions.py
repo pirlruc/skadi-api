@@ -27,6 +27,10 @@ _WEB_IDLE = timedelta(days=7)
 MOBILE = timedelta(days=60)
 
 
+# A phone that keeps refreshing signs in again after this long.
+ABSOLUTE = timedelta(days=180)
+
+
 _SEEN = timedelta(minutes=5)
 
 

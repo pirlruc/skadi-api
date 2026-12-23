@@ -1,7 +1,9 @@
 """Attempt limits that hold for every process, because the database counts them."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network, ip_address, ip_network
 
 from fastapi import Request
 from sqlalchemy import case, delete
@@ -9,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from skadi.auth.models import Throttle
+from skadi.config import Settings
 from skadi.deps import Context
 from skadi.errors import ApiError
 from skadi.tokens import digest
@@ -23,21 +26,73 @@ class Limit:
     window: timedelta
 
 
-# The limit for an address alone is wide, so a stranger cannot lock somebody out quickly.
+# Both limits count an address and the place it is tried from, so a stranger cannot lock somebody
+# out from another place. The guessing of one place is limited by LOGIN_IP.
 LOGIN_PAIR = Limit("login-pair", 5, timedelta(minutes=15))
-LOGIN_ADDRESS = Limit("login-address", 50, timedelta(hours=1))
+LOGIN_PAIR_HOUR = Limit("login-pair-hour", 20, timedelta(hours=1))
 LOGIN_IP = Limit("login-ip", 30, timedelta(minutes=15))
 MAIL_ADDRESS = Limit("mail-address", 5, timedelta(hours=1))
 MAIL_IP = Limit("mail-ip", 20, timedelta(hours=1))
 
 
-def client_ip(request: Request, trusted_proxies: int) -> str:
-    """Return the caller's address. Only entries added by trusted proxies count."""
-    peer = request.client.host if request.client else "unknown"
-    if not trusted_proxies:
+type Network = IPv4Network | IPv6Network
+
+_PRIVATE = tuple(
+    ip_network(name)
+    for name in (
+        "127.0.0.0/8",
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "::1/128",
+        "fc00::/7",
+    )
+)
+_LISTED_HOPS = 10
+
+
+def proxy_policy(settings: Settings) -> tuple[list[Network], int]:
+    """Return the networks of the proxies and how many entries of the header may be read."""
+    if settings.trusted_proxy_networks:
+        return list(settings.trusted_proxy_networks), _LISTED_HOPS
+    if settings.trusted_proxies:
+        return list(_PRIVATE), settings.trusted_proxies
+    return [], 0
+
+
+def _read(text: str) -> IPv4Address | IPv6Address | None:
+    """Read an address, or nothing when the text is not one."""
+    try:
+        return ip_address(text.strip())
+    except ValueError:
+        return None
+
+
+def client_ip(peer: str, header: str, networks: Sequence[Network], max_hops: int) -> str:
+    """Return the caller's address. Only entries that a listed proxy added count.
+
+    The header is read from the right. A listed address is a proxy and is skipped, the first other
+    address is the caller, and text that is not an address stops the walk at the last proxy.
+    """
+    found = _read(peer)
+    if found is None or not any(found in network for network in networks):
         return peer
-    hops = [hop.strip() for hop in request.headers.get("x-forwarded-for", "").split(",")]
-    return hops[-trusted_proxies] if len(hops) >= trusted_proxies and hops[0] else peer
+    last = peer
+    for entry in list(reversed(header.split(",")))[:max_hops]:
+        address = _read(entry)
+        if address is None:
+            return last
+        if not any(address in network for network in networks):
+            return str(address)
+        last = str(address)
+    return last
+
+
+def caller_address(request: Request, settings: Settings) -> str:
+    """Return the address of the caller of a request."""
+    peer = request.client.host if request.client else "unknown"
+    networks, hops = proxy_policy(settings)
+    return client_ip(peer, request.headers.get("x-forwarded-for", ""), networks, hops)
 
 
 def spend(app: Context, db: Session, limit: Limit, value: str) -> None:
@@ -62,7 +117,7 @@ def spend(app: Context, db: Session, limit: Limit, value: str) -> None:
 
 def spend_mail(request: Request, app: Context, db: Session, email: str) -> None:
     """Limit how many mails one caller or one address can cause."""
-    spend(app, db, MAIL_IP, client_ip(request, app.settings.trusted_proxies))
+    spend(app, db, MAIL_IP, caller_address(request, app.settings))
     spend(app, db, MAIL_ADDRESS, email)
 
 

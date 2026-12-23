@@ -72,7 +72,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "null"
+                }
               }
             }
           },
@@ -246,7 +248,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "null"
+                }
               }
             }
           },
@@ -1053,7 +1057,7 @@
           "races"
         ],
         "summary": "List Races",
-        "description": "List the races from today on, or of a period.",
+        "description": "List the races from today on, or of a period, a page at a time.",
         "operationId": "list_races_api_v1_teams__team_id__races_get",
         "parameters": [
           {
@@ -1099,6 +1103,39 @@
               ],
               "title": "Last"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Items on the page.",
+              "default": 500,
+              "title": "Limit"
+            },
+            "description": "Items on the page."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Where the page starts, from the header X-Next-Cursor.",
+              "title": "Cursor"
+            },
+            "description": "Where the page starts, from the header X-Next-Cursor."
           }
         ],
         "responses": {
@@ -1112,6 +1149,14 @@
                     "$ref": "#/components/schemas/RaceCard"
                   },
                   "title": "Response List Races Api V1 Teams  Team Id  Races Get"
+                }
+              }
+            },
+            "headers": {
+              "X-Next-Cursor": {
+                "description": "Cursor of the next page. It is missing on the last page.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -1709,7 +1754,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful Response"
+            "description": "Successful Response",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -3177,7 +3229,7 @@
           "scoring"
         ],
         "summary": "Ranking",
-        "description": "Score the races from today on, or of a period.",
+        "description": "Score the races from today on, or of a period, a page at a time.",
         "operationId": "ranking_api_v1_teams__team_id__ranking_get",
         "parameters": [
           {
@@ -3223,6 +3275,39 @@
               ],
               "title": "Last"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Items on the page.",
+              "default": 500,
+              "title": "Limit"
+            },
+            "description": "Items on the page."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Where the page starts, from the header X-Next-Cursor.",
+              "title": "Cursor"
+            },
+            "description": "Where the page starts, from the header X-Next-Cursor."
           }
         ],
         "responses": {
@@ -3255,7 +3340,7 @@
           "scoring"
         ],
         "summary": "Preview",
-        "description": "Score the coming races with settings that are not saved.",
+        "description": "Score the coming races with settings that are not saved, a page at a time.",
         "operationId": "preview_api_v1_teams__team_id__ranking_preview_post",
         "parameters": [
           {
@@ -3267,6 +3352,39 @@
               "format": "uuid",
               "title": "Team Id"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Items on the page.",
+              "default": 500,
+              "title": "Limit"
+            },
+            "description": "Items on the page."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Where the page starts, from the header X-Next-Cursor.",
+              "title": "Cursor"
+            },
+            "description": "Where the page starts, from the header X-Next-Cursor."
           }
         ],
         "requestBody": {
@@ -6291,7 +6409,8 @@
           "phone",
           "shirt_size",
           "tax_number"
-        ]
+        ],
+        "description": "Closed for v1: the list is final until the next major version, and a client may rely on it."
       },
       "HTTPValidationError": {
         "properties": {
@@ -7858,6 +7977,17 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
           }
         },
         "type": "object",
@@ -8406,7 +8536,8 @@
               "youth",
               "own"
             ],
-            "title": "Preset"
+            "title": "Preset",
+            "description": "Closed for v1: the list is final until the next major version, and a client may rely on it."
           },
           "criteria": {
             "items": {
@@ -8415,7 +8546,8 @@
             "type": "array",
             "maxItems": 20,
             "minItems": 1,
-            "title": "Criteria"
+            "title": "Criteria",
+            "description": "Each criterion has a `kind`. Closed for v1: the kinds are final until the next major version."
           },
           "normalize": {
             "type": "boolean",
@@ -9694,7 +9826,8 @@
               "passphrase",
               "passkey"
             ],
-            "title": "Method"
+            "title": "Method",
+            "description": "Closed for v1: the list is final until the next major version, and a client may rely on it."
           },
           "credential_id": {
             "anyOf": [

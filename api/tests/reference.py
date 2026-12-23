@@ -1,4 +1,4 @@
-"""Reference implementation of `protocol/README.md`, version 1.
+"""Reference implementation of `protocol/README.md`, versions 1 and 1.1.
 
 It lives with the tests on purpose. The service must not contain code that decrypts.
 """
@@ -9,10 +9,12 @@ import hmac
 import json
 import unicodedata
 from dataclasses import dataclass
+from datetime import datetime
 
 from argon2.low_level import Type, hash_secret_raw
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import ec, utils
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
@@ -135,3 +137,73 @@ def checksum(salt: bytes, profile: dict[str, str]) -> bytes:
 def audit_hash(previous: str, entry: bytes) -> str:
     """Return the hash of one audit entry."""
     return hashlib.sha256(context("skadi/audit/1", previous, "") + entry).hexdigest()
+
+
+def user_fingerprint(user_id: str, public: bytes) -> str:
+    """Return the text two people compare to trust the key of a user (protocol 1.1, 7.1)."""
+    digest = hashlib.sha256(context("skadi/user-public/1", user_id, "") + public).digest()
+    text = base64.b32encode(digest[:10]).decode()
+    return " ".join(text[start : start + 4] for start in range(0, 16, 4))
+
+
+def holds(private: ec.EllipticCurvePrivateKey, listed: bytes) -> bool:
+    """Tell whether an opened private key belongs to the listed public key (protocol 1.1, 7.2).
+
+    The public key that PKCS #8 may carry is never read. The point is derived from the scalar,
+    compared with the listed key, and then checked with a fresh pair: both sides of the key
+    agreement have to give the same secret.
+    """
+    if public_bytes(private) != listed:
+        return False
+    fresh = private_key(0x5EED0003)
+    try:
+        return _shared(private, public_bytes(fresh)) == _shared(fresh, listed)
+    except ValueError:
+        return False
+
+
+def rollback_replaces(backup: int, server: int, stored: int) -> bool:
+    """Tell whether a backup of the server may replace the local copy (protocol 1.1, 7.6)."""
+    return backup == server and backup > stored
+
+
+def wrong_address(
+    envelope: dict[str, str | int], asked: dict[str, str | int], seen: set[str]
+) -> str:
+    """Return the first reason to refuse an envelope, or an empty text (protocol 1.1, 7.7).
+
+    Args:
+        envelope: Fields `id`, `team_id`, `team_key_version`, `race_id`, `distance_id`,
+            `athlete_id`, and `expires_at`.
+        asked: The same fields, as the client asked for them, and `now`.
+        seen: Identifiers of the envelopes already accepted in this answer.
+
+    Returns:
+        The name of the field that does not match, `expired`, `duplicate`, or an empty text.
+    """
+    for name in ("team_id", "team_key_version", "race_id", "athlete_id", "distance_id"):
+        if envelope[name] != asked[name]:
+            return name
+    expires = datetime.fromisoformat(str(envelope["expires_at"]))
+    if expires <= datetime.fromisoformat(str(asked["now"])):
+        return "expired"
+    return "duplicate" if envelope["id"] in seen else ""
+
+
+def endorse(old: ec.EllipticCurvePrivateKey, from_sequence: int, new_public: bytes) -> bytes:
+    """Sign the handover of the audit key to a new one (protocol 1.1, 7.8), as `r ‖ s`."""
+    message = context("skadi/audit-key-change/1", from_sequence, b64(new_public))
+    first, second = utils.decode_dss_signature(old.sign(message, ec.ECDSA(hashes.SHA256())))
+    return first.to_bytes(32) + second.to_bytes(32)
+
+
+def endorsed(old: bytes, from_sequence: int, new_public: bytes, signature: bytes) -> bool:
+    """Check the signature of `endorse` with the public key of the old audit key."""
+    message = context("skadi/audit-key-change/1", from_sequence, b64(new_public))
+    der = utils.encode_dss_signature(int.from_bytes(signature[:32]), int.from_bytes(signature[32:]))
+    key = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), old)
+    try:
+        key.verify(der, message, ec.ECDSA(hashes.SHA256()))
+    except InvalidSignature:
+        return False
+    return True

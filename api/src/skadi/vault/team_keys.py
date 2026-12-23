@@ -1,6 +1,5 @@
 """The key pair of a team. The server sees the public half and sealed copies of the other."""
 
-from datetime import timedelta
 from uuid import UUID
 
 from sqlalchemy import delete, select
@@ -8,10 +7,10 @@ from sqlalchemy.orm import Session
 
 from skadi.deps import Context
 from skadi.season.models import Enrollment, TeamRace
-from skadi.vault.drops import close, drop
-from skadi.vault.models import DataRequest, Envelope, TeamKey, TeamKeyWrap
-
-_ASK_AGAIN = timedelta(days=7)
+from skadi.vault.audit import lock_athlete, record
+from skadi.vault.drops import close, event_of, lock_envelopes
+from skadi.vault.models import Envelope, TeamKey, TeamKeyWrap
+from skadi.vault.sharing import reask
 
 
 def newest_key(db: Session, team_id: UUID) -> TeamKey | None:
@@ -29,16 +28,15 @@ def retire(app: Context, db: Session, team_id: UUID) -> None:
         return
     key.retired_at = app.now()
     rows = db.scalars(select(Envelope).where(Envelope.team_id == team_id)).all()
-    for row in rows:
-        db.add(
-            DataRequest(
-                enrollment_id=row.enrollment_id,
-                team_id=team_id,
-                fields=row.fields,
-                expires_at=app.now() + _ASK_AGAIN,
-            )
-        )
-    drop(app, db, rows, "rekeyed", None)
+    now = app.now()
+    for user_id in sorted({row.user_id for row in rows}):
+        lock_athlete(db, user_id)
+        mine = [row.id for row in rows if row.user_id == user_id]
+        for row in lock_envelopes(db, mine):
+            record(app, db, event_of(row, "rekeyed", None))
+            db.delete(row)
+            db.flush()
+            reask(db, row, now)
     db.execute(delete(TeamKeyWrap).where(TeamKeyWrap.team_id == team_id))
 
 

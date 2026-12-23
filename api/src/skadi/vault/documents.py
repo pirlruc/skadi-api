@@ -1,29 +1,35 @@
 """Documents of `protocol/schemas`. The server checks their shape and cannot read them."""
 
-from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from skadi.fields import Body
 
 _B64 = r"^[A-Za-z0-9_-]+$"
 
-type FieldName = Literal[
-    "birth_date",
-    "emergency_contact",
-    "full_name",
-    "gender",
-    "id_document",
-    "license_expiry",
-    "license_number",
-    "meal_preference",
-    "medical_expiry",
-    "nationality",
-    "phone",
-    "shirt_size",
-    "tax_number",
+_FINAL = (
+    "Closed for v1: the list is final until the next major version, and a client may rely on it."
+)
+
+type FieldName = Annotated[
+    Literal[
+        "birth_date",
+        "emergency_contact",
+        "full_name",
+        "gender",
+        "id_document",
+        "license_expiry",
+        "license_number",
+        "meal_preference",
+        "medical_expiry",
+        "nationality",
+        "phone",
+        "shirt_size",
+        "tax_number",
+    ],
+    Field(description=_FINAL),
 ]
 
 PublicKey = Annotated[str, Field(min_length=87, max_length=87, pattern=_B64)]
@@ -51,7 +57,7 @@ class EnvelopeBody(Body):
     distance_id: UUID
     athlete_id: UUID
     fields: FieldNames
-    expires_at: datetime
+    expires_at: AwareDatetime
     sealed: Sealed
 
 
@@ -68,7 +74,7 @@ class Derivation(Body):
 class Wrap(Body):
     """The vault key, encrypted with one way to unlock it."""
 
-    method: Literal["passphrase", "passkey"]
+    method: Annotated[Literal["passphrase", "passkey"], Field(description=_FINAL)]
     credential_id: Annotated[str, Field(max_length=1400, pattern=_B64)] | None = None
     iv: Iv
     ciphertext: Annotated[str, Field(min_length=64, max_length=64, pattern=_B64)]

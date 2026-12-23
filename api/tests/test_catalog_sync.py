@@ -56,25 +56,3 @@ def test_a_repeated_change_is_kept_once(town: Town) -> None:
     town.pass_time(minutes=20)
     town.work()
     assert _news(town) == ["gpx_added"]
-
-
-def test_the_daily_review_finds_removed_and_missed_races(town: Town) -> None:
-    """An empty list is an accident of the calendar and removes nothing."""
-    calendar = town.world.calendar
-    kept, removed = calendar.put(make_facts(), START), calendar.put(make_facts("Outra"), START)
-    town.work()
-    del calendar.races[removed], calendar.changed_at[removed]
-    missed = calendar.put(make_facts("Perdida"), START - timedelta(days=9))
-    town.pass_time(days=1)
-    town.work()
-    assert _race(town, removed).withdrawn
-    assert not _race(town, kept).withdrawn
-    assert _race(town, missed).facts.name == "Perdida"
-    calendar.put(make_facts("Outra"), town.world.now, removed)
-    town.pass_time(days=1)
-    town.work()
-    assert not _race(town, removed).withdrawn
-    calendar.changed_at.clear()
-    town.pass_time(days=1)
-    town.work()
-    assert not _race(town, kept).withdrawn

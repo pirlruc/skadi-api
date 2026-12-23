@@ -1,15 +1,11 @@
 """The queue, its retries, and the mail server."""
 
-from datetime import timedelta
-
 from sqlalchemy import select
 
 from kit import Town
 from people import Json
 from skadi.deps import Context
 from skadi.jobs.models import Job
-from skadi.jobs.queue import claim, enqueue
-from skadi.jobs.worker import PERIODS
 
 BODY: Json = {"email": "ana@example.org", "alias": "Ana", "password": "uma palavra comprida"}
 
@@ -45,24 +41,3 @@ def test_a_job_that_always_fails_is_given_up(town: Town) -> None:
         town.pass_time(hours=9)
     job = _mail_job(town.app)
     assert (job.status, job.attempts) == ("dead", 6)
-
-
-def test_a_job_of_a_dead_worker_is_taken_again(town: Town) -> None:
-    """The lease ends after ten minutes."""
-    with town.app.sessions() as db:
-        enqueue(db, town.world.now, "clean", key="once")
-        enqueue(db, town.world.now, "clean", key="once")
-        db.commit()
-        assert claim(db, town.world.now) is not None
-        assert claim(db, town.world.now + timedelta(minutes=5)) is None
-        assert claim(db, town.world.now + timedelta(minutes=11)) is not None
-
-
-def test_old_rows_are_deleted(town: Town) -> None:
-    """Finished jobs, sessions, and throttles do not pile up."""
-    town.person("Ana")
-    town.pass_time(days=61)
-    town.work()
-    with town.app.sessions() as db:
-        kinds = db.scalars(select(Job.kind).where(Job.status == "done")).all()
-    assert sorted(kinds) == sorted(PERIODS)

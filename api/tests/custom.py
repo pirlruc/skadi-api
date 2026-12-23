@@ -2,13 +2,13 @@
 
 from pydantic import TypeAdapter
 
-from people import Json, Person
+from people import Json, Person, Value
 from skadi.catalog.views import RaceCard
 
 CARDS = TypeAdapter(list[RaceCard])
 
 
-def custom(**changes: str | None) -> Json:
+def custom(**changes: Value | list[dict[str, str]]) -> Json:
     """Build a race that a team adds."""
     distance: dict[str, str] = {"name": "Corrida", "distance_km": "10"}
     phase = {
