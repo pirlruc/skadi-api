@@ -24,6 +24,7 @@ dependencies = [
 dev = [
   "bandit[toml]>=1.8",
   "deptry>=0.25.1",
+  "httpx2>=2.18.1",
   "hypothesis>=6.140",
   "interrogate>=1.7",
   "mutmut>=3.10",
@@ -66,6 +67,8 @@ mypy_path = ["src"]
 [tool.pytest.ini_options]
 addopts = ["--cov=skadi", "--cov-branch", "--cov-fail-under=95", "--cov-report=term-missing"]
 testpaths = ["tests"]
+# api/ for the tests of the scripts/ helpers; tests/ itself is added by pytest.
+pythonpath = ["."]
 
 [tool.coverage.run]
 branch = true
