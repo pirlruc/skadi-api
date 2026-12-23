@@ -1,5 +1,9 @@
-# Tag push creates the GitHub release. sign stays false: keyless signing is
-# common-release-sign, and the image publish path signs the containers.
+# Tag push runs the whole release in one run: version check, supply chain, the signed image,
+# the GitHub release, and the digest table in the release notes (CMN-REL-001). A release that
+# GITHUB_TOKEN creates never fires `release: published`, so the image is published here and
+# not from that event. sign stays false on the release: keyless signing of files is
+# common-release-sign, and the image publish path signs the container.
+# Pin is the peeled commit of annotated tag v6.31.0 (CI-034).
 
 name: release
 
@@ -14,25 +18,74 @@ concurrency:
 permissions: {}
 
 jobs:
+  # The first job: every version source has to match the tag, and no release may exist for it.
+  version-preflight:
+    permissions:
+      contents: read
+    uses: pirlruc/commondevops/.github/workflows/common-version-preflight.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
+    with:
+      sources: |
+        api/pyproject.toml#project.version
+        api/src/skadi/__init__.py|^__version__ = "(\d+\.\d+\.\d+)"
+        api/openapi.json#info.version
+        CHANGELOG.md|^## \[(\d+\.\d+\.\d+)\]
+
+  version:
+    needs: version-preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      number: ${{ steps.number.outputs.number }}
+    steps:
+      - id: number
+        env:
+          TAG: ${{ github.ref_name }}
+        run: echo "number=${TAG#v}" >> "${GITHUB_OUTPUT}"
+
   supply-chain:
+    needs: version-preflight
     permissions:
       actions: read
       contents: read
       packages: read
       security-events: write
-    uses: pirlruc/commondevops/.github/workflows/common-supply-chain.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-supply-chain.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
       blocking: true
-      scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
+      scripts_ref: 080d079a8e18be2ee4fb617e5204cc9a5368a6e1
       license_engine: spdx-deny
-      license_deny_list: '["AGPL-3.0-only","AGPL-3.0-or-later","SSPL-1.0","BUSL-1.1","CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-NC-ND-4.0","Commons-Clause"]'
+      # SC-LIC-005: the org list plus the licenses that cannot join a GPL-3.0-only work. The
+      # match is a case-insensitive substring: "GPL-2.0-only" also names "LGPL-2.0-only".
+      license_deny_list: '["AGPL-3.0","SSPL-1.0","BUSL-1.1","Commons-Clause","CC-BY-NC","GPL-2.0-only","CDDL-1.0","CDDL-1.1","EPL-1.0","MPL-1.1","BSD-4-Clause","CPL-1.0"]'
+
+  images:
+    needs: version-preflight
+    permissions:
+      actions: read
+      attestations: write
+      contents: read
+      id-token: write
+      packages: write
+      pull-requests: read
+      security-events: write
+    uses: ./.github/workflows/images.yml
 
   release:
-    needs: supply-chain
+    needs: [supply-chain, images]
     permissions:
       contents: write
-    uses: pirlruc/commondevops/.github/workflows/common-release.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-release.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
       tag: ${{ github.ref_name }}
       attach_sbom: true
       sign: false
+
+  release-digests:
+    needs: [version, release, images]
+    permissions:
+      contents: write
+      packages: read
+    uses: pirlruc/commondevops/.github/workflows/common-release-digests.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
+    with:
+      images: ${{ format('ghcr.io/{0}/skadi-api:{1}', github.repository_owner, needs.version.outputs.number) }}

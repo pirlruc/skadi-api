@@ -1,5 +1,6 @@
 # Breaking-change check for the committed OpenAPI document.
-# Pin is the peeled commit of annotated tag v6.20.1 (CI-034).
+# Pin is the peeled commit of annotated tag v6.31.0 (CI-034). The reusable fails when the
+# document is missing and runs oasdiff from the pinned scripts, so the repository keeps no copy.
 
 name: openapi
 
@@ -9,29 +10,19 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: openapi-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: {}
 
 jobs:
-  spec-present:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Require the committed spec
-        run: test -s api/openapi.json
-
   openapi-diff:
-    needs: spec-present
-    if: ${{ !cancelled() && needs.spec-present.result == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-openapi-diff.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-openapi-diff.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
       spec: api/openapi.json
-      scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+      scripts_ref: 080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
       blocking: true

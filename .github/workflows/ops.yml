@@ -1,9 +1,10 @@
-# Copied from .github/scaffold/templates/ci-ops.yml at scaffold 1.20.0.
-# Pin is commondevops v6.20.1. scripts_ref must equal that SHA (CI-034).
+# Opt-in bootstrap from .github/scaffold/templates/ci-ops.yml, moved to scaffold 1.23.0 and commondevops
+# v6.31.0. scripts_ref must equal the uses: SHA (CI-034).
 # Named ops so it does not share the ci workflow name or concurrency group.
 # Guardrails is PRIVATE; the token is required.
 # Secrets and supply-chain stay on python-quality. Do not add those callers here.
-# GS-VENDOR-002: workflow-policy (CI-025, CI-058) and ignore-horizon (DOCKER-SEC-001).
+# common-policy runs the ignore-horizon (DOCKER-SEC-001) and workflow-policy (CI-025, CI-058,
+# CI-071, CI-072) checks of the pin, so the repository keeps no copy of them.
 
 name: ops
 
@@ -22,117 +23,73 @@ jobs:
   docs:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-doc-verify.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-doc-verify.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
-      scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
+      scripts_ref: 080d079a8e18be2ee4fb617e5204cc9a5368a6e1
 
-  ignore-horizon:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+  policy:
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          path: caller
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: pirlruc/commondevops
-          ref: b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
-          path: tool
-          persist-credentials: false
-          sparse-checkout: scripts/check_ignore_horizon.py
-          sparse-checkout-cone-mode: false
-      - id: guardrails
-        working-directory: caller
-        run: echo "sha=$(git rev-parse HEAD:docs/guardrails)" >> "$GITHUB_OUTPUT"
-      - name: Clear the gitlink placeholder
-        run: rm -rf caller/docs/guardrails
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: pirlruc/guardrails
-          ref: ${{ steps.guardrails.outputs.sha }}
-          token: ${{ secrets.GUARDRAILS_READ_TOKEN || secrets.DEPENDABOT_GITHUB_TOKEN }}
-          path: caller/docs/guardrails
-          persist-credentials: false
-          sparse-checkout: docker/profile.thresholds.yml
-          sparse-checkout-cone-mode: false
-      - name: Check scanner ignore dates (DOCKER-SEC-001)
-        run: python3 tool/scripts/check_ignore_horizon.py caller
-
-  workflow-policy:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          path: caller
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: pirlruc/commondevops
-          ref: b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
-          path: tool
-          persist-credentials: false
-          sparse-checkout: |
-            scripts/check_concurrency_groups.py
-            scripts/check_workflow_permissions.py
-            scripts/scaffold-requirements.txt
-          sparse-checkout-cone-mode: false
-      - name: Check workflow concurrency groups and top-level permissions (CI-025, CI-058)
-        run: |
-          set -euo pipefail
-          python3 -m venv .ci-venv
-          .ci-venv/bin/pip install -q --require-hashes -r tool/scripts/scaffold-requirements.txt
-          status=0
-          python3 tool/scripts/check_concurrency_groups.py caller/.github/workflows || status=$?
-          .ci-venv/bin/python tool/scripts/check_workflow_permissions.py caller/.github/workflows || status=$?
-          exit "${status}"
+      actions: read
+    uses: pirlruc/commondevops/.github/workflows/common-policy.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
+    secrets:
+      guardrails_token: ${{ secrets.GUARDRAILS_READ_TOKEN || secrets.DEPENDABOT_GITHUB_TOKEN }}
 
   pins:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-pins-verify.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-pins-verify.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
       pin_script: scripts/check-pins.sh
-      scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
+      scripts_ref: 080d079a8e18be2ee4fb617e5204cc9a5368a6e1
 
   scaffold-verify:
     permissions:
       contents: read
       issues: read
-    uses: pirlruc/commondevops/.github/workflows/common-scaffold-verify.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-scaffold-verify.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
       blocking: true
-      scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
+      scripts_ref: 080d079a8e18be2ee4fb617e5204cc9a5368a6e1
     secrets:
       packs_token: ${{ secrets.GUARDRAILS_READ_TOKEN || secrets.DEPENDABOT_GITHUB_TOKEN }}
 
   threshold-drift:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-threshold-drift.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-threshold-drift.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
       drift_script: scripts/check-threshold-drift.sh
-      scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
+      scripts_ref: 080d079a8e18be2ee4fb617e5204cc9a5368a6e1
     secrets:
       checkout_token: ${{ secrets.GUARDRAILS_READ_TOKEN || secrets.DEPENDABOT_GITHUB_TOKEN }}
 
   suppressions:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-suppression-diff.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-suppression-diff.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
       blocking: true
-      scripts_ref: b42163fe5b4b922f545fb1811d0397ac1d70af08
+      scripts_ref: 080d079a8e18be2ee4fb617e5204cc9a5368a6e1
+
+  # Upgrades a database that holds rows from the last release tag, then replays the new
+  # migrations down and up (APP-SQL-001). Every step is scripts/migration-step.sh.
+  migration:
+    permissions:
+      contents: read
+    uses: pirlruc/commondevops/.github/workflows/common-migration.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
+    with:
+      setup_command: CURRENT_TREE="${PWD}" bash scripts/migration-step.sh setup
+      upgrade_command: bash "${CURRENT_TREE}/scripts/migration-step.sh" upgrade
+      downgrade_command: bash "${CURRENT_TREE}/scripts/migration-step.sh" downgrade
+      seed_command: bash "${CURRENT_TREE}/scripts/migration-step.sh" seed
+      counts_command: bash "${CURRENT_TREE}/scripts/migration-step.sh" counts
+      revision_command: bash "${CURRENT_TREE}/scripts/migration-step.sh" revision
 
   required:
     if: always()
-    needs: [docs, ignore-horizon, workflow-policy, pins, scaffold-verify, threshold-drift, suppressions]
+    needs: [docs, policy, migration, pins, scaffold-verify, threshold-drift, suppressions]
     permissions: {}
-    uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@b42163fe5b4b922f545fb1811d0397ac1d70af08 # v6.20.1
+    uses: pirlruc/commondevops/.github/workflows/common-required-jobs.yml@080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0
     with:
       results: ${{ toJSON(needs) }}
