@@ -17,6 +17,9 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKA-008` Social | Done. `social/`: votes, ratings, trips |
 | `SKA-009` Notices | Done. `notices/`: app, mail, Web Push without content, calendar feed |
 | `SKA-010` Results | Done. `results/`: matched rows only, names to look for, statistics |
+| `SKA-011` Review fixes of 1.0.0 | Done in 1.1.0 |
+| `SKA-012` Merged races | Done in 1.1.0. `catalog/merge*.py` |
+| `SKA-013` Protocol 1.1 | T1 done in 1.1.0. T2 (the API publishes the audit-key handover) is open |
 
 ## Commands / CI
 
@@ -108,8 +111,8 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
 ## Recent history
 
 - Wave 1 started on 2026-12-19 and ends with 1.0.0.
-- Wave 2 review fixes (SKA-011, SKA-012, SKA-013) are on `feature-review-fixes`: lock order, merged
-  races, paging, hash bound, trusted proxies, backups, tenant outsider job, and protocol 1.1.
-  Versions are not bumped here.
+- Wave 2 (2026-12-23): PR #35 moved to guardrails 1.23.0 and the shared ops workflows. PR #50 fixed the
+  review findings (lock order, merged races, paging, hash bound, trusted proxies, backups, tenant
+  outsider job) and published protocol 1.1. Released as 1.1.0. The tag push publishes the image.
 
 *Last updated: 2026-12-23.*
