@@ -20,6 +20,8 @@ Living snapshot for the next agent. The backlog is [issues.yml](issues.yml). Gua
 | `SKA-011` Review fixes of 1.0.0 | Done in 1.1.0 |
 | `SKA-012` Merged races | Done in 1.1.0. `catalog/merge*.py` |
 | `SKA-013` Protocol 1.1 | T1 done in 1.1.0. T2 (the API publishes the audit-key handover) is open |
+| `SKA-014` Feed resume cursor | Open |
+| `SKA-015` Dependabot git registry | Open |
 
 ## Commands / CI
 
@@ -105,6 +107,8 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
 - Protocol 1.1 lives in `protocol/README.md` section 7 and `api/tests/vectors_1_1.py`. Regenerate the
   file with `cd api && PYTHONPATH=tests uv run python tests/vectors_1_1.py`. The handover of the audit
   key (7.8) is specified, and the API does not publish it yet (SKA-013-T2).
+- Dependabot cannot clone the private submodules: no updates entry attaches a git registry, so security updates fail with "Cloning of submodule failed" (`SKA-015`). Until then, fix an advisory by hand.
+- The catalog sync reads the scraper feed by time, minus a one hour overlap. The scraper (1.6.0 and later) stamps changes at commit and returns a `resume_cursor`; using it is `SKA-014`.
 - Behind a proxy, set `TRUSTED_PROXY_NETWORKS`. Compose pins the subnet `172.29.58.0/24`; the web app
   has `172.29.58.10`.
 
@@ -114,5 +118,6 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
 - Wave 2 (2026-12-23): PR #35 moved to guardrails 1.23.0 and the shared ops workflows. PR #50 fixed the
   review findings (lock order, merged races, paging, hash bound, trusted proxies, backups, tenant
   outsider job) and published protocol 1.1. Released as 1.1.0. The tag push publishes the image.
+- Wave close: `SKA-014` (resume cursor) and `SKA-015` (Dependabot git registry) added to the backlog.
 
-*Last updated: 2026-12-23.*
+*Last updated: 2026-12-23 — wave 2 close: SKA-014 and SKA-015 in the backlog.*
