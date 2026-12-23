@@ -527,6 +527,14 @@ milestones:
             instructions:
               files: [api/src/skadi/catalog/sync.py, api/src/skadi/catalog/source.py]
             verification: [The catalog sync tests for a resumed read and a refused cursor pass]
+          - id: SKA-014-T2
+            status: open
+            title: Let the gate stacks use their own subnet
+            instructions:
+              files: [docker-compose.yml, scripts/check-ci-local.sh]
+            verification:
+              - The local gate passes while a stack from the same Compose file is running
+              - TRUSTED_PROXY_NETWORKS still names only the web address of the stack's own network
 
       - id: SKA-015
         status: open

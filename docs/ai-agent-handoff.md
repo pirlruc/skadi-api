@@ -109,6 +109,7 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
   key (7.8) is specified, and the API does not publish it yet (SKA-013-T2).
 - Dependabot cannot clone the private submodules: no updates entry attaches a git registry, so security updates fail with "Cloning of submodule failed" (`SKA-015`). Until then, fix an advisory by hand.
 - The catalog sync reads the scraper feed by time, minus a one hour overlap. The scraper (1.6.0 and later) stamps changes at commit and returns a `resume_cursor`; using it is `SKA-014`.
+- The Compose subnet `172.29.58.0/24` is pinned, so only one stack per Compose file can run on a machine: the tenant-outsider job of the gate fails with "Pool overlaps with other one" while a local stack is up. Take that stack down (volumes stay) before the gate until `SKA-014-T2`.
 - Behind a proxy, set `TRUSTED_PROXY_NETWORKS`. Compose pins the subnet `172.29.58.0/24`; the web app
   has `172.29.58.10`.
 
