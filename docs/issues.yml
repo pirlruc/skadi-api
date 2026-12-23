@@ -226,3 +226,130 @@ milestones:
             title: Add results, the confirmation queue, and statistics
             instructions:
               files: [api/src/skadi/results/]
+
+      # Opened by the ops audit on GitHub before this manifest owned them. The ids and titles are
+      # the ones of the open issues, so a sync adopts them instead of opening a second set.
+      - id: SKA-OPS-001
+        status: open
+        title: Test the migrations with data and run the contract check from its pin
+        overview:
+          problem: >-
+            No workflow upgrades a database with rows from the last release and replays the new
+            migrations down and up (`api/alembic.ini`, `api/alembic/versions`).
+            `scripts/openapi-diff.sh` is a copy. The caller of `common-openapi-diff` pins v6.20.1;
+            from v6.24.0 that workflow fails on a wrong base reference and reports a missing base,
+            so the next pin move can turn a green run red for a good reason.
+          goal: The shared workflows run in CI, and the copy is gone.
+        decision: >-
+          In the context of an API with a database and a published contract, facing migrations
+          that are tested on an empty database and a copied diff script, we decided to call the
+          shared migration and contract workflows, to achieve an upgrade that is proved with rows,
+          accepting a database service in CI.
+        acceptance_criteria:
+          - >-
+            `common-migration` upgrades a database with rows from the last release, and replays the
+            new migrations down and up
+          - >-
+            `common-openapi-diff` is pinned at v6.31.0 and compares with a base that exists
+          - >-
+            `scripts/openapi-diff.sh` and `scripts/fetch-verified.sh` are removed, and the local
+            parity script uses the pinned one
+          - >-
+            The inputs follow the reference:
+            https://github.com/pirlruc/commondevops/blob/v6.31.0/docs/workflows.md
+        guardrail_refs: [CI-034, CI-035, CI-008]
+        tasks:
+          - id: SKA-OPS-001-T1
+            status: open
+            title: Add the migration job, move the pin, and delete the copy
+            instructions:
+              files:
+                - .github/workflows/
+                - scripts/openapi-diff.sh
+                - scripts/check-ci-local.sh
+            verification:
+              - The local parity script passes
+              - A migration that drops a row fails in a trial run
+            guardrail_refs: [CI-034, CI-035, CI-008]
+
+      - id: SKA-POLICY-001
+        status: open
+        title: Call the shared policy workflow instead of the copied jobs
+        overview:
+          problem: >-
+            ops.yml checks out check_ignore_horizon, check_concurrency_groups, and
+            check_workflow_permissions one by one and installs their dependencies by hand. A new
+            module of a script breaks the sparse checkout.
+          goal: ops.yml calls common-policy at the commondevops pin, and the copied jobs are gone.
+        decision: >-
+          In the context of the workflow policy checks, facing two jobs that check out single
+          scripts of commondevops, we decided to call common-policy, to achieve checks that get
+          fixes with the pin, accepting the inputs of that workflow.
+        acceptance_criteria:
+          - >-
+            The shared workflow runs the checks of the two copied jobs, and the job and schedule
+            checks that v6.31.0 adds
+          - A workflow with an injected fault fails
+          - The aggregate job needs the new call
+        guardrail_refs: [CI-018, CI-025, CI-058]
+        tasks:
+          - id: SKA-POLICY-001-T1
+            status: open
+            title: Replace the two jobs
+            instructions:
+              files:
+                - .github/workflows/ops.yml
+            verification:
+              - The ops workflow is green on the pull request
+
+      - id: PYDEVOPS-001
+        status: open
+        title: Call the pydevops 3.15.0 reusables
+        overview:
+          problem: >-
+            ci.yml pins pydevops 3.11.4. 3.12.0 to 4.0.3 make python-quality stricter: coverage of a
+            `src` layout counts modules no test imports, `generated_paths` reads every line, an
+            unknown phase or a missing semgrep fails, `ruff format --check` and strict mypy fail the
+            job, the mutation floor comes from the guardrails profile, and the secrets scan reads
+            `.gitleaks.toml` from `working_directory` first. python-quality no longer needs
+            `actions: write`.
+          goal: >-
+            Every pydevops call pins the 4.0.3 commit, the quality job is green, and each new gate
+            runs or has a recorded reason why it does not apply.
+        decision: >-
+          In the context of the CI and release workflows, facing pins on older pydevops releases,
+          we decided to re-pin every pydevops call to the newest release, 4.0.3, to achieve one
+          tagged pin with the stricter coverage and mutation gates, accepting fixes in this
+          repository where a stricter gate turns red.
+        acceptance_criteria:
+          - >-
+            Every pydevops `uses:` pins `499468c52870020bba598a0d1a389c2bc720f45e` with the comment
+            `# 4.0.3`
+          - >-
+            The quality job is green on the pull request; a gate that turns red is fixed in the
+            code, not lowered or suppressed (CI-067)
+          - "No pydevops caller job grants `actions: write` (CI-025)"
+        guardrail_refs: [CI-025, CI-058, CI-067, PY-TEST-002, PY-TEST-005]
+        tasks:
+          - id: PYDEVOPS-001-T1
+            status: open
+            title: Re-pin the pydevops calls to 3.15.0
+            instructions:
+              files:
+                - .github/workflows/ci.yml
+            verification:
+              - Every pydevops ref in .github/workflows is the 4.0.3 commit
+              - The quality job is green on the pull request
+            guardrail_refs: [CI-025, CI-058]
+          - id: PYDEVOPS-001-T2
+            status: open
+            title: Turn on the new gates that apply
+            instructions:
+              files:
+                - .github/workflows/ci.yml
+                - .github/workflows/mutation-python.yml
+            verification:
+              - >-
+                The pull request lists `vulture_deptry_gate`, `hypothesis_profile` and the weekly
+                mutation workflow, and whether each is on, with the reason when it is off
+            guardrail_refs: [PY-QUAL-003, PY-TEST-004, PY-TEST-005]

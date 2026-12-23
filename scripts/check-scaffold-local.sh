@@ -4,7 +4,7 @@ set -eu
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "${ROOT}"
-PIN=1a22d46de18ac1d0d427c708d455329da387fada
+PIN=080d079a8e18be2ee4fb617e5204cc9a5368a6e1 # v6.31.0, the commit that ops.yml pins
 dest="${ROOT}/.cache/commondevops"
 
 if ! git -C "${dest}" rev-parse --verify HEAD >/dev/null 2>&1 || [ "$(git -C "${dest}" rev-parse HEAD)" != "${PIN}" ]; then
