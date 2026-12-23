@@ -42,7 +42,7 @@ Jobs and where they run:
 - `ops.yml` also calls `common-tenant-outsider` (APP-TENANT-002). `scripts/tenant-start.sh` starts the
   stack and `api/scripts/tenant_seed.py` writes `.cache/tenant-seeds.json` through the public routes.
   Open and unproven routes, each with a reason, are the inputs of the job in `ops.yml`; the local gate
-  reads them from there. A new route needs a seed or a reason. Cases that need two identities in one
+  runs the job through `scripts/run-ops-local.sh` and then frees ports 8010 and 8025. A new route needs a seed or a reason. Cases that need two identities in one
   request are in `tests/test_isolation.py`.
 - Backup: `scripts/backup.sh DIR` and `scripts/restore.sh DIR` (`RESTORE_DB=name` restores into a scratch
   database). `scripts/check-backup-restore.sh` fails when a store of Compose is not in them.
@@ -96,6 +96,7 @@ The local gate runs `scripts/run-ops-local.sh` for `ops.yml` and `release.yml`, 
   hosted run shows whether 240 minutes per package is enough.
 - The local gate runs the tools of `api/uv.lock`; CI runs the ci-python image, whose versions can differ.
 
+- The smoke file puts `web` behind a profile, so the gate no longer calls the web app.
 - Docker Desktop can stop its daemon during a long run. Wait about 40 seconds and bring the test
   database back with `docker compose -f api/docker-compose.test.yml up --wait -d`.
 - Protocol 1.1 lives in `protocol/README.md` section 7 and `api/tests/vectors_1_1.py`. Regenerate the
