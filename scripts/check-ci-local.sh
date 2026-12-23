@@ -13,7 +13,7 @@ REPORTS="$ROOT/.cache/reports"
 TOOL="$ROOT/.cache/commondevops/scripts"
 CONTAINER="$ROOT/.cache/containerdevops"
 PYDEVOPS="$ROOT/.cache/pydevops"
-PYDEVOPS_PIN=499468c52870020bba598a0d1a389c2bc720f45e # pydevops 4.0.3, as ci.yml pins it
+PYDEVOPS_PIN=499468c52870020bba598a0d1a389c2bc720f45e  # pydevops 4.0.3, as ci.yml pins it
 CONTAINER_PIN=3c61eb4aecb95e65638d79f125a109e4bfba20b9 # containerdevops 6.26.0, as images.yml pins it
 IMAGE_MB="$(python3 scripts/read-threshold.py docs/guardrails/docker/profile.thresholds.yml image_max_size_mb)"
 MAX_BYTES=$((IMAGE_MB * 1024 * 1024))
@@ -199,11 +199,19 @@ until curl -fsS "http://127.0.0.1:${MAILPIT_PORT:-8025}/api/v1/messages" | grep 
 	sleep 1
 done
 
-echo "==> database dump and restore"
-$COMPOSE exec -T postgres sh -c '
-	pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc > /tmp/backup &&
-	createdb -U "$POSTGRES_USER" restored &&
-	pg_restore -U "$POSTGRES_USER" -d restored --no-owner --exit-on-error /tmp/backup'
+echo "==> backup and restore of every store (INFRA-DR-005, INFRA-DR-008)"
+sh scripts/check-backup-restore.sh
+BACKUPS="$(mktemp -d)"
+export COMPOSE ENV_FILE=.env.example
+sh scripts/backup.sh "$BACKUPS"
+RESTORE_DB=restored sh scripts/restore.sh "$BACKUPS"
+# The restored scratch database has the rows of the running one.
+count() {
+	$COMPOSE exec -T postgres sh -c "psql -U \"\$POSTGRES_USER\" -d $1 -Atc 'select count(*) from users'"
+}
+test "$(count restored)" = "$(count skadi)"
+test "$(count restored)" -ge 1
+rm -rf "$BACKUPS"
 
 echo "==> jobs that only GitHub or a schedule can run"
 skipped image-guard "runs only on a Dependabot pull request"
