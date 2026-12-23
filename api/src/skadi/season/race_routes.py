@@ -27,6 +27,7 @@ from skadi.season.views import (
 )
 from skadi.teams.access import Access, Admin, Member
 from skadi.teams.queries import members_with
+from skadi.vault.drops import close
 from skadi.vault.sharing import sharing_of
 
 router = APIRouter(prefix="/api/v1/teams/{team_id}/season", tags=["season"])
@@ -95,6 +96,9 @@ def decide(race_id: UUID, body: TermsBody, access: Admin, app: App, db: Db) -> S
     db.flush()
     for row, _ in people(db, [entry.id]):
         share_cost(row, entry)
+    if body.stage == "dropped":
+        for row, _ in sorted(people(db, [entry.id]), key=lambda pair: pair[1].id):
+            close(app, db, row.id, "revoked", access.user.id)
     if body.stage == "selected":
         others = [row.user_id for row in members_with(db, team_id)]
         others.remove(access.user.id)
